@@ -1,0 +1,40 @@
+{
+  "name": "forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Alexandre Constancio's personal forge: engineering studio, open-source modules and curated essays.",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "sirv build --port 4173 --host 127.0.0.1",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "verify": "bun run check && bun run build"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "@fontsource-variable/newsreader": "^5.2.8",
+    "@fontsource-variable/space-grotesk": "^5.2.8",
+    "@playwright/test": "^1.56.1",
+    "@sveltejs/adapter-static": "^3.0.10",
+    "@sveltejs/kit": "^2.48.0",
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/three": "^0.187.0",
+    "sirv-cli": "^3.0.1",
+    "svelte": "^5.56.4",
+    "svelte-check": "^4.3.3",
+    "tailwindcss": "^4.1.14",
+    "tweetnacl": "^1.0.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9"
+  },
+  "dependencies": {
+    "marked": "^16.4.1",
+    "shiki": "^3.13.0",
+    "three": "^0.181.0"
+  }
+}
