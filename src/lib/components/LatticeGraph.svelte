@@ -11,31 +11,40 @@
 	const copy = $derived(forge.copy.writing)
 
 	let host = $state<HTMLDivElement | null>(null)
-	let size = $state({ w: 880, h: 520 })
+	let size = $state({ w: 920, h: 480 })
 	let camera = $state({ x: 0, y: 0, zoom: 1 })
 	let panning = $state(false)
+	let hoveredSlug = $state<string | null>(null)
+
+	const NODE_W = 248
+	const NODE_H = 116
 
 	const nodes = $derived.by(() => {
 		const count = essays.length
-		const radius = Math.max(90, Math.min(size.w, size.h) / 2 - 96)
+		const rx = Math.max(150, Math.min(size.w / 2 - NODE_W / 2 - 36, 300))
+		const ry = Math.max(105, Math.min(size.h / 2 - NODE_H / 2 - 28, 155))
 		return essays.map((essay, index) => {
 			const angle = -Math.PI / 2 + (index * Math.PI * 2) / Math.max(1, count)
 			return {
 				essay,
-				x: size.w / 2 + Math.cos(angle) * radius,
-				y: size.h / 2 + Math.sin(angle) * radius,
+				x: size.w / 2 + Math.cos(angle) * rx,
+				y: size.h / 2 + Math.sin(angle) * ry,
 			}
 		})
 	})
 
 	const edges = $derived.by(() => {
-		const pairs: { a: (typeof nodes)[number]; b: (typeof nodes)[number] }[] = []
+		const pairs: { a: (typeof nodes)[number]; b: (typeof nodes)[number]; d: string }[] = []
 		for (let i = 0; i < nodes.length; i += 1) {
 			for (let j = i + 1; j < nodes.length; j += 1) {
 				const a = nodes[i]!
 				const b = nodes[j]!
 				if (a.essay.linksTo.includes(b.essay.slug) || b.essay.linksTo.includes(a.essay.slug)) {
-					pairs.push({ a, b })
+					const mx = (a.x + b.x) / 2
+					const my = (a.y + b.y) / 2
+					const cx = mx + (size.w / 2 - mx) * 0.25
+					const cy = my + (size.h / 2 - my) * 0.25
+					pairs.push({ a, b, d: `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}` })
 				}
 			}
 		}
@@ -104,6 +113,11 @@
 		zoomAt(camera.zoom * delta, { x: size.w / 2, y: size.h / 2 })
 	}
 
+	function isEdgeActive(edge: (typeof edges)[number]): boolean {
+		if (!hoveredSlug) return false
+		return edge.a.essay.slug === hoveredSlug || edge.b.essay.slug === hoveredSlug
+	}
+
 	onMount(() => {
 		if (!host) return
 		const observer = new ResizeObserver((entries) => {
@@ -155,23 +169,34 @@
 		<svg class="lattice__svg" width={size.w} height={size.h} aria-label={copy.graphTitle}>
 			<g transform={transform}>
 				{#each edges as edge}
-					<line
-						x1={edge.a.x}
-						y1={edge.a.y}
-						x2={edge.b.x}
-						y2={edge.b.y}
+					<path
+						d={edge.d}
 						class="lattice__edge"
+						class:lattice__edge--active={isEdgeActive(edge)}
 					/>
 				{/each}
 
 				{#each nodes as node, index}
-					<a href={`/writing/${node.essay.slug}`} class="lattice__node-link">
-						<circle cx={node.x} cy={node.y} r="58" class="lattice__node-halo" />
-						<foreignObject x={node.x - 84} y={node.y - 46} width="168" height="92">
-							<div class="node">
-								<span class="node__index mono">{String(index + 1).padStart(2, '0')}</span>
+					<a
+						href={`/writing/${node.essay.slug}`}
+						class="lattice__node-link"
+						onmouseenter={() => (hoveredSlug = node.essay.slug)}
+						onmouseleave={() => (hoveredSlug = null)}
+						onfocus={() => (hoveredSlug = node.essay.slug)}
+						onblur={() => (hoveredSlug = null)}
+					>
+						<foreignObject
+							x={node.x - NODE_W / 2}
+							y={node.y - NODE_H / 2}
+							width={NODE_W}
+							height={NODE_H}
+						>
+							<div class="node" data-active={hoveredSlug === node.essay.slug}>
+								<div class="node__top">
+									<span class="node__index mono">{String(index + 1).padStart(2, '0')}</span>
+									<span class="node__minutes mono">{node.essay.minutes} {copy.minRead}</span>
+								</div>
 								<span class="node__title">{node.essay.title}</span>
-								<span class="node__minutes mono">{node.essay.minutes} {copy.minRead}</span>
 							</div>
 						</foreignObject>
 					</a>
@@ -179,33 +204,19 @@
 			</g>
 		</svg>
 	</div>
-
-	<div class="lattice__mobile">
-		<p class="mono lattice__hint lattice__hint--mobile">{copy.mobileHint}</p>
-		{#each essays as essay, index}
-			<a class="mobile-card" href={`/writing/${essay.slug}`}>
-				<span class="mono mobile-card__index">{String(index + 1).padStart(2, '0')}</span>
-				<span class="mobile-card__body">
-					<span class="mobile-card__title">{essay.title}</span>
-					<span class="mobile-card__summary">{essay.summary}</span>
-				</span>
-				<span class="mono mobile-card__arrow">→</span>
-			</a>
-		{/each}
-	</div>
 </div>
 
 <style>
 	.lattice {
-		display: flex;
+		display: none;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 0.7rem;
 	}
 
 	.lattice__head {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: baseline;
+		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
 	}
@@ -213,40 +224,41 @@
 	.lattice__title {
 		margin: 0;
 		color: var(--foreground);
-		font-size: 0.7rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 	}
 
 	.lattice__tools {
-		display: flex;
+		display: none;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 1rem;
+		gap: 0.6rem 1rem;
 	}
 
 	.lattice__hint {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 	}
 
 	.lattice__buttons {
 		display: flex;
-		gap: 0.25rem;
+		gap: 0.3rem;
 	}
 
 	.lattice__button {
-		min-inline-size: 1.8rem;
-		min-block-size: 1.8rem;
-		padding-inline: 0.4rem;
+		min-inline-size: 2rem;
+		min-block-size: 2rem;
+		padding-inline: 0.5rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
 		background: var(--surface-1);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 		cursor: pointer;
+		transition: border-color var(--motion-snap), color var(--motion-snap);
 	}
 
 	.lattice__button:hover {
@@ -255,19 +267,19 @@
 	}
 
 	.lattice__button--wide {
-		font-size: 0.58rem;
+		font-size: 0.7rem;
 		letter-spacing: 0.03em;
 	}
 
 	.lattice__desktop {
 		display: none;
 		position: relative;
-		block-size: clamp(24rem, 52vh, 34rem);
+		block-size: clamp(26rem, 50vh, 32rem);
 		overflow: hidden;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-md);
 		background:
-			radial-gradient(600px 360px at 50% 50%, oklch(0.72 0.17 55 / 0.06), transparent 70%),
+			radial-gradient(600px 320px at 50% 50%, oklch(0.72 0.17 55 / 0.05), transparent 70%),
 			var(--surface-0);
 		cursor: grab;
 		touch-action: none;
@@ -284,43 +296,61 @@
 	}
 
 	.lattice__edge {
-		stroke: color-mix(in oklch, var(--primary) 42%, transparent);
-		stroke-width: 1;
-		stroke-dasharray: 3 5;
+		fill: none;
+		stroke: color-mix(in oklch, var(--border-strong) 55%, transparent);
+		stroke-width: 1.25;
+		stroke-dasharray: 4 4;
+		transition: stroke var(--motion-snap) var(--ease-cybernetic), stroke-width var(--motion-snap);
+	}
+
+	.lattice__edge--active {
+		stroke: var(--primary);
+		stroke-width: 1.75;
+		stroke-dasharray: none;
 	}
 
 	.lattice__node-link {
 		cursor: pointer;
-	}
-
-	.lattice__node-halo {
-		fill: transparent;
-		stroke: var(--border-strong);
-		stroke-width: 1;
-		transition: stroke var(--motion-snap) var(--ease-cybernetic), fill var(--motion-snap);
-	}
-
-	.lattice__node-link:hover .lattice__node-halo,
-	.lattice__node-link:focus-visible .lattice__node-halo {
-		fill: color-mix(in oklch, var(--primary) 10%, transparent);
-		stroke: var(--primary);
+		text-decoration: none;
 	}
 
 	.node {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		gap: 0.2rem;
+		justify-content: space-between;
+		gap: 0.45rem;
 		block-size: 100%;
-		padding: 0.4rem;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
-		text-align: center;
+		background: color-mix(in oklch, var(--surface-1) 92%, var(--surface-0));
+		transition:
+			border-color var(--motion-snap) var(--ease-cybernetic),
+			background-color var(--motion-snap) var(--ease-cybernetic);
+	}
+
+	.lattice__node-link:hover .node,
+	.lattice__node-link:focus-visible .node,
+	.node[data-active='true'] {
+		border-color: var(--primary);
+		background: var(--surface-2);
+	}
+
+	.node__top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
 	}
 
 	.node__index {
 		color: var(--primary);
-		font-size: 0.56rem;
+		font-size: 0.7rem;
+	}
+
+	.node__minutes {
+		color: var(--muted-foreground);
+		font-size: 0.6875rem;
 	}
 
 	.node__title {
@@ -331,74 +361,22 @@
 		-webkit-box-orient: vertical;
 		color: var(--foreground);
 		font-family: var(--font-display);
-		font-size: 0.84rem;
+		font-size: 0.94rem;
 		font-weight: 500;
-		line-height: 1.2;
-	}
-
-	.node__minutes {
-		color: var(--muted-foreground);
-		font-size: 0.52rem;
-	}
-
-	.lattice__mobile {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	.lattice__hint--mobile {
-		margin-block-end: 0.4rem;
-	}
-
-	.mobile-card {
-		display: grid;
-		grid-template-columns: 2rem minmax(0, 1fr) auto;
-		align-items: start;
-		gap: 0.7rem;
-		padding: 0.8rem;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
-		background: var(--surface-0);
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.mobile-card__index {
-		color: var(--primary);
-		font-size: 0.62rem;
-	}
-
-	.mobile-card__body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-	}
-
-	.mobile-card__title {
-		font-family: var(--font-display);
-		font-size: 1rem;
-		font-weight: 500;
-		line-height: 1.2;
-	}
-
-	.mobile-card__summary {
-		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		line-height: 1.5;
-	}
-
-	.mobile-card__arrow {
-		color: var(--border-strong);
+		line-height: 1.25;
 	}
 
 	@media (min-width: 768px) {
-		.lattice__desktop {
-			display: block;
+		.lattice {
+			display: flex;
 		}
 
-		.lattice__mobile {
-			display: none;
+		.lattice__tools {
+			display: flex;
+		}
+
+		.lattice__desktop {
+			display: block;
 		}
 	}
 </style>

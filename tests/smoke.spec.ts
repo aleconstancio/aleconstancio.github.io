@@ -159,3 +159,25 @@ test('@smoke dossier PDF links exist', async ({ page, request }) => {
 		expect(response.headers()['content-type']).toContain('pdf')
 	}
 })
+
+test('@smoke routes render Three.js core, grounded UNIVESP content, and zero console errors', async ({ page }) => {
+	const errors: string[] = []
+	page.on('console', (msg) => {
+		if (msg.type() === 'error') errors.push(msg.text())
+	})
+	page.on('pageerror', (err) => errors.push(err.message))
+
+	for (const route of ['/', '/work/', '/modules/', '/writing/', '/dossier/']) {
+		await page.goto(route)
+		await ready(page)
+		await expect(page.locator('[data-forge-core]')).toBeAttached()
+		const body = await page.locator('body').innerText()
+		expect(body).not.toMatch(/\b(vico|farol|bench|mente-mecanica)\b/i)
+	}
+
+	await page.goto('/work/')
+	await expect(page.locator('main')).toContainText('UNIVESP')
+	await page.goto('/dossier/')
+	await expect(page.locator('main')).toContainText('UNIVESP')
+	expect(errors).toEqual([])
+})

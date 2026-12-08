@@ -11,8 +11,11 @@
 
 	const copy = $derived(forge.copy.modules.mycelium)
 
-	let fg = $state<Oklch>({ l: 0.96, c: 0.01, h: 60 })
-	let bg = $state<Oklch>({ l: 0.16, c: 0.02, h: 40 })
+	const DEFAULT_FG: Oklch = { l: 0.96, c: 0.01, h: 60 }
+	const DEFAULT_BG: Oklch = { l: 0.16, c: 0.02, h: 40 }
+
+	let fg = $state<Oklch>({ ...DEFAULT_FG })
+	let bg = $state<Oklch>({ ...DEFAULT_BG })
 
 	const fgCss = $derived(oklchToCss(fg))
 	const bgCss = $derived(oklchToCss(bg))
@@ -24,11 +27,24 @@
 		{ name: 'foreground', color: { l: 0.96, c: 0.01, h: 60 } },
 		{ name: 'primary', color: { l: 0.72, c: 0.17, h: 55 } },
 		{ name: 'accent', color: { l: 0.7, c: 0.15, h: 85 } },
-		{ name: 'muted', color: { l: 0.6783, c: 0.0133, h: 49.58 } },
+		{ name: 'muted', color: { l: 0.715, c: 0.014, h: 52 } },
 	]
 
 	function setForeground(color: Oklch): void {
 		fg = { ...color }
+	}
+
+	function reset(): void {
+		fg = { ...DEFAULT_FG }
+		bg = { ...DEFAULT_BG }
+	}
+
+	function isPresetActive(color: Oklch): boolean {
+		return (
+			Math.abs(fg.l - color.l) < 0.002 &&
+			Math.abs(fg.c - color.c) < 0.002 &&
+			Math.abs(fg.h - color.h) < 1
+		)
 	}
 
 	function rating(value: number): 'pass' | 'fail' {
@@ -42,7 +58,10 @@
 			<p class="mono probe__tagline">{copy.tagline}</p>
 			<h3 class="probe__title">{copy.label}</h3>
 		</div>
-		<span class="chip">OKLCH · APCA</span>
+		<div class="probe__head-tools">
+			<span class="chip">OKLCH · APCA</span>
+			<button type="button" class="probe__reset mono" onclick={reset}>{forge.copy.actions.reset}</button>
+		</div>
 	</header>
 
 	<p class="probe__desc">{copy.description}</p>
@@ -62,6 +81,7 @@
 					<button
 						type="button"
 						class="probe__preset"
+						class:probe__preset--active={isPresetActive(preset.color)}
 						style:--preset={oklchToCss(preset.color)}
 						onclick={() => setForeground(preset.color)}
 					>
@@ -144,7 +164,7 @@
 	.probe {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: 1.15rem;
 	}
 
 	.probe__head {
@@ -155,28 +175,50 @@
 		gap: 1rem;
 	}
 
+	.probe__head-tools {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.probe__reset {
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xs);
+		background: transparent;
+		color: var(--muted-foreground);
+		font-size: 0.72rem;
+		cursor: pointer;
+		transition: border-color var(--motion-snap), color var(--motion-snap);
+	}
+
+	.probe__reset:hover {
+		border-color: var(--primary);
+		color: var(--foreground);
+	}
+
 	.probe__tagline {
 		margin: 0;
 		color: var(--info);
-		font-size: 0.62rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
 	.probe__title {
-		margin: 0.3rem 0 0;
+		margin: 0.35rem 0 0;
 		font-family: var(--font-display);
-		font-size: 1.9rem;
+		font-size: 2rem;
 		font-weight: 500;
 		letter-spacing: -0.03em;
 	}
 
 	.probe__desc {
 		margin: 0;
-		max-inline-size: 62ch;
+		max-inline-size: 64ch;
 		color: var(--muted-foreground);
-		font-size: 0.85rem;
-		line-height: 1.6;
+		font-size: 0.94rem;
+		line-height: 1.62;
 	}
 
 	.probe__grid {
@@ -188,109 +230,133 @@
 	.probe__readout {
 		display: flex;
 		flex-direction: column;
-		gap: 0.8rem;
-		padding: 1rem;
+		gap: 0.9rem;
+		padding: 1.25rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
-		background: var(--surface-0);
+		background: color-mix(in oklch, var(--surface-1) 70%, var(--surface-0));
 	}
 
 	.probe__swatch {
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
-		padding: 1.1rem;
+		gap: 0.35rem;
+		padding: 1.2rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-sm);
 	}
 
 	.probe__preview-label {
 		margin: 0;
-		font-size: 0.58rem;
+		font-size: 0.6875rem;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		opacity: 0.7;
+		opacity: 0.78;
 	}
 
 	.probe__preview-text {
 		margin: 0.2rem 0 0;
 		font-family: var(--font-display);
-		font-size: 1.15rem;
+		font-size: 1.2rem;
 		font-weight: 500;
 		line-height: 1.3;
 	}
 
 	.probe__preview-small {
 		margin: 0;
-		font-size: 0.72rem;
+		font-size: 0.84rem;
 		line-height: 1.5;
-		opacity: 0.85;
+		opacity: 0.88;
 	}
 
 	.probe__presets {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.3rem;
+		gap: 0.35rem;
 	}
 
 	.probe__preset {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
-		padding: 0.3rem 0.5rem;
+		gap: 0.4rem;
+		padding: 0.32rem 0.6rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: 999px;
-		background: var(--surface-1);
+		border-radius: var(--radius-xs);
+		background: var(--surface-0);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 		cursor: pointer;
+		transition: border-color var(--motion-snap), color var(--motion-snap);
 	}
 
-	.probe__preset:hover {
-		border-color: var(--border-strong);
+	.probe__preset:hover,
+	.probe__preset--active {
+		border-color: var(--primary);
 		color: var(--foreground);
 	}
 
 	.probe__preset-dot {
-		inline-size: 0.6rem;
-		block-size: 0.6rem;
+		inline-size: 0.65rem;
+		block-size: 0.65rem;
 		border-radius: 50%;
 		background: var(--preset);
 	}
 
 	.channels {
 		display: grid;
-		gap: 0.5rem;
+		gap: 0.55rem;
 		margin: 0;
-		padding: 0.7rem;
+		padding: 0.85rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-sm);
+		background: var(--surface-0);
 	}
 
 	.channels__legend {
-		padding-inline: 0.3rem;
+		padding-inline: 0.35rem;
 		color: var(--muted-foreground);
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 	}
 
 	.channel {
 		display: grid;
-		grid-template-columns: 4.5rem minmax(0, 1fr) 3rem;
+		grid-template-columns: 5.5rem minmax(0, 1fr) 3.2rem;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 0.6rem;
 		color: var(--muted-foreground);
-		font-size: 0.65rem;
+		font-size: 0.78rem;
 	}
 
-	.channel input {
-		accent-color: var(--primary);
+	.channel input[type='range'] {
+		appearance: none;
 		inline-size: 100%;
+		block-size: 0.32rem;
+		border-radius: 999px;
+		background: var(--surface-2);
+		cursor: pointer;
+	}
+
+	.channel input[type='range']::-webkit-slider-thumb {
+		appearance: none;
+		inline-size: 0.9rem;
+		block-size: 0.9rem;
+		border: 1.5px solid var(--background);
+		border-radius: 50%;
+		background: var(--primary);
+	}
+
+	.channel input[type='range']::-moz-range-thumb {
+		inline-size: 0.9rem;
+		block-size: 0.9rem;
+		border: 1.5px solid var(--background);
+		border-radius: 50%;
+		background: var(--primary);
 	}
 
 	.channel output {
 		color: var(--foreground);
-		font-size: 0.62rem;
+		font-size: 0.74rem;
 		text-align: end;
 	}
 
@@ -299,20 +365,20 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
-		padding-block-end: 0.6rem;
+		padding-block-end: 0.7rem;
 		border-block-end: 1px solid var(--rule);
 	}
 
 	.readout__label {
 		color: var(--muted-foreground);
-		font-size: 0.62rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
 
 	.readout__value {
 		font-family: var(--font-display);
-		font-size: 2rem;
+		font-size: 2.15rem;
 		letter-spacing: -0.04em;
 		line-height: 1;
 	}
@@ -335,7 +401,7 @@
 
 	.tiers {
 		display: grid;
-		gap: 0.3rem;
+		gap: 0.4rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -346,11 +412,12 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.4rem 0.5rem;
+		padding: 0.55rem 0.7rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
+		background: var(--surface-0);
 		color: var(--muted-foreground);
-		font-size: 0.68rem;
+		font-size: 0.82rem;
 	}
 
 	.tiers li[data-state='pass'] {
@@ -359,7 +426,7 @@
 	}
 
 	.tiers li .mono {
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 	}
 
 	.tiers li[data-state='pass'] .mono {
@@ -367,13 +434,15 @@
 	}
 
 	.probe__note {
-		margin: 0;
+		margin: auto 0 0;
+		padding-block-start: 0.85rem;
+		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 		line-height: 1.6;
 	}
 
-	@media (min-width: 760px) {
+	@media (min-width: 820px) {
 		.probe__grid {
 			grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
 		}

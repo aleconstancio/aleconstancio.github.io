@@ -16,17 +16,30 @@
 		{ href: '/dossier', label: copy.nav.dossier },
 	])
 
+	$effect(() => {
+		page.url.pathname
+		menuOpen = false
+	})
+
 	function isActive(href: string): boolean {
 		const path = page.url.pathname.replace(/\/$/, '') || '/'
 		if (href === '/') return path === '/'
 		return path === href || path.startsWith(`${href}/`)
 	}
+
+	function onKeydown(event: KeyboardEvent): void {
+		if (event.key === 'Escape' && menuOpen) {
+			menuOpen = false
+		}
+	}
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 <header class="topbar">
 	<div class="topbar__inner">
 		<a class="brand" href="/" aria-label={isPt ? 'CONSTANCIO // OFICINA — início' : 'CONSTANCIO // FORGE — home'}>
-			<Seal size={30} title={isPt ? 'Selo trigonal' : 'Trigonal seal'} />
+			<Seal size={28} title={isPt ? 'Selo trigonal' : 'Trigonal seal'} />
 			<span class="brand__text">
 				<span class="brand__name">CONSTANCIO</span>
 				<span class="brand__rule">//</span>
@@ -103,7 +116,7 @@
 			{/each}
 			<div class="mobile-nav__lens">
 				<span class="mono">{copy.actions.roleLens}</span>
-				<RoleLens />
+				<RoleLens showLabel={false} />
 			</div>
 		</nav>
 	{/if}
@@ -115,8 +128,8 @@
 		top: 0;
 		z-index: 40;
 		border-block-end: 1px solid var(--rule);
-		background: color-mix(in oklch, var(--background) 82%, transparent);
-		backdrop-filter: blur(14px) saturate(1.1);
+		background: color-mix(in oklch, var(--background) 88%, transparent);
+		backdrop-filter: blur(14px) saturate(1.08);
 	}
 
 	.topbar__inner {
@@ -141,7 +154,7 @@
 		align-items: baseline;
 		gap: 0.35rem;
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.14em;
 	}
 
@@ -161,18 +174,18 @@
 	.nav {
 		display: none;
 		align-items: center;
-		gap: 0.15rem;
+		gap: 0.25rem;
 		margin-inline-start: auto;
 	}
 
 	.nav__link {
 		position: relative;
 		padding: 0.45rem 0.7rem;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		letter-spacing: 0.04em;
+		font-size: 0.75rem;
+		letter-spacing: 0.03em;
 		text-decoration: none;
 		transition: color var(--motion-snap) var(--ease-cybernetic);
 	}
@@ -189,7 +202,7 @@
 		content: '';
 		position: absolute;
 		inset-inline: 0.7rem;
-		inset-block-end: 0.15rem;
+		inset-block-end: 0.12rem;
 		block-size: 1px;
 		background: var(--primary);
 	}
@@ -215,15 +228,18 @@
 		justify-content: center;
 		gap: 0.35rem;
 		min-block-size: 2rem;
-		padding-inline: 0.55rem;
+		padding-inline: 0.6rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: 999px;
-		background: transparent;
+		border-radius: var(--radius-sm);
+		background: color-mix(in oklch, var(--surface-1) 70%, transparent);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.65rem;
-		letter-spacing: 0.05em;
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
 		cursor: pointer;
+		transition:
+			border-color var(--motion-snap) var(--ease-cybernetic),
+			color var(--motion-snap) var(--ease-cybernetic);
 	}
 
 	.tool:hover {
@@ -233,6 +249,7 @@
 
 	.tool--lang .active {
 		color: var(--primary);
+		font-weight: 600;
 	}
 
 	.tool__slash {
@@ -244,19 +261,20 @@
 	}
 
 	.tool--palette svg {
-		inline-size: 0.8rem;
-		block-size: 0.8rem;
+		inline-size: 0.85rem;
+		block-size: 0.85rem;
 	}
 
 	.tool--menu {
 		display: inline-flex;
+		min-inline-size: 2.25rem;
 	}
 
 	.menu-glyph,
 	.menu-glyph::before,
 	.menu-glyph::after {
 		display: block;
-		inline-size: 0.95rem;
+		inline-size: 1rem;
 		block-size: 1px;
 		background: currentColor;
 		transition: transform var(--motion-snap) var(--ease-cybernetic), opacity var(--motion-snap);
@@ -297,18 +315,18 @@
 		display: grid;
 		inline-size: min(100% - 2 * var(--page-gutter), 80rem);
 		margin-inline: auto;
-		padding-block: 0.4rem 0.8rem;
+		padding-block: 0.4rem 0.9rem;
 	}
 
 	.mobile-nav__link {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding-block: 0.8rem;
+		padding-block: 0.85rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.8rem;
+		font-size: 0.85rem;
 		letter-spacing: 0.03em;
 		text-decoration: none;
 	}
@@ -322,10 +340,10 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.8rem;
-		padding-block: 0.8rem;
+		padding-block: 0.85rem 0.25rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 	}
 
 	@media (min-width: 900px) {

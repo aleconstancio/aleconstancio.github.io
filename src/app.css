@@ -67,7 +67,7 @@
 	--popover: oklch(0.232 0.019 40.93);
 	--popover-foreground: oklch(0.96 0.01 60);
 	--muted: oklch(0.224 0.0192 40.82);
-	--muted-foreground: oklch(0.6783 0.0133 49.58);
+	--muted-foreground: oklch(0.715 0.014 52);
 	--primary: oklch(0.72 0.17 55);
 	--primary-foreground: oklch(0.12 0 55);
 	--secondary: oklch(0.272 0.0185 41.48);
@@ -141,7 +141,7 @@
 	}
 
 	html {
-		scroll-behavior: smooth;
+		scroll-behavior: auto;
 		background: var(--background);
 		color: var(--foreground);
 		-webkit-font-smoothing: antialiased;
@@ -151,9 +151,10 @@
 	body {
 		margin: 0;
 		min-block-size: 100dvh;
+		overflow-x: clip;
 		background:
-			radial-gradient(1100px 640px at 82% -12%, oklch(0.72 0.17 55 / 0.13), transparent 68%),
-			radial-gradient(900px 600px at -8% 24%, oklch(0.7 0.15 85 / 0.08), transparent 70%),
+			radial-gradient(1000px 560px at 84% -8%, oklch(0.72 0.17 55 / 0.11), transparent 66%),
+			radial-gradient(760px 520px at -6% 28%, oklch(0.7 0.15 85 / 0.06), transparent 70%),
 			var(--background);
 		color: var(--foreground);
 		font-family: var(--font-sans);
@@ -213,18 +214,18 @@
 	.eyebrow {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.55rem;
+		gap: 0.6rem;
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.6875rem;
+		font-size: 0.72rem;
 		font-weight: 500;
-		letter-spacing: 0.16em;
+		letter-spacing: 0.14em;
 		text-transform: uppercase;
 	}
 
 	.eyebrow::before {
 		content: '';
-		inline-size: 1.5rem;
+		inline-size: 1.4rem;
 		block-size: 1px;
 		background: var(--primary);
 	}
@@ -335,37 +336,22 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		padding: 0.28rem 0.6rem;
+		padding: 0.25rem 0.625rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: 999px;
-		background: color-mix(in oklch, var(--surface-1) 78%, transparent);
+		border-radius: var(--radius-xs);
+		background: color-mix(in oklch, var(--surface-1) 76%, transparent);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.6875rem;
+		font-size: 0.72rem;
+		line-height: 1.3;
 		letter-spacing: 0.02em;
 	}
 
 	.card-forge {
 		position: relative;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-lg);
-		background: linear-gradient(160deg, var(--surface-1), color-mix(in oklch, var(--surface-0) 82%, var(--surface-1)));
-		box-shadow: 0 1px 0 oklch(1 0 0 / 0.03) inset;
-	}
-
-	.card-forge::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		pointer-events: none;
-		background: linear-gradient(120deg, transparent 30%, oklch(1 0 0 / 0.035) 50%, transparent 70%);
-		opacity: 0;
-		transition: opacity var(--motion-deliberate) var(--ease-cybernetic);
-	}
-
-	.card-forge:hover::after {
-		opacity: 1;
+		border-radius: var(--radius-md);
+		background: color-mix(in oklch, var(--surface-1) 78%, var(--surface-0));
 	}
 
 	.button-forge {
@@ -467,14 +453,14 @@
 }
 
 ::view-transition-new(forge-stage) {
-	animation: forge-stage-enter var(--motion-morph) var(--ease-cybernetic) both;
+	animation: forge-stage-enter 180ms var(--ease-cybernetic) both;
 	z-index: 1;
 }
 
 @keyframes forge-stage-enter {
 	from {
 		opacity: 0;
-		transform: translate3d(0, 10px, 0);
+		transform: translate3d(0, 6px, 0);
 	}
 	to {
 		opacity: 1;

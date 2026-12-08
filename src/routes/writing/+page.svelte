@@ -39,7 +39,7 @@
 
 <style>
 	.page {
-		padding-block: clamp(3rem, 7vw, 6rem) 0;
+		padding-block: clamp(2.8rem, 6.5vw, 5.5rem) 0;
 	}
 
 	.page__head {
@@ -48,7 +48,7 @@
 
 	.page__title {
 		margin: 0.8rem 0 0;
-		font-size: clamp(2.4rem, 6vw, 4.6rem);
+		font-size: clamp(2.4rem, 6vw, 4.4rem);
 	}
 
 	.page__lede {
@@ -62,7 +62,7 @@
 	.page__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.45rem;
 		margin-block-start: 1.4rem;
 	}
 
@@ -70,19 +70,30 @@
 		text-decoration: none;
 	}
 
+	.page__meta a.chip:hover {
+		border-color: var(--primary);
+		color: var(--foreground);
+	}
+
 	.graph {
-		margin-block-start: 2.6rem;
+		margin-block-start: 0;
 	}
 
 	.list {
 		display: grid;
-		gap: 0.8rem;
-		margin-block-start: 2.5rem;
+		gap: 1rem;
+		margin-block-start: 2.2rem;
 	}
 
-	@media (min-width: 900px) {
+	@media (min-width: 768px) {
+		.graph {
+			margin-block-start: 2.5rem;
+		}
+	}
+
+	@media (min-width: 960px) {
 		.list {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 </style>

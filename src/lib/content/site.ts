@@ -60,6 +60,15 @@ export interface SiteCopy {
 		title: string
 		lede: string
 		experienceTitle: string
+		educationTitle: string
+		education: {
+			institution: string
+			degree: string
+			period: string
+			mode: string
+		}
+		languagesLabel: string
+		languages: string[]
 		stackTitle: string
 		stackLede: string
 		stack: { label: string; items: string[] }[]
@@ -154,7 +163,21 @@ export interface SiteCopy {
 		contactRules: string[]
 	}
 	footer: { note: string; built: string; source: string; rights: string }
-	palette: { placeholder: string; noResults: string; pages: string; essays: string; hint: string }
+	palette: {
+		placeholder: string
+		noResults: string
+		pages: string
+		essays: string
+		actions: string
+		switchLang: string
+		lensPrefix: string
+		hint: string
+	}
+	error: {
+		title: string
+		body: string
+		back: string
+	}
 }
 
 const sharedNavEn = { home: 'Home', work: 'Field', modules: 'Modules', writing: 'Writing', dossier: 'Dossier' }
@@ -279,6 +302,18 @@ export const site: Record<Lang, SiteCopy> = {
 			lede:
 				'Privacy-safe descriptions of production work. Commercial product names stay private; the architecture, constraints and results do not.',
 			experienceTitle: 'Experience',
+			educationTitle: 'Education & languages',
+			education: {
+				institution: 'UNIVESP',
+				degree: 'B.Sc. in Computer Engineering',
+				period: 'Aug 2025 — Dec 2030',
+				mode: 'In progress · Remote',
+			},
+			languagesLabel: 'Languages',
+			languages: [
+				'Portuguese · Native',
+				'English · Fluent (EFSET Certified; international technical presentations)',
+			],
 			stackTitle: 'Stack, ordered by what I defend live',
 			stackLede:
 				'No framework badges. The tools below are the ones I can reason about, debug and operate under pressure.',
@@ -311,7 +346,7 @@ export const site: Record<Lang, SiteCopy> = {
 						'Architecture of private multi-tenant SaaS platforms plus two published open-source systems for agent governance.',
 					bullets: [
 						'PostgreSQL 17 multi-tenant isolation with FORCE ROW LEVEL SECURITY, append-only audit triggers and encrypted PII.',
-						'Human-in-the-loop agent workflows on Google Cloud Run with Docker, deterministic validation and CI/CD.',
+						'Human-in-the-loop agent workflows on Google Cloud Run with Docker, REST/WhatsApp Cloud API integrations and CI/CD.',
 						'MAGI and Probat published under MIT: cognitive workflow skills and an accountable decision substrate.',
 					],
 					tags: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'MCP', 'HITL', 'Go', 'SvelteKit'],
@@ -517,17 +552,25 @@ export const site: Record<Lang, SiteCopy> = {
 			],
 		},
 		footer: {
-			note: 'Built as a static SvelteKit forge. Three.js loads only where the scene lives.',
+			note: 'Static editorial engineering studio. Built for inspection.',
 			built: 'São Carlos · UTC-3',
 			source: 'Open-source: MAGI · Probat',
 			rights: '© 2026 Alexandre Constancio',
 		},
 		palette: {
-			placeholder: 'Jump to a page, module or essay…',
+			placeholder: 'Jump to a page, module, essay or action…',
 			noResults: 'No match. Try “Probat”, “APCA” or “essays”.',
 			pages: 'Pages',
 			essays: 'Essays',
+			actions: 'Controls',
+			switchLang: 'Switch language to Português (PT)',
+			lensPrefix: 'Role lens',
 			hint: '↑↓ to move · ↵ to open · esc to close',
+		},
+		error: {
+			title: 'This path is not forged.',
+			body: 'does not exist in this workshop.',
+			back: 'Return to the forge',
 		},
 	},
 	pt: {
@@ -641,6 +684,18 @@ export const site: Record<Lang, SiteCopy> = {
 			lede:
 				'Descrições seguras de trabalho em produção. Nomes de produtos comerciais continuam privados; a arquitetura, as restrições e os resultados não.',
 			experienceTitle: 'Experiência',
+			educationTitle: 'Formação & idiomas',
+			education: {
+				institution: 'UNIVESP',
+				degree: 'Bacharelado em Engenharia da Computação',
+				period: 'Ago 2025 — Dez 2030',
+				mode: 'Em andamento · Remoto',
+			},
+			languagesLabel: 'Idiomas',
+			languages: [
+				'Português · Nativo',
+				'Inglês · Fluente (EFSET Certified; apresentações técnicas internacionais)',
+			],
 			stackTitle: 'Stack, ordenada pelo que defendo ao vivo',
 			stackLede:
 				'Sem selo de framework. As ferramentas abaixo são as que consigo raciocinar, depurar e operar sob pressão.',
@@ -673,7 +728,7 @@ export const site: Record<Lang, SiteCopy> = {
 						'Arquitetura de plataformas SaaS privadas multi-tenant e dois sistemas open-source publicados para governança de agentes.',
 					bullets: [
 						'Isolamento multi-tenant em PostgreSQL 17 com FORCE ROW LEVEL SECURITY, triggers de auditoria append-only e PII cifrada.',
-						'Fluxos de agentes com revisão humana no Google Cloud Run, com Docker, validação determinística e CI/CD.',
+						'Fluxos de agentes com revisão humana no Google Cloud Run, com Docker, integrações REST/WhatsApp Cloud API e CI/CD.',
 						'MAGI e Probat publicados sob MIT: skills de fluxo cognitivo e um substrato de decisão responsável.',
 					],
 					tags: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'MCP', 'HITL', 'Go', 'SvelteKit'],
@@ -780,7 +835,7 @@ export const site: Record<Lang, SiteCopy> = {
 					'Uma aprovação humana só serve se não puder ser reaplicada a outro artefato. Esta sandbox amarra a aprovação a um ChallengeHash JCS e deixa você adulterar a evidência para ver o commit falhar fechado.',
 				artifactLabel: 'Texto do entregável',
 				artifactPlaceholder: 'Cole o artefato que o agente quer commitar…',
-				stepHash: 'Amarar desafio',
+				stepHash: 'Amarrar desafio',
 				stepApprove: 'Aprovar',
 				stepTamper: 'Adulterar artefato',
 				stepRevoke: 'Revogar evidência',
@@ -879,17 +934,25 @@ export const site: Record<Lang, SiteCopy> = {
 			],
 		},
 		footer: {
-			note: 'Construído como uma oficina SvelteKit estática. Three.js carrega apenas onde a cena vive.',
+			note: 'Oficina editorial estática de engenharia. Construída para inspeção.',
 			built: 'São Carlos · UTC-3',
 			source: 'Open-source: MAGI · Probat',
 			rights: '© 2026 Alexandre Constancio',
 		},
 		palette: {
-			placeholder: 'Ir para uma página, módulo ou ensaio…',
+			placeholder: 'Ir para uma página, módulo, ensaio ou ação…',
 			noResults: 'Sem correspondência. Tente “Probat”, “APCA” ou “ensaios”.',
 			pages: 'Páginas',
 			essays: 'Ensaios',
+			actions: 'Controles',
+			switchLang: 'Mudar idioma para English (EN)',
+			lensPrefix: 'Lente de papel',
 			hint: '↑↓ para mover · ↵ para abrir · esc para fechar',
+		},
+		error: {
+			title: 'Este caminho não foi forjado.',
+			body: 'não existe nesta oficina.',
+			back: 'Voltar à oficina',
 		},
 	},
 }

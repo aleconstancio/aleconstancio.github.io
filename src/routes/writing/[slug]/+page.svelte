@@ -1,6 +1,7 @@
 <script lang="ts">
 	import EssayCard from '$lib/components/EssayCard.svelte'
 	import { forge } from '$lib/state.svelte'
+	import { onMount } from 'svelte'
 
 	let { data } = $props()
 
@@ -10,6 +11,18 @@
 	const html = $derived(data.essay.html[forge.lang])
 	const related = $derived(data.related[forge.lang])
 	const isPt = $derived(forge.lang === 'pt')
+
+	let progress = $state(0)
+
+	onMount(() => {
+		const update = () => {
+			const max = document.documentElement.scrollHeight - window.innerHeight
+			progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+		}
+		update()
+		window.addEventListener('scroll', update, { passive: true })
+		return () => window.removeEventListener('scroll', update)
+	})
 </script>
 
 <svelte:head>
@@ -21,6 +34,10 @@
 	<meta property="article:published_time" content={meta.date} />
 	<link rel="canonical" href={`https://aleconstancio.github.io/writing/${data.essay.slug}/`} />
 </svelte:head>
+
+<div class="progress" aria-hidden="true">
+	<div class="progress__bar" style:transform={`scaleX(${progress})`}></div>
+</div>
 
 <article class="article shell">
 	<header class="article__head">
@@ -61,8 +78,24 @@
 {/if}
 
 <style>
+	.progress {
+		position: fixed;
+		inset-block-start: var(--shell-height);
+		inset-inline: 0;
+		z-index: 35;
+		block-size: 2px;
+		pointer-events: none;
+	}
+
+	.progress__bar {
+		inline-size: 100%;
+		block-size: 100%;
+		background: var(--primary);
+		transform-origin: left center;
+	}
+
 	.article {
-		padding-block: clamp(3rem, 7vw, 6rem) 0;
+		padding-block: clamp(2.8rem, 6.5vw, 5.5rem) 0;
 		max-inline-size: 80rem;
 	}
 
@@ -73,7 +106,7 @@
 	.article__back {
 		display: inline-block;
 		color: var(--muted-foreground);
-		font-size: 0.65rem;
+		font-size: 0.74rem;
 		letter-spacing: 0.04em;
 		text-decoration: none;
 	}
@@ -85,33 +118,33 @@
 	.article__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.8rem;
+		gap: 0.9rem;
 		margin-block-start: 1.4rem;
 		color: var(--muted-foreground);
-		font-size: 0.62rem;
+		font-size: 0.74rem;
 		letter-spacing: 0.04em;
 	}
 
 	.article__title {
-		margin: 0.8rem 0 0;
+		margin: 0.85rem 0 0;
 		max-inline-size: 28ch;
-		font-size: clamp(2.1rem, 5.4vw, 4.2rem);
+		font-size: clamp(2.1rem, 5.2vw, 4rem);
 	}
 
 	.article__summary {
-		margin: 1.2rem 0 0;
+		margin: 1.25rem 0 0;
 		max-inline-size: 62ch;
 		color: var(--muted-foreground);
 		font-family: var(--font-serif);
-		font-size: 1.05rem;
+		font-size: 1.15rem;
 		line-height: 1.6;
 	}
 
 	.article__tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.3rem;
-		margin-block-start: 1.2rem;
+		gap: 0.35rem;
+		margin-block-start: 1.25rem;
 	}
 
 	.article__body {
@@ -121,21 +154,21 @@
 	.article__foot {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: 0.65rem;
 		max-inline-size: 68ch;
 		margin: 3rem auto 0;
-		padding-block-start: 1.5rem;
+		padding-block-start: 1.6rem;
 		border-block-start: 1px solid var(--rule);
 	}
 
 	.related {
-		margin-block-start: 5rem;
+		margin-block-start: 4.5rem;
 	}
 
 	.related__grid {
 		display: grid;
-		gap: 0.8rem;
-		margin-block-start: 1.2rem;
+		gap: 1rem;
+		margin-block-start: 1.3rem;
 	}
 
 	@media (min-width: 800px) {

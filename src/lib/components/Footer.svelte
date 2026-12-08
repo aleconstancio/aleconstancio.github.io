@@ -15,13 +15,15 @@
 			</div>
 		</div>
 
-		<div class="footer__meta">
+		<nav class="footer__meta" aria-label={forge.lang === 'pt' ? 'Links externos' : 'External links'}>
 			<span class="mono">{copy.footer.built}</span>
+			<a href="https://github.com/aleconstancio" target="_blank" rel="noreferrer">GitHub ↗</a>
 			<a href="https://github.com/aleconstancio/magi" target="_blank" rel="noreferrer">MAGI ↗</a>
 			<a href="https://github.com/aleconstancio/probat" target="_blank" rel="noreferrer">Probat ↗</a>
 			<a href="mailto:alexandreconstancio14@gmail.com">Email ↗</a>
 			<a href="https://www.linkedin.com/in/alexandreconstancio/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-		</div>
+			<a href="/rss.xml" target="_blank" rel="noreferrer">RSS ↗</a>
+		</nav>
 	</div>
 	<p class="footer__rights mono">{copy.footer.rights}</p>
 </footer>
@@ -30,10 +32,10 @@
 	.footer {
 		position: relative;
 		z-index: 2;
-		margin-block-start: 6rem;
-		padding-block: 2.5rem 1.5rem;
+		margin-block-start: clamp(4.5rem, 8vw, 6.5rem);
+		padding-block: 2.5rem 2rem;
 		border-block-start: 1px solid var(--rule);
-		background: color-mix(in oklch, var(--background) 88%, transparent);
+		background: color-mix(in oklch, var(--background) 92%, transparent);
 	}
 
 	.footer__inner {
@@ -41,7 +43,7 @@
 		flex-wrap: wrap;
 		align-items: start;
 		justify-content: space-between;
-		gap: 2rem;
+		gap: 1.8rem 2.5rem;
 		inline-size: min(100% - 2 * var(--page-gutter), 80rem);
 		margin-inline: auto;
 	}
@@ -49,14 +51,14 @@
 	.footer__brand {
 		display: flex;
 		align-items: start;
-		gap: 0.8rem;
-		max-inline-size: 34rem;
+		gap: 0.85rem;
+		max-inline-size: 32rem;
 	}
 
 	.footer__name {
 		margin: 0;
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: 0.78rem;
 		font-weight: 600;
 		letter-spacing: 0.16em;
 	}
@@ -64,21 +66,22 @@
 	.footer__note {
 		margin: 0.35rem 0 0;
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
+		font-size: 0.85rem;
 		line-height: 1.5;
 	}
 
 	.footer__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem 1.1rem;
+		gap: 0.65rem 1.25rem;
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 	}
 
 	.footer__meta a {
 		text-decoration: none;
+		transition: color var(--motion-snap) var(--ease-cybernetic);
 	}
 
 	.footer__meta a:hover {
@@ -89,7 +92,7 @@
 		inline-size: min(100% - 2 * var(--page-gutter), 80rem);
 		margin: 2rem auto 0;
 		color: var(--muted-foreground);
-		font-size: 0.62rem;
-		letter-spacing: 0.08em;
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
 	}
 </style>

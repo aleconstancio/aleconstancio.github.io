@@ -2,12 +2,20 @@
 	import { forge } from '$lib/state.svelte'
 	import type { RoleId } from '$lib/content/site'
 
+	interface Props {
+		showLabel?: boolean
+	}
+
+	let { showLabel = true }: Props = $props()
+
 	const roles: RoleId[] = ['forge', 'ai', 'data', 'lead']
 	const copy = $derived(forge.copy)
 </script>
 
 <label class="lens">
-	<span class="lens__label">{copy.actions.roleLens}</span>
+	{#if showLabel}
+		<span class="lens__label">{copy.actions.roleLens}</span>
+	{/if}
 	<span class="lens__control">
 		<select
 			class="lens__select"
@@ -36,8 +44,8 @@
 		display: none;
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.625rem;
-		letter-spacing: 0.12em;
+		font-size: 0.6875rem;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
 	}
 
@@ -50,15 +58,16 @@
 	.lens__select {
 		appearance: none;
 		min-block-size: 2rem;
-		padding: 0 1.7rem 0 0.65rem;
+		padding: 0 1.75rem 0 0.7rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: 999px;
-		background: color-mix(in oklch, var(--surface-1) 82%, transparent);
+		border-radius: var(--radius-sm);
+		background: color-mix(in oklch, var(--surface-1) 86%, transparent);
 		color: var(--foreground);
 		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		letter-spacing: 0.03em;
+		font-size: 0.72rem;
+		letter-spacing: 0.02em;
 		cursor: pointer;
+		transition: border-color var(--motion-snap) var(--ease-cybernetic);
 	}
 
 	.lens__select:hover {
@@ -74,7 +83,7 @@
 		color: var(--muted-foreground);
 	}
 
-	@media (min-width: 640px) {
+	@media (min-width: 1120px) {
 		.lens__label {
 			display: inline;
 		}

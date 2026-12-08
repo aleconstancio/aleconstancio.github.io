@@ -1,10 +1,11 @@
 <script lang="ts">
 	import EssayCard from '$lib/components/EssayCard.svelte'
-	import { roleOrder } from '$lib/content/site'
+	import { roleOrder, type RoleId } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
 
 	let { data } = $props()
 
+	const roles: RoleId[] = ['forge', 'ai', 'data', 'lead']
 	const copy = $derived(forge.copy)
 	const home = $derived(copy.home)
 	const role = $derived(copy.roles[forge.role])
@@ -68,8 +69,23 @@
 			</div>
 		</div>
 
-		<aside class="hero__lens card-forge" aria-label={copy.actions.roleLens}>
-			<p class="hero__lens-label mono">{copy.actions.roleLens}</p>
+		<aside class="hero__lens" aria-label={copy.actions.roleLens}>
+			<div class="hero__lens-head">
+				<p class="hero__lens-label mono">{copy.actions.roleLens}</p>
+				<div class="hero__lens-tabs" role="group" aria-label={copy.actions.roleLens}>
+					{#each roles as roleId}
+						<button
+							type="button"
+							class="lens-tab mono"
+							class:lens-tab--active={forge.role === roleId}
+							aria-pressed={forge.role === roleId}
+							onclick={() => forge.setRole(roleId)}
+						>
+							{copy.roles[roleId].label}
+						</button>
+					{/each}
+				</div>
+			</div>
 			<p class="hero__lens-title">{role.thesis}</p>
 			<ul class="hero__lens-list">
 				{#each role.bullets as bullet}
@@ -99,7 +115,7 @@
 
 	<div class="modules">
 		{#each modules as module, index}
-			<a class="module card-forge" href={`/modules#${module.id}`}>
+			<a class="module" href={`/modules#${module.id}`}>
 				<div class="module__top">
 					<span class="module__mark mono" data-index={index}>{module.mark}</span>
 					<span class="module__index mono">0{index + 1}</span>
@@ -119,7 +135,14 @@
 			<p class="eyebrow">{home.field.eyebrow}</p>
 			<h2 class="display section__title">{home.field.title}</h2>
 			<p class="section__lede">{home.field.lede}</p>
-			<a class="button-forge" href="/work">{home.field.cta} <span aria-hidden="true">→</span></a>
+			<div class="split__meta mono">
+				<span>{copy.work.education.institution}</span>
+				<span>·</span>
+				<span>{copy.work.education.degree}</span>
+				<span>·</span>
+				<span>{copy.work.education.period}</span>
+			</div>
+			<a class="button-forge split__cta" href="/work">{home.field.cta} <span aria-hidden="true">→</span></a>
 		</header>
 
 		<div class="field">
@@ -165,7 +188,7 @@
 </section>
 
 <section class="shell section dossier">
-	<div class="dossier__panel card-forge">
+	<div class="dossier__panel">
 		<div>
 			<p class="eyebrow">{home.dossier.eyebrow}</p>
 			<h2 class="display section__title">{home.dossier.title}</h2>
@@ -180,7 +203,7 @@
 
 <style>
 	.hero {
-		padding-block: clamp(3rem, 9vw, 7.5rem) 4rem;
+		padding-block: clamp(2.8rem, 7vw, 6.2rem) 2.5rem;
 	}
 
 	.hero__eyebrow {
@@ -189,19 +212,20 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.8rem;
-		margin-block-end: 2rem;
+		margin-block-end: 1.8rem;
 	}
 
 	.hero__role {
+		margin: 0;
 		color: var(--primary);
-		font-size: 0.65rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
 	.hero__title {
-		max-inline-size: 17ch;
-		font-size: clamp(2.8rem, 8.2vw, 6.6rem);
+		max-inline-size: 16ch;
+		font-size: clamp(2.7rem, 7.6vw, 6.2rem);
 	}
 
 	.hero__title em {
@@ -219,8 +243,8 @@
 
 	.hero__grid {
 		display: grid;
-		gap: 2rem;
-		margin-block-start: clamp(2rem, 4vw, 3.5rem);
+		gap: 2.2rem;
+		margin-block-start: clamp(2rem, 4vw, 3.2rem);
 	}
 
 	.hero__lede {
@@ -229,37 +253,78 @@
 
 	.hero__lede p {
 		margin: 0;
-		color: color-mix(in oklch, var(--foreground) 82%, var(--muted-foreground));
-		font-size: clamp(1rem, 0.4vw + 0.95rem, 1.15rem);
+		color: color-mix(in oklch, var(--foreground) 86%, var(--muted-foreground));
+		font-size: clamp(1rem, 0.35vw + 0.96rem, 1.15rem);
 		line-height: 1.65;
 	}
 
 	.hero__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
-		margin-block-start: 1.6rem;
+		gap: 0.65rem;
+		margin-block-start: 1.8rem;
 	}
 
 	.hero__lens {
-		padding: 1.2rem;
-		background: color-mix(in oklch, var(--surface-1) 72%, transparent);
-		backdrop-filter: blur(8px);
+		padding: 1.35rem;
+		border: 1px solid var(--border-subtle);
+		border-inline-start: 2px solid var(--primary);
+		border-radius: var(--radius-md);
+		background: color-mix(in oklch, var(--surface-1) 82%, transparent);
+		backdrop-filter: blur(10px);
+	}
+
+	.hero__lens-head {
+		display: flex;
+		flex-direction: column;
+		gap: 0.65rem;
 	}
 
 	.hero__lens-label {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.62rem;
-		letter-spacing: 0.14em;
+		font-size: 0.6875rem;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
 	}
 
+	.hero__lens-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+
+	.lens-tab {
+		padding: 0.25rem 0.55rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xs);
+		background: color-mix(in oklch, var(--surface-0) 80%, transparent);
+		color: var(--muted-foreground);
+		font-size: 0.6875rem;
+		cursor: pointer;
+		transition:
+			border-color var(--motion-snap) var(--ease-cybernetic),
+			color var(--motion-snap) var(--ease-cybernetic),
+			background-color var(--motion-snap) var(--ease-cybernetic);
+	}
+
+	.lens-tab:hover {
+		border-color: var(--border-strong);
+		color: var(--foreground);
+	}
+
+	.lens-tab--active {
+		border-color: var(--primary);
+		background: color-mix(in oklch, var(--primary) 16%, var(--surface-0));
+		color: var(--foreground);
+	}
+
 	.hero__lens-title {
-		margin: 0.6rem 0 0.9rem;
+		margin: 0.95rem 0 0.85rem;
 		font-family: var(--font-display);
-		font-size: 1.1rem;
-		line-height: 1.25;
+		font-size: 1.15rem;
+		font-weight: 500;
+		line-height: 1.28;
 	}
 
 	.hero__lens-list {
@@ -274,7 +339,7 @@
 		position: relative;
 		padding-inline-start: 1rem;
 		color: var(--muted-foreground);
-		font-size: 0.8rem;
+		font-size: 0.86rem;
 		line-height: 1.5;
 	}
 
@@ -291,46 +356,60 @@
 
 	.hero__lens-link {
 		display: inline-block;
-		margin-block-start: 1rem;
+		margin-block-start: 1.1rem;
 		color: var(--primary);
-		font-size: 0.65rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.04em;
 		text-decoration: none;
+	}
+
+	.hero__lens-link:hover {
+		text-decoration: underline;
 	}
 
 	.metrics {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1px;
-		margin: clamp(2.5rem, 5vw, 4rem) 0 0;
-		border-block-start: 1px solid var(--rule);
-		background: var(--rule);
+		margin: clamp(2.8rem, 5vw, 4.2rem) 0 0;
+		border-block: 1px solid var(--rule);
 	}
 
 	.metric {
-		padding-block: 1.2rem;
-		background: var(--background);
+		padding: 1.25rem 1rem;
+		border-block-end: 1px solid var(--rule);
+	}
+
+	.metric:nth-child(odd) {
+		padding-inline-start: 0;
+	}
+
+	.metric:nth-child(even) {
+		border-inline-start: 1px solid var(--rule);
+	}
+
+	.metric:nth-last-child(-n + 2) {
+		border-block-end: 0;
 	}
 
 	.metric__value {
 		margin: 0;
 		color: var(--foreground);
 		font-family: var(--font-display);
-		font-size: clamp(1.7rem, 3vw, 2.5rem);
+		font-size: clamp(1.8rem, 3vw, 2.5rem);
 		letter-spacing: -0.04em;
 		line-height: 1;
 	}
 
 	.metric__label {
-		margin: 0.45rem 0 0;
-		max-inline-size: 22ch;
+		margin: 0.5rem 0 0;
+		max-inline-size: 24ch;
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
+		font-size: 0.8rem;
 		line-height: 1.45;
 	}
 
 	.section {
-		padding-block: clamp(4rem, 8vw, 7rem) 0;
+		padding-block: clamp(4rem, 7.5vw, 6.5rem) 0;
 	}
 
 	.section__head {
@@ -347,43 +426,41 @@
 	}
 
 	.section__title {
-		margin: 0.7rem 0 0;
-		font-size: clamp(1.9rem, 4vw, 3.1rem);
+		margin: 0.75rem 0 0;
+		font-size: clamp(1.9rem, 3.8vw, 3rem);
 	}
 
 	.section__lede {
 		margin: 1rem 0 0;
-		max-inline-size: 58ch;
+		max-inline-size: 56ch;
 		color: var(--muted-foreground);
-		font-size: 0.92rem;
+		font-size: 0.96rem;
 		line-height: 1.65;
 	}
 
 	.modules {
 		display: grid;
-		gap: 1px;
 		margin-block-start: 2.4rem;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		background: var(--border-subtle);
+		border-block: 1px solid var(--rule);
 	}
 
 	.module {
 		display: flex;
 		flex-direction: column;
-		gap: 0.55rem;
-		padding: 1.4rem;
-		border: 0;
-		border-radius: 0;
-		background: var(--surface-0);
+		gap: 0.65rem;
+		padding: 1.6rem 0;
+		border-block-end: 1px solid var(--rule);
 		color: inherit;
 		text-decoration: none;
 		transition: background-color var(--motion-snap) var(--ease-cybernetic);
 	}
 
+	.module:last-child {
+		border-block-end: 0;
+	}
+
 	.module:hover {
-		background: var(--surface-1);
+		background: color-mix(in oklch, var(--surface-1) 46%, transparent);
 	}
 
 	.module__top {
@@ -396,12 +473,12 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		inline-size: 2.1rem;
-		block-size: 2.1rem;
+		inline-size: 2.2rem;
+		block-size: 2.2rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		color: var(--primary);
-		font-size: 0.9rem;
+		font-size: 0.95rem;
 	}
 
 	.module[href$='probat'] .module__mark {
@@ -414,12 +491,12 @@
 
 	.module__index {
 		color: var(--muted-foreground);
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.1em;
 	}
 
 	.module__title {
-		margin: 0.3rem 0 0;
+		margin: 0.35rem 0 0;
 		font-family: var(--font-display);
 		font-size: 1.5rem;
 		font-weight: 500;
@@ -429,23 +506,23 @@
 	.module__tagline {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.64rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.03em;
 	}
 
 	.module__body {
-		margin: 0.4rem 0 0;
+		margin: 0.35rem 0 0;
 		color: var(--muted-foreground);
-		font-size: 0.8rem;
-		line-height: 1.55;
+		font-size: 0.88rem;
+		line-height: 1.6;
 	}
 
 	.module__link {
 		margin-block-start: auto;
-		padding-block-start: 0.8rem;
+		padding-block-start: 0.9rem;
 		color: var(--primary);
-		font-size: 0.62rem;
-		letter-spacing: 0.05em;
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
 	}
 
 	.split {
@@ -457,18 +534,33 @@
 		align-self: start;
 	}
 
+	.split__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-block-start: 1.4rem;
+		padding-block: 0.7rem;
+		border-block: 1px solid var(--rule);
+		color: var(--muted-foreground);
+		font-size: 0.72rem;
+	}
+
+	.split__cta {
+		margin-block-start: 1.5rem;
+	}
+
 	.field {
 		display: grid;
-		gap: 1px;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		background: var(--border-subtle);
+		border-block: 1px solid var(--rule);
 	}
 
 	.field__item {
-		padding: 1.3rem;
-		background: var(--surface-0);
+		padding-block: 1.6rem;
+		border-block-end: 1px solid var(--rule);
+	}
+
+	.field__item:last-child {
+		border-block-end: 0;
 	}
 
 	.field__head {
@@ -482,44 +574,44 @@
 	.field__company {
 		margin: 0;
 		font-family: var(--font-display);
-		font-size: 1.05rem;
+		font-size: 1.2rem;
 		font-weight: 500;
 	}
 
 	.field__period {
 		color: var(--muted-foreground);
-		font-size: 0.62rem;
+		font-size: 0.72rem;
 	}
 
 	.field__role {
-		margin: 0.15rem 0 0;
+		margin: 0.25rem 0 0;
 		color: var(--primary);
 		font-family: var(--font-mono);
-		font-size: 0.65rem;
+		font-size: 0.74rem;
 		letter-spacing: 0.03em;
 	}
 
 	.field__summary {
-		margin: 0.7rem 0 0;
-		color: var(--muted-foreground);
-		font-size: 0.8rem;
-		line-height: 1.55;
+		margin: 0.8rem 0 0;
+		color: color-mix(in oklch, var(--foreground) 82%, var(--muted-foreground));
+		font-size: 0.9rem;
+		line-height: 1.6;
 	}
 
 	.field__bullets {
 		display: grid;
-		gap: 0.35rem;
-		margin: 0.8rem 0 0;
+		gap: 0.4rem;
+		margin: 0.85rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.field__bullets li {
 		position: relative;
-		padding-inline-start: 0.9rem;
-		color: color-mix(in oklch, var(--foreground) 78%, var(--muted-foreground));
-		font-size: 0.76rem;
-		line-height: 1.5;
+		padding-inline-start: 1rem;
+		color: var(--muted-foreground);
+		font-size: 0.84rem;
+		line-height: 1.55;
 	}
 
 	.field__bullets li::before {
@@ -532,13 +624,13 @@
 	.field__tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.3rem;
-		margin-block-start: 0.9rem;
+		gap: 0.35rem;
+		margin-block-start: 1rem;
 	}
 
 	.essays {
 		display: grid;
-		gap: 0.8rem;
+		gap: 1rem;
 		margin-block-start: 2.2rem;
 	}
 
@@ -547,11 +639,12 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.5rem;
-		padding: clamp(1.4rem, 3vw, 2.4rem);
-		background:
-			radial-gradient(600px 240px at 12% 10%, oklch(0.72 0.17 55 / 0.12), transparent 70%),
-			var(--surface-0);
+		gap: 1.6rem;
+		padding: clamp(1.6rem, 3vw, 2.5rem);
+		border: 1px solid var(--border-subtle);
+		border-inline-start: 2px solid var(--primary);
+		border-radius: var(--radius-md);
+		background: color-mix(in oklch, var(--surface-1) 72%, transparent);
 	}
 
 	.dossier__panel .section__title {
@@ -561,7 +654,7 @@
 	.dossier__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: 0.65rem;
 	}
 
 	@media (min-width: 768px) {
@@ -569,8 +662,21 @@
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 
+		.metric {
+			padding: 1.5rem 1.5rem;
+			border-block-end: 0;
+		}
+
+		.metric:first-child {
+			padding-inline-start: 0;
+		}
+
+		.metric + .metric {
+			border-inline-start: 1px solid var(--rule);
+		}
+
 		.hero__grid {
-			grid-template-columns: minmax(0, 1.5fr) minmax(18rem, 0.8fr);
+			grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 0.85fr);
 			align-items: start;
 		}
 
@@ -578,9 +684,31 @@
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 
+		.module {
+			padding: 1.75rem 1.5rem;
+			border-block-end: 0;
+		}
+
+		.module:first-child {
+			padding-inline-start: 0;
+		}
+
+		.module:last-child {
+			padding-inline-end: 0;
+		}
+
+		.module + .module {
+			border-inline-start: 1px solid var(--rule);
+		}
+
 		.split {
 			grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-			gap: 3rem;
+			gap: 3.5rem;
+		}
+
+		.split__head {
+			position: sticky;
+			top: calc(var(--shell-height) + 2rem);
 		}
 
 		.essays {

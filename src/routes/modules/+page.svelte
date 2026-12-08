@@ -57,7 +57,7 @@
 
 <style>
 	.page {
-		padding-block: clamp(3rem, 7vw, 6rem) 0;
+		padding-block: clamp(2.8rem, 6.5vw, 5.5rem) 0;
 	}
 
 	.page__head {
@@ -66,7 +66,7 @@
 
 	.page__title {
 		margin: 0.8rem 0 0;
-		font-size: clamp(2.4rem, 6vw, 4.6rem);
+		font-size: clamp(2.4rem, 6vw, 4.4rem);
 	}
 
 	.page__lede {
@@ -79,68 +79,82 @@
 
 	.index {
 		display: grid;
-		gap: 1px;
 		margin-block-start: 2.5rem;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-md);
-		overflow: hidden;
-		background: var(--border-subtle);
+		border-block: 1px solid var(--rule);
 	}
 
 	.index__item {
 		display: grid;
-		grid-template-columns: 2rem minmax(0, 1fr) auto;
+		grid-template-columns: 2.2rem minmax(0, 1fr) auto;
 		align-items: center;
-		gap: 0.7rem;
-		padding: 0.7rem 0.9rem;
-		background: var(--surface-0);
+		gap: 0.8rem;
+		padding: 0.95rem 1rem;
+		border-block-end: 1px solid var(--rule);
 		color: inherit;
 		text-decoration: none;
+		transition: background-color var(--motion-snap) var(--ease-cybernetic);
+	}
+
+	.index__item:last-child {
+		border-block-end: 0;
 	}
 
 	.index__item:hover {
-		background: var(--surface-1);
+		background: color-mix(in oklch, var(--surface-1) 64%, transparent);
 	}
 
 	.index__num {
-		color: var(--border-strong);
-		font-size: 0.62rem;
+		color: var(--primary);
+		font-size: 0.72rem;
 	}
 
 	.index__label {
 		font-family: var(--font-display);
-		font-size: 1.05rem;
+		font-size: 1.1rem;
+		font-weight: 500;
 	}
 
 	.index__state {
 		color: var(--muted-foreground);
-		font-size: 0.6rem;
-		letter-spacing: 0.04em;
+		font-size: 0.72rem;
+		letter-spacing: 0.03em;
 	}
 
 	.module-block {
-		padding-block: clamp(3rem, 6vw, 5rem) 0;
+		padding-block: clamp(3rem, 6vw, 4.5rem) 0;
 		scroll-margin-block-start: calc(var(--shell-height) + 1.5rem);
 	}
 
 	.module-block + .module-block {
-		margin-block-start: clamp(3rem, 6vw, 5rem);
-		padding-block-start: clamp(2.5rem, 5vw, 4rem);
+		margin-block-start: clamp(3rem, 6vw, 4.5rem);
+		padding-block-start: clamp(2.8rem, 5vw, 4rem);
 		border-block-start: 1px solid var(--rule);
 	}
 
 	.disclaimer {
 		margin: 4rem 0 0;
-		padding-block: 1rem;
+		padding-block: 1.1rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.62rem;
+		font-size: 0.76rem;
 		letter-spacing: 0.02em;
 	}
 
 	@media (min-width: 720px) {
 		.index {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.index__item {
+			border-block-end: 0;
+		}
+
+		.index__item:first-child {
+			padding-inline-start: 0;
+		}
+
+		.index__item + .index__item {
+			border-inline-start: 1px solid var(--rule);
 		}
 	}
 </style>

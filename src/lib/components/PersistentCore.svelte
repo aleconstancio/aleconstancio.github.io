@@ -6,40 +6,45 @@
 		x: number
 		y: number
 		z: number
+		lookX: number
+		lookY: number
 		spread: number
 	}
 
-	const presence = $derived(page.url.pathname === '/' ? 0.62 : 0.34)
+	const presence = $derived(page.url.pathname === '/' ? 0.54 : 0.24)
 
 	const targets: Record<string, CameraTarget> = {
-		'/': { x: 0, y: 0.05, z: 7.4, spread: 1 },
-		'/work': { x: 1.1, y: 0.45, z: 6.4, spread: 1.16 },
-		'/modules': { x: -1.2, y: 0.2, z: 5.7, spread: 1.34 },
-		'/writing': { x: 0.2, y: 0.85, z: 6.7, spread: 0.88 },
-		'/dossier': { x: -0.4, y: -0.65, z: 6.1, spread: 1.05 },
+		'/': { x: -1.35, y: 0.15, z: 7.4, lookX: -0.95, lookY: 0.05, spread: 1 },
+		'/work': { x: -1.6, y: 0.55, z: 6.8, lookX: -0.75, lookY: 0.25, spread: 1.12 },
+		'/modules': { x: 1.4, y: 0.35, z: 6.2, lookX: 0.7, lookY: 0.15, spread: 1.24 },
+		'/writing': { x: -1.1, y: 0.75, z: 7.0, lookX: -0.55, lookY: 0.35, spread: 0.92 },
+		'/dossier': { x: -1.25, y: -0.45, z: 6.6, lookX: -0.65, lookY: -0.2, spread: 1.04 },
 	}
 
-	function targetFor(pathname: string): CameraTarget {
+	function targetFor(pathname: string, narrow: boolean): CameraTarget {
 		const key = pathname.replace(/\/$/, '') || '/'
-		if (targets[key]) return targets[key]!
-		if (key.startsWith('/writing/')) return targets['/writing']!
-		return targets['/']!
+		const base =
+			targets[key] ?? (key.startsWith('/writing/') ? targets['/writing']! : targets['/']!)
+		if (!narrow) return base
+		return { ...base, x: base.x * 0.2, lookX: 0, z: base.z + 0.9 }
 	}
 
 	let host = $state<HTMLDivElement | null>(null)
 	let failed = $state(false)
 	let reduced = $state(false)
-	let desired = $state<CameraTarget>(targets['/']!)
-
-	// SvelteKit exposes the live pathname here; the effect re-points the rig
-	// without ever unmounting WebGL.
-	$effect(() => {
-		desired = targetFor(page.url.pathname)
-	})
+	let narrow = $state(false)
+	const desired = $derived(targetFor(page.url.pathname, narrow))
 
 	onMount(() => {
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+		const widthQuery = window.matchMedia('(max-width: 899px)')
 		reduced = media.matches
+		narrow = widthQuery.matches
+
+		const onWidth = (event: MediaQueryListEvent) => {
+			narrow = event.matches
+		}
+		widthQuery.addEventListener('change', onWidth)
 
 		let disposed = false
 		let frame = 0
@@ -61,76 +66,66 @@
 				renderer.domElement.setAttribute('aria-hidden', 'true')
 
 				const scene = new THREE.Scene()
-				const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 40)
-				camera.position.set(0, 0, 7.4)
-				camera.lookAt(0, 0, 0)
+				const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 40)
+				const initial = targetFor(page.url.pathname, widthQuery.matches)
+				camera.position.set(initial.x, initial.y, initial.z)
+				camera.lookAt(initial.lookX, initial.lookY, 0)
 
-				scene.add(new THREE.AmbientLight(0x5a2c14, 1.4))
-				const key = new THREE.PointLight(0xff9a4e, 18, 18)
-				key.position.set(3, 3, 4)
-				scene.add(key)
-				const rim = new THREE.PointLight(0x63a8ff, 10, 20)
-				rim.position.set(-4, -2, 2)
-				scene.add(rim)
+				scene.add(new THREE.AmbientLight(0x5a2c14, 1.35))
+				const keyLight = new THREE.PointLight(0xff9a4e, 16, 18)
+				keyLight.position.set(3.2, 3.2, 4.5)
+				scene.add(keyLight)
+				const rimLight = new THREE.PointLight(0x63a8ff, 7, 18)
+				rimLight.position.set(-4, -2, 2.5)
+				scene.add(rimLight)
 
 				const root = new THREE.Group()
 				scene.add(root)
 
 				const palette = [0xf08a3e, 0xd8b25a, 0x74a9ff]
 				const base = [
-					new THREE.Vector3(-1.18, 0.78, 0.1),
-					new THREE.Vector3(0.06, -1.22, 0.32),
-					new THREE.Vector3(1.26, 0.62, -0.16),
+					new THREE.Vector3(-1.14, 0.72, 0.1),
+					new THREE.Vector3(0.04, -1.16, 0.24),
+					new THREE.Vector3(1.2, 0.56, -0.14),
 				]
 				const nodes: import('three').Mesh[] = []
-				const nodeMaterials: import('three').MeshStandardMaterial[] = []
+				const disposables: { dispose: () => void }[] = []
+
+				const nodeGeometry = new THREE.OctahedronGeometry(0.11, 0)
+				disposables.push(nodeGeometry)
 
 				base.forEach((position, index) => {
-					const geometry = new THREE.IcosahedronGeometry(0.3, 1)
 					const material = new THREE.MeshStandardMaterial({
 						color: palette[index],
 						emissive: palette[index],
-						emissiveIntensity: 0.35,
+						emissiveIntensity: 0.42,
 						roughness: 0.28,
-						metalness: 0.45,
-						flatShading: true,
+						metalness: 0.6,
 					})
-					const mesh = new THREE.Mesh(geometry, material)
+					const mesh = new THREE.Mesh(nodeGeometry, material)
 					mesh.position.copy(position)
 					root.add(mesh)
 					nodes.push(mesh)
-					nodeMaterials.push(material)
-
-					const haloGeometry = new THREE.IcosahedronGeometry(0.46, 1)
-					const halo = new THREE.Mesh(
-						haloGeometry,
-						new THREE.MeshBasicMaterial({
-							color: palette[index],
-							wireframe: true,
-							transparent: true,
-							opacity: 0.18,
-						}),
-					)
-					halo.position.copy(position)
-					root.add(halo)
-					mesh.userData.halo = halo
+					disposables.push(material)
 				})
 
-				// The header/favicon trigonal seal, rebuilt as three beveled blades.
-				const sealBladeGeometry = new THREE.BoxGeometry(1.02, 0.028, 0.12)
+				// Trigonal seal blades matching Seal.svelte.
+				const sealBladeGeometry = new THREE.BoxGeometry(0.96, 0.024, 0.11)
 				const sealBladeMaterial = new THREE.MeshStandardMaterial({
 					color: 0xf08a3e,
 					emissive: 0xf08a3e,
-					emissiveIntensity: 0.3,
-					roughness: 0.32,
-					metalness: 0.55,
+					emissiveIntensity: 0.24,
+					roughness: 0.34,
+					metalness: 0.62,
 				})
+				disposables.push(sealBladeGeometry, sealBladeMaterial)
+
 				const seal = new THREE.Group()
 				for (let index = 0; index < 3; index += 1) {
 					const pivot = new THREE.Group()
 					pivot.rotation.z = (index * Math.PI * 2) / 3
 					const blade = new THREE.Mesh(sealBladeGeometry, sealBladeMaterial)
-					blade.position.set(0, 0.78, -0.08)
+					blade.position.set(0, 0.76, -0.06)
 					pivot.add(blade)
 					seal.add(pivot)
 				}
@@ -144,37 +139,78 @@
 					base[2]!,
 					base[0]!,
 				])
-				const edges = new THREE.LineSegments(
-					edgeGeometry,
-					new THREE.LineBasicMaterial({ color: 0xf08a3e, transparent: true, opacity: 0.28 }),
-				)
+				const edgeMaterial = new THREE.LineBasicMaterial({
+					color: 0xf08a3e,
+					transparent: true,
+					opacity: 0.22,
+				})
+				disposables.push(edgeGeometry, edgeMaterial)
+				const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial)
 				root.add(edges)
 
-				const ring = new THREE.Mesh(
-					new THREE.TorusGeometry(1.72, 0.006, 8, 128),
-					new THREE.MeshBasicMaterial({ color: 0xd8b25a, transparent: true, opacity: 0.32 }),
-				)
-				ring.rotation.x = Math.PI / 2.6
+				const ringGeometry = new THREE.TorusGeometry(1.74, 0.005, 8, 160)
+				const ringMaterial = new THREE.MeshBasicMaterial({
+					color: 0xd8b25a,
+					transparent: true,
+					opacity: 0.28,
+				})
+				const ring = new THREE.Mesh(ringGeometry, ringMaterial)
+				ring.rotation.x = Math.PI / 2.65
 				root.add(ring)
+				disposables.push(ringGeometry, ringMaterial)
 
-				const outerRing = new THREE.Mesh(
-					new THREE.TorusGeometry(2.02, 0.004, 8, 128),
-					new THREE.MeshBasicMaterial({ color: 0xf08a3e, transparent: true, opacity: 0.16 }),
-				)
-				outerRing.rotation.x = Math.PI / 1.8
-				outerRing.rotation.y = 0.4
+				const outerRingGeometry = new THREE.TorusGeometry(2.12, 0.0035, 8, 160)
+				const outerRingMaterial = new THREE.MeshBasicMaterial({
+					color: 0xf08a3e,
+					transparent: true,
+					opacity: 0.14,
+				})
+				const outerRing = new THREE.Mesh(outerRingGeometry, outerRingMaterial)
+				outerRing.rotation.x = Math.PI / 1.85
+				outerRing.rotation.y = 0.36
 				root.add(outerRing)
+				disposables.push(outerRingGeometry, outerRingMaterial)
 
-				const core = new THREE.Mesh(
-					new THREE.SphereGeometry(0.075, 24, 24),
-					new THREE.MeshBasicMaterial({ color: 0xffc08a }),
-				)
+				// 12 precision tick marks along the outer ring plane.
+				const tickPoints: import('three').Vector3[] = []
+				for (let i = 0; i < 12; i += 1) {
+					const angle = (i * Math.PI * 2) / 12
+					const rIn = i % 3 === 0 ? 1.98 : 2.04
+					const rOut = 2.12
+					tickPoints.push(
+						new THREE.Vector3(Math.cos(angle) * rIn, Math.sin(angle) * rIn, 0),
+						new THREE.Vector3(Math.cos(angle) * rOut, Math.sin(angle) * rOut, 0),
+					)
+				}
+				const tickGeometry = new THREE.BufferGeometry().setFromPoints(tickPoints)
+				const tickMaterial = new THREE.LineBasicMaterial({
+					color: 0xd8b25a,
+					transparent: true,
+					opacity: 0.24,
+				})
+				const ticks = new THREE.LineSegments(tickGeometry, tickMaterial)
+				outerRing.add(ticks)
+				disposables.push(tickGeometry, tickMaterial)
+
+				const coreGeometry = new THREE.SphereGeometry(0.058, 24, 24)
+				const coreMaterial = new THREE.MeshBasicMaterial({ color: 0xffc08a })
+				const core = new THREE.Mesh(coreGeometry, coreMaterial)
 				root.add(core)
+				disposables.push(coreGeometry, coreMaterial)
 
-				const current = { x: 0, y: 0, z: 7.4 }
-				const look = new THREE.Vector3(0, 0, 0)
-				const desiredLook = new THREE.Vector3(0, 0, 0)
-				let spread = 1
+				const pointer = { x: 0, y: 0 }
+				const onPointerMove = (event: PointerEvent) => {
+					pointer.x = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2
+					pointer.y = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2
+				}
+				if (!reduced) {
+					window.addEventListener('pointermove', onPointerMove, { passive: true })
+				}
+
+				const current = { x: initial.x, y: initial.y, z: initial.z }
+				const look = new THREE.Vector3(initial.lookX, initial.lookY, 0)
+				const desiredLook = new THREE.Vector3(initial.lookX, initial.lookY, 0)
+				let spread = initial.spread
 
 				const resize = () => {
 					const width = window.innerWidth
@@ -190,7 +226,7 @@
 				const renderFrame = (now: number) => {
 					const dt = Math.min(0.05, (now - last) / 1000)
 					last = now
-					const ease = 1 - Math.exp(-dt * 2.6)
+					const ease = 1 - Math.exp(-dt * 2.8)
 					const target = desired
 
 					current.x += (target.x - current.x) * ease
@@ -199,16 +235,13 @@
 					spread += (target.spread - spread) * ease
 
 					camera.position.set(current.x, current.y, current.z)
-					desiredLook.set(target.x * 0.18, target.y * 0.18, 0)
+					desiredLook.set(target.lookX, target.lookY, 0)
 					look.lerp(desiredLook, ease)
 					camera.lookAt(look)
 
 					nodes.forEach((node, index) => {
 						node.position.copy(base[index]!).multiplyScalar(spread)
-						const halo = node.userData.halo as import('three').Mesh
-						halo.position.copy(node.position)
-						halo.rotation.y += dt * (index % 2 === 0 ? 0.25 : -0.25)
-						halo.rotation.x += dt * 0.12
+						node.rotation.y += dt * 0.35
 					})
 					edgeGeometry.setFromPoints([
 						nodes[0]!.position,
@@ -221,11 +254,12 @@
 					edgeGeometry.computeBoundingSphere()
 
 					if (!reduced) {
-						root.rotation.y += dt * 0.06
-						root.rotation.x = Math.sin(now * 0.00018) * 0.04
-						ring.rotation.z += dt * 0.08
-						outerRing.rotation.z -= dt * 0.05
-						core.scale.setScalar(1 + Math.sin(now * 0.0018) * 0.08)
+						root.rotation.y += dt * 0.045
+						root.rotation.x += (Math.sin(now * 0.00018) * 0.03 - pointer.y * 0.08 - root.rotation.x) * ease
+						root.rotation.z += (-pointer.x * 0.06 - root.rotation.z) * ease
+						ring.rotation.z += dt * 0.05
+						outerRing.rotation.z -= dt * 0.035
+						core.scale.setScalar(1 + Math.sin(now * 0.0016) * 0.07)
 					}
 
 					renderer.render(scene, camera)
@@ -233,14 +267,6 @@
 				}
 
 				if (reduced) {
-					// Static fallback: point the rig at the current route and paint
-					// exactly one frame, with no animation loop.
-					const first = targetFor(page.url.pathname)
-					current.x = first.x
-					current.y = first.y
-					current.z = first.z
-					spread = first.spread
-					camera.position.set(first.x, first.y, first.z)
 					renderer.render(scene, camera)
 				} else {
 					frame = requestAnimationFrame(renderFrame)
@@ -249,24 +275,8 @@
 				cleanup = () => {
 					cancelAnimationFrame(frame)
 					window.removeEventListener('resize', resize)
-					for (const node of nodes) {
-						node.geometry.dispose()
-						;(node.material as import('three').Material).dispose()
-						const halo = node.userData.halo as import('three').Mesh
-						halo.geometry.dispose()
-						;(halo.material as import('three').Material).dispose()
-					}
-					for (const material of nodeMaterials) material.dispose()
-					edgeGeometry.dispose()
-					;(edges.material as import('three').Material).dispose()
-					sealBladeGeometry.dispose()
-					sealBladeMaterial.dispose()
-					ring.geometry.dispose()
-					;(ring.material as import('three').Material).dispose()
-					outerRing.geometry.dispose()
-					;(outerRing.material as import('three').Material).dispose()
-					core.geometry.dispose()
-					;(core.material as import('three').Material).dispose()
+					window.removeEventListener('pointermove', onPointerMove)
+					for (const item of disposables) item.dispose()
 					renderer.dispose()
 					renderer.domElement.remove()
 				}
@@ -277,6 +287,7 @@
 
 		return () => {
 			disposed = true
+			widthQuery.removeEventListener('change', onWidth)
 			cleanup?.()
 		}
 	})
@@ -309,8 +320,7 @@
 	.core__host {
 		position: absolute;
 		inset: 0;
-		opacity: var(--core-presence, 0.62);
-		filter: saturate(0.95) blur(0.1px);
+		opacity: var(--core-presence, 0.54);
 	}
 
 	.core__host :global(canvas) {
@@ -323,28 +333,35 @@
 		position: absolute;
 		inset: 0;
 		background:
-			radial-gradient(520px 520px at 50% 42%, oklch(0.72 0.17 55 / 0.13), transparent 70%),
-			radial-gradient(360px 360px at 62% 58%, oklch(0.7 0.15 85 / 0.09), transparent 70%);
+			radial-gradient(520px 520px at 72% 40%, oklch(0.72 0.17 55 / 0.12), transparent 70%),
+			radial-gradient(360px 360px at 62% 58%, oklch(0.7 0.15 85 / 0.08), transparent 70%);
 	}
 
 	.core__vignette {
 		position: absolute;
 		inset: 0;
 		background:
-			linear-gradient(180deg, var(--background) 0%, transparent 28%, transparent 72%, var(--background) 100%),
-			radial-gradient(120% 90% at 50% 40%, transparent 40%, var(--background) 100%);
-		opacity: 0.92;
+			linear-gradient(90deg, color-mix(in oklch, var(--background) 88%, transparent) 0%, transparent 56%),
+			linear-gradient(180deg, var(--background) 0%, transparent 24%, transparent 74%, var(--background) 100%),
+			radial-gradient(120% 90% at 62% 42%, transparent 38%, var(--background) 100%);
+		opacity: 0.94;
 	}
 
-	@media (max-width: 767px) {
+	@media (max-width: 899px) {
 		.core__host {
-			opacity: calc(var(--core-presence, 0.62) * 0.72);
+			opacity: calc(var(--core-presence, 0.54) * 0.55);
+		}
+
+		.core__vignette {
+			background:
+				linear-gradient(180deg, var(--background) 0%, transparent 26%, transparent 72%, var(--background) 100%),
+				radial-gradient(110% 85% at 50% 40%, transparent 28%, var(--background) 100%);
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.core__host {
-			opacity: calc(var(--core-presence, 0.62) * 0.85);
+			opacity: calc(var(--core-presence, 0.54) * 0.85);
 		}
 	}
 </style>

@@ -3,6 +3,7 @@
 
 	const copy = $derived(forge.copy)
 	const dossier = $derived(copy.dossier)
+	const work = $derived(copy.work)
 </script>
 
 <svelte:head>
@@ -35,6 +36,11 @@
 				</a>
 			{/each}
 		</div>
+
+		<div class="credentials-strip mono">
+			<span>{work.education.institution} — {work.education.degree} ({work.education.period})</span>
+			<span>{work.languages.join(' · ')}</span>
+		</div>
 	</section>
 
 	<section class="block">
@@ -55,7 +61,7 @@
 	</section>
 
 	<section class="block">
-		<div class="contact card-forge">
+		<div class="contact">
 			<div class="contact__copy">
 				<p class="eyebrow">{dossier.contactTitle}</p>
 				<p class="contact__lede">{dossier.contactLede}</p>
@@ -82,7 +88,7 @@
 
 <style>
 	.page {
-		padding-block: clamp(3rem, 7vw, 6rem) 0;
+		padding-block: clamp(2.8rem, 6.5vw, 5.5rem) 0;
 	}
 
 	.page__head {
@@ -92,7 +98,7 @@
 	.page__title {
 		margin: 0.8rem 0 0;
 		max-inline-size: 24ch;
-		font-size: clamp(2.4rem, 6vw, 4.6rem);
+		font-size: clamp(2.4rem, 6vw, 4.4rem);
 	}
 
 	.page__lede {
@@ -104,7 +110,7 @@
 	}
 
 	.block {
-		padding-block: clamp(3.5rem, 7vw, 6rem) 0;
+		padding-block: clamp(3.5rem, 6.5vw, 5.5rem) 0;
 	}
 
 	.block__head {
@@ -114,7 +120,7 @@
 		justify-content: space-between;
 		gap: 1rem;
 		border-block-end: 1px solid var(--rule);
-		padding-block-end: 0.8rem;
+		padding-block-end: 0.85rem;
 	}
 
 	.block__title {
@@ -124,95 +130,112 @@
 
 	.block__lede {
 		margin: 0;
-		max-inline-size: 42ch;
+		max-inline-size: 44ch;
 		color: var(--muted-foreground);
-		font-size: 0.8rem;
+		font-size: 0.88rem;
 		line-height: 1.5;
 	}
 
 	.cvs {
 		display: grid;
-		gap: 0.7rem;
-		margin-block-start: 1.4rem;
+		gap: 0.85rem;
+		margin-block-start: 1.5rem;
 	}
 
 	.cv {
 		display: flex;
 		flex-direction: column;
-		gap: 0.35rem;
-		padding: 1rem;
+		gap: 0.45rem;
+		padding: 1.2rem;
 		color: inherit;
 		text-decoration: none;
-		transition: border-color var(--motion-snap) var(--ease-cybernetic), background-color var(--motion-snap);
+		transition:
+			border-color var(--motion-snap) var(--ease-cybernetic),
+			background-color var(--motion-snap) var(--ease-cybernetic),
+			transform var(--motion-morph) var(--ease-cybernetic);
 	}
 
 	.cv:hover {
 		border-color: var(--primary);
 		background: var(--surface-1);
+		transform: translateY(-2px);
 	}
 
 	.cv__top {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-block-end: 0.5rem;
+		margin-block-end: 0.45rem;
 	}
 
 	.cv__index {
-		color: var(--border-strong);
-		font-size: 0.6rem;
+		color: var(--muted-foreground);
+		font-size: 0.72rem;
 	}
 
 	.cv__pdf {
 		color: var(--primary);
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 	}
 
 	.cv__label {
 		font-family: var(--font-display);
-		font-size: 1.05rem;
+		font-size: 1.12rem;
+		font-weight: 500;
 		line-height: 1.25;
 	}
 
 	.cv__description {
 		color: var(--muted-foreground);
-		font-size: 0.75rem;
+		font-size: 0.84rem;
 		line-height: 1.5;
+	}
+
+	.credentials-strip {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.5rem 1.5rem;
+		margin-block-start: 1.4rem;
+		padding-block: 0.85rem;
+		border-block: 1px solid var(--rule);
+		color: var(--muted-foreground);
+		font-size: 0.76rem;
 	}
 
 	.services {
 		display: grid;
-		gap: 1px;
 		margin-block-start: 1.4rem;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		background: var(--border-subtle);
+		border-block: 1px solid var(--rule);
 	}
 
 	.service {
-		padding: 1.2rem;
-		background: var(--surface-0);
+		padding-block: 1.5rem;
+		border-block-end: 1px solid var(--rule);
+	}
+
+	.service:last-child {
+		border-block-end: 0;
 	}
 
 	.service__index {
 		color: var(--primary);
-		font-size: 0.6rem;
+		font-size: 0.72rem;
 	}
 
 	.service__title {
-		margin: 0.4rem 0 0;
+		margin: 0.45rem 0 0;
 		font-family: var(--font-display);
-		font-size: 1.05rem;
+		font-size: 1.15rem;
 		font-weight: 500;
 		line-height: 1.3;
 	}
 
 	.service__body {
-		margin: 0.5rem 0 0;
+		margin: 0.55rem 0 0;
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
-		line-height: 1.6;
+		font-size: 0.88rem;
+		line-height: 1.62;
 	}
 
 	.block:last-child {
@@ -224,9 +247,12 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1.6rem;
-		padding: clamp(1.4rem, 3vw, 2.2rem);
-		background: radial-gradient(620px 260px at 88% 8%, oklch(0.72 0.17 55 / 0.13), transparent 70%), var(--surface-0);
+		gap: 1.8rem;
+		padding: clamp(1.6rem, 3vw, 2.4rem);
+		border: 1px solid var(--border-subtle);
+		border-inline-start: 2px solid var(--primary);
+		border-radius: var(--radius-md);
+		background: color-mix(in oklch, var(--surface-1) 74%, transparent);
 	}
 
 	.contact__copy {
@@ -234,34 +260,34 @@
 	}
 
 	.contact__lede {
-		margin: 0.7rem 0 0;
+		margin: 0.75rem 0 0;
 		font-family: var(--font-display);
-		font-size: 1.2rem;
+		font-size: 1.25rem;
 		line-height: 1.35;
 	}
 
 	.contact__rules {
 		display: grid;
-		gap: 0.4rem;
-		margin: 1rem 0 0;
+		gap: 0.45rem;
+		margin: 1.1rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.contact__rules li {
 		position: relative;
-		padding-inline-start: 1rem;
+		padding-inline-start: 1.05rem;
 		color: var(--muted-foreground);
-		font-size: 0.76rem;
-		line-height: 1.5;
+		font-size: 0.86rem;
+		line-height: 1.55;
 	}
 
 	.contact__rules li::before {
 		content: '';
 		position: absolute;
-		inset-block-start: 0.6em;
+		inset-block-start: 0.62em;
 		inset-inline-start: 0;
-		inline-size: 0.35rem;
+		inline-size: 0.4rem;
 		block-size: 1px;
 		background: var(--primary);
 	}
@@ -269,7 +295,7 @@
 	.contact__actions {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: 0.55rem;
 	}
 
 	@media (min-width: 680px) {
@@ -280,9 +306,25 @@
 		.services {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
+
+		.service {
+			padding: 1.6rem;
+		}
+
+		.service:nth-child(odd) {
+			padding-inline-start: 0;
+		}
+
+		.service:nth-child(even) {
+			border-inline-start: 1px solid var(--rule);
+		}
+
+		.service:nth-last-child(-n + 2) {
+			border-block-end: 0;
+		}
 	}
 
-	@media (min-width: 900px) {
+	@media (min-width: 960px) {
 		.cvs {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}

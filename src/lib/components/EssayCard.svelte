@@ -13,7 +13,7 @@
 
 <a class="essay" href={`/writing/${essay.slug}`}>
 	<div class="essay__meta">
-		<span class="mono">{String(index + 1).padStart(2, '0')}</span>
+		<span class="mono essay__idx">{String(index + 1).padStart(2, '0')}</span>
 		<time class="mono" datetime={essay.date}>{essay.date}</time>
 		<span class="mono">{essay.minutes} {copy.writing.minRead}</span>
 	</div>
@@ -33,22 +33,22 @@
 	.essay {
 		display: flex;
 		flex-direction: column;
-		gap: 0.8rem;
-		padding: 1.2rem;
+		gap: 0.85rem;
+		padding: 1.35rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
-		background: color-mix(in oklch, var(--surface-1) 62%, transparent);
+		background: color-mix(in oklch, var(--surface-1) 66%, transparent);
 		color: inherit;
 		text-decoration: none;
 		transition:
 			border-color var(--motion-snap) var(--ease-cybernetic),
 			background-color var(--motion-snap) var(--ease-cybernetic),
-			transform var(--motion-deliberate) var(--ease-cybernetic);
+			transform var(--motion-morph) var(--ease-cybernetic);
 	}
 
 	.essay:hover {
-		border-color: var(--border-strong);
-		background: color-mix(in oklch, var(--surface-1) 84%, transparent);
+		border-color: var(--primary);
+		background: color-mix(in oklch, var(--surface-1) 90%, transparent);
 		transform: translateY(-2px);
 	}
 
@@ -57,23 +57,27 @@
 		flex-wrap: wrap;
 		gap: 0.8rem;
 		color: var(--muted-foreground);
-		font-size: 0.64rem;
-		letter-spacing: 0.05em;
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+	}
+
+	.essay__idx {
+		color: var(--primary);
 	}
 
 	.essay__title {
 		margin: 0;
 		font-family: var(--font-display);
-		font-size: 1.2rem;
+		font-size: 1.25rem;
 		font-weight: 500;
 		letter-spacing: -0.02em;
-		line-height: 1.2;
+		line-height: 1.22;
 	}
 
 	.essay__summary {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.82rem;
+		font-size: 0.9rem;
 		line-height: 1.6;
 	}
 
@@ -84,20 +88,20 @@
 		justify-content: space-between;
 		gap: 0.8rem;
 		margin-block-start: auto;
-		padding-block-start: 0.4rem;
+		padding-block-start: 0.5rem;
 	}
 
 	.essay__tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.3rem;
+		gap: 0.35rem;
 	}
 
 	.essay__read {
 		color: var(--primary);
 		font-family: var(--font-mono);
-		font-size: 0.66rem;
-		letter-spacing: 0.05em;
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
 		white-space: nowrap;
 	}
 </style>

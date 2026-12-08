@@ -33,8 +33,10 @@
 	let bundleJson = $state('')
 	let verified = $state<boolean | null>(null)
 
+	const isStale = $derived(Boolean(boundHash && boundHash !== currentHash))
+
 	const short = (value: string): string =>
-		value.length > 18 ? `${value.slice(0, 10)}…${value.slice(-8)}` : value
+		value.length > 22 ? `${value.slice(0, 12)}…${value.slice(-8)}` : value
 
 	async function refresh(): Promise<void> {
 		const hashes = await Promise.all((revoked ? EVIDENCE.slice(1) : EVIDENCE).map(sha256Hex))
@@ -59,7 +61,6 @@
 	})
 
 	$effect(() => {
-		// Recompute whenever the editable artifact or evidence set changes.
 		artifact
 		revoked
 		void refresh()
@@ -194,7 +195,7 @@
 				bind:value={artifact}
 				placeholder={copy.artifactPlaceholder}
 				spellcheck="false"
-				rows="7"
+				rows="6"
 			></textarea>
 
 			<div class="probat__actions">
@@ -217,11 +218,11 @@
 					<span class="hash__label mono">{copy.challengeHash}</span>
 					<code>{short(currentHash)}</code>
 				</div>
-				<div class="hash" data-state={boundHash && boundHash !== currentHash ? 'stale' : 'ok'}>
+				<div class="hash" data-state={isStale ? 'stale' : boundHash ? 'bound' : 'ok'}>
 					<span class="hash__label mono">{copy.boundHash}</span>
 					<code>{boundHash ? short(boundHash) : '—'}</code>
 				</div>
-				<div class="hash">
+				<div class="hash" data-state={revoked ? 'stale' : 'ok'}>
 					<span class="hash__label mono">evidence</span>
 					<code>{revoked ? '1 / 2 (revoked)' : '2 / 2'}</code>
 				</div>
@@ -237,6 +238,8 @@
 				<span class="mono">AuditBundle</span>
 				{#if verified !== null}
 					<span class="chip" data-ok={verified}>{verified ? 'verified' : 'rejected'}</span>
+				{:else}
+					<span class="chip">{boundHash ? (isStale ? 'stale' : 'bound') : 'unbound'}</span>
 				{/if}
 			</div>
 			{#if bundle}
@@ -246,9 +249,14 @@
 					<button type="button" class="button-forge" onclick={download}>{copy.download}</button>
 				</div>
 			{:else}
-				<p class="probat__empty mono">
-					{copy.statusUnsigned}
-				</p>
+				<div class="probat__empty-box">
+					<p class="probat__empty mono">{copy.statusUnsigned}</p>
+					<ol class="probat__flow mono">
+						<li data-done={Boolean(boundHash)}>01 · {copy.stepApprove}</li>
+						<li data-done={Boolean(bundle)}>02 · {copy.stepBundle}</li>
+						<li data-done={false}>03 · {copy.stepTamper} / {copy.stepForge}</li>
+					</ol>
+				</div>
 			{/if}
 			<p class="probat__explain mono">{copy.explain}</p>
 		</div>
@@ -259,7 +267,7 @@
 	.probat {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: 1.15rem;
 	}
 
 	.probat__head {
@@ -273,25 +281,25 @@
 	.probat__tagline {
 		margin: 0;
 		color: var(--accent);
-		font-size: 0.62rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
 	.probat__title {
-		margin: 0.3rem 0 0;
+		margin: 0.35rem 0 0;
 		font-family: var(--font-display);
-		font-size: 1.9rem;
+		font-size: 2rem;
 		font-weight: 500;
 		letter-spacing: -0.03em;
 	}
 
 	.probat__desc {
 		margin: 0;
-		max-inline-size: 62ch;
+		max-inline-size: 64ch;
 		color: var(--muted-foreground);
-		font-size: 0.85rem;
-		line-height: 1.6;
+		font-size: 0.94rem;
+		line-height: 1.62;
 	}
 
 	.probat__grid {
@@ -303,16 +311,16 @@
 	.probat__proof {
 		display: flex;
 		flex-direction: column;
-		gap: 0.8rem;
-		padding: 1rem;
+		gap: 0.9rem;
+		padding: 1.25rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
-		background: var(--surface-0);
+		background: color-mix(in oklch, var(--surface-1) 70%, var(--surface-0));
 	}
 
 	.probat__label {
 		color: var(--muted-foreground);
-		font-size: 0.62rem;
+		font-size: 0.72rem;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
@@ -320,42 +328,42 @@
 	.probat__textarea {
 		inline-size: 100%;
 		resize: vertical;
-		padding: 0.7rem;
+		padding: 0.8rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-sm);
-		background: var(--surface-1);
+		background: var(--surface-0);
 		color: var(--foreground);
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		line-height: 1.6;
+		font-size: 0.8rem;
+		line-height: 1.55;
 	}
 
 	.probat__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.45rem;
 	}
 
 	.probat__actions .button-forge {
-		min-block-size: 2.2rem;
-		padding-inline: 0.7rem;
-		font-size: 0.62rem;
+		min-block-size: 2.35rem;
+		padding-inline: 0.75rem;
+		font-size: 0.72rem;
 	}
 
 	.probat__hashes {
 		display: grid;
-		gap: 0.3rem;
+		gap: 0.35rem;
 	}
 
 	.hash {
 		display: grid;
-		grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
+		grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
 		align-items: baseline;
-		gap: 0.6rem;
-		padding: 0.35rem 0.45rem;
+		gap: 0.7rem;
+		padding: 0.45rem 0.65rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
-		background: var(--surface-1);
+		background: var(--surface-0);
 	}
 
 	.hash[data-state='stale'] {
@@ -363,27 +371,31 @@
 		background: var(--destructive-soft);
 	}
 
+	.hash[data-state='bound'] {
+		border-color: color-mix(in oklch, var(--success) 55%, var(--border-subtle));
+	}
+
 	.hash__label {
 		color: var(--muted-foreground);
-		font-size: 0.58rem;
-		letter-spacing: 0.04em;
+		font-size: 0.72rem;
+		letter-spacing: 0.03em;
 		overflow-wrap: anywhere;
 	}
 
 	.hash code {
 		color: var(--foreground);
 		font-family: var(--font-mono);
-		font-size: 0.64rem;
+		font-size: 0.76rem;
 		overflow-wrap: anywhere;
 	}
 
 	.probat__status {
 		margin: 0;
-		padding: 0.55rem 0.65rem;
+		padding: 0.65rem 0.8rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-sm);
 		font-family: var(--font-mono);
-		font-size: 0.65rem;
+		font-size: 0.75rem;
 		line-height: 1.5;
 	}
 
@@ -410,7 +422,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
-		font-size: 0.7rem;
+		font-size: 0.78rem;
 		color: var(--muted-foreground);
 	}
 
@@ -425,16 +437,16 @@
 	}
 
 	.probat__json {
-		max-block-size: 18rem;
+		max-block-size: 19rem;
 		margin: 0;
 		overflow: auto;
-		padding: 0.6rem;
+		padding: 0.75rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-sm);
-		background: var(--surface-1);
-		color: var(--muted-foreground);
+		background: var(--surface-0);
+		color: color-mix(in oklch, var(--foreground) 84%, var(--muted-foreground));
 		font-family: var(--font-mono);
-		font-size: 0.58rem;
+		font-size: 0.72rem;
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -443,31 +455,59 @@
 	.probat__proof-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.4rem;
+		gap: 0.45rem;
 	}
 
 	.probat__proof-actions .button-forge {
-		min-block-size: 2rem;
-		padding-inline: 0.6rem;
-		font-size: 0.6rem;
+		min-block-size: 2.25rem;
+		padding-inline: 0.75rem;
+		font-size: 0.72rem;
+	}
+
+	.probat__empty-box {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 1.1rem;
+		flex: 1;
+		padding: 1.5rem 1.1rem;
+		border: 1px dashed var(--border-subtle);
+		border-radius: var(--radius-sm);
+		background: var(--surface-0);
 	}
 
 	.probat__empty {
 		margin: 0;
-		padding: 2rem 0.6rem;
-		color: var(--muted-foreground);
-		font-size: 0.65rem;
+		color: var(--foreground);
+		font-size: 0.78rem;
 		text-align: center;
 	}
 
-	.probat__explain {
-		margin: 0;
+	.probat__flow {
+		display: grid;
+		gap: 0.45rem;
+		max-inline-size: 22rem;
+		margin: 0 auto;
+		padding: 0;
+		list-style: none;
 		color: var(--muted-foreground);
-		font-size: 0.6rem;
+		font-size: 0.74rem;
+	}
+
+	.probat__flow li[data-done='true'] {
+		color: var(--success);
+	}
+
+	.probat__explain {
+		margin: auto 0 0;
+		padding-block-start: 0.85rem;
+		border-block-start: 1px solid var(--rule);
+		color: var(--muted-foreground);
+		font-size: 0.72rem;
 		line-height: 1.65;
 	}
 
-	@media (min-width: 760px) {
+	@media (min-width: 820px) {
 		.probat__grid {
 			grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
 		}
