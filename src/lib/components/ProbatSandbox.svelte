@@ -178,17 +178,17 @@
 <div class="probat">
 	<header class="probat__head">
 		<div>
-			<p class="mono probat__tagline">{copy.tagline}</p>
-			<h3 class="probat__title">{copy.label}</h3>
+			<p class="probat__tagline">{copy.tagline}</p>
+			<h2 class="display probat__title">{copy.label}</h2>
 		</div>
-		<span class="chip">Ed25519 · JCS · SHA-256</span>
+		<span class="probat__spec mono">Ed25519 · JCS · SHA-256</span>
 	</header>
 
 	<p class="probat__desc">{copy.description}</p>
 
 	<div class="probat__grid">
 		<div class="probat__editor">
-			<label class="probat__label mono" for="probat-artifact">{copy.artifactLabel}</label>
+			<label class="probat__label" for="probat-artifact">{copy.artifactLabel}</label>
 			<textarea
 				id="probat-artifact"
 				class="probat__textarea"
@@ -215,11 +215,11 @@
 					<code>{short(artifactSha)}</code>
 				</div>
 				<div class="hash">
-					<span class="hash__label mono">{copy.challengeHash}</span>
+					<span class="hash__label">{copy.challengeHash}</span>
 					<code>{short(currentHash)}</code>
 				</div>
 				<div class="hash" data-state={isStale ? 'stale' : boundHash ? 'bound' : 'ok'}>
-					<span class="hash__label mono">{copy.boundHash}</span>
+					<span class="hash__label">{copy.boundHash}</span>
 					<code>{boundHash ? short(boundHash) : '—'}</code>
 				</div>
 				<div class="hash" data-state={revoked ? 'stale' : 'ok'}>
@@ -237,9 +237,9 @@
 			<div class="probat__proof-head">
 				<span class="mono">AuditBundle</span>
 				{#if verified !== null}
-					<span class="chip" data-ok={verified}>{verified ? 'verified' : 'rejected'}</span>
+					<span class="probat__state mono" data-ok={verified}>{verified ? 'verified' : 'rejected'}</span>
 				{:else}
-					<span class="chip">{boundHash ? (isStale ? 'stale' : 'bound') : 'unbound'}</span>
+					<span class="probat__state mono">{boundHash ? (isStale ? 'stale' : 'bound') : 'unbound'}</span>
 				{/if}
 			</div>
 			{#if bundle}
@@ -250,11 +250,11 @@
 				</div>
 			{:else}
 				<div class="probat__empty-box">
-					<p class="probat__empty mono">{copy.statusUnsigned}</p>
-					<ol class="probat__flow mono">
-						<li data-done={Boolean(boundHash)}>01 · {copy.stepApprove}</li>
-						<li data-done={Boolean(bundle)}>02 · {copy.stepBundle}</li>
-						<li data-done={false}>03 · {copy.stepTamper} / {copy.stepForge}</li>
+					<p class="probat__empty">{copy.statusUnsigned}</p>
+					<ol class="probat__flow">
+						<li data-done={Boolean(boundHash)}>1. {copy.stepApprove}</li>
+						<li data-done={Boolean(bundle)}>2. {copy.stepBundle}</li>
+						<li data-done={false}>3. {copy.stepTamper} / {copy.stepForge}</li>
 					</ol>
 				</div>
 			{/if}
@@ -273,32 +273,33 @@
 	.probat__head {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: start;
+		align-items: end;
 		justify-content: space-between;
 		gap: 1rem;
 	}
 
 	.probat__tagline {
 		margin: 0;
-		color: var(--accent);
-		font-size: 0.72rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		color: var(--primary);
+		font-size: 0.82rem;
+		font-weight: 500;
 	}
 
 	.probat__title {
-		margin: 0.35rem 0 0;
-		font-family: var(--font-display);
+		margin: 0.25rem 0 0;
 		font-size: 2rem;
-		font-weight: 500;
-		letter-spacing: -0.03em;
+	}
+
+	.probat__spec {
+		color: var(--muted-foreground);
+		font-size: 0.78rem;
 	}
 
 	.probat__desc {
 		margin: 0;
 		max-inline-size: 64ch;
 		color: var(--muted-foreground);
-		font-size: 0.94rem;
+		font-size: 0.98rem;
 		line-height: 1.62;
 	}
 
@@ -312,17 +313,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.9rem;
-		padding: 1.25rem;
+		padding: 1.35rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
-		background: color-mix(in oklch, var(--surface-1) 70%, var(--surface-0));
+		background: var(--surface-1);
 	}
 
 	.probat__label {
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-size: 0.84rem;
+		font-weight: 500;
 	}
 
 	.probat__textarea {
@@ -330,11 +330,11 @@
 		resize: vertical;
 		padding: 0.8rem;
 		border: 1px solid var(--border);
-		border-radius: var(--radius-sm);
-		background: var(--surface-0);
+		border-radius: var(--radius-xs);
+		background: var(--background);
 		color: var(--foreground);
 		font-family: var(--font-mono);
-		font-size: 0.8rem;
+		font-size: 0.82rem;
 		line-height: 1.55;
 	}
 
@@ -345,9 +345,9 @@
 	}
 
 	.probat__actions .button-forge {
-		min-block-size: 2.35rem;
-		padding-inline: 0.75rem;
-		font-size: 0.72rem;
+		min-block-size: 2.25rem;
+		padding-inline: 0.8rem;
+		font-size: 0.82rem;
 	}
 
 	.probat__hashes {
@@ -357,13 +357,13 @@
 
 	.hash {
 		display: grid;
-		grid-template-columns: minmax(8.5rem, auto) minmax(0, 1fr);
+		grid-template-columns: minmax(9.5rem, auto) minmax(0, 1fr);
 		align-items: baseline;
 		gap: 0.7rem;
-		padding: 0.45rem 0.65rem;
+		padding: 0.5rem 0.7rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
-		background: var(--surface-0);
+		background: var(--background);
 	}
 
 	.hash[data-state='stale'] {
@@ -377,25 +377,23 @@
 
 	.hash__label {
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		letter-spacing: 0.03em;
+		font-size: 0.78rem;
 		overflow-wrap: anywhere;
 	}
 
 	.hash code {
 		color: var(--foreground);
 		font-family: var(--font-mono);
-		font-size: 0.76rem;
+		font-size: 0.78rem;
 		overflow-wrap: anywhere;
 	}
 
 	.probat__status {
 		margin: 0;
-		padding: 0.65rem 0.8rem;
+		padding: 0.7rem 0.85rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		border-radius: var(--radius-xs);
+		font-size: 0.84rem;
 		line-height: 1.5;
 	}
 
@@ -422,16 +420,23 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
-		font-size: 0.78rem;
+		font-size: 0.84rem;
 		color: var(--muted-foreground);
 	}
 
-	.chip[data-ok='true'] {
+	.probat__state {
+		padding: 0.18rem 0.55rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xs);
+		font-size: 0.75rem;
+	}
+
+	.probat__state[data-ok='true'] {
 		border-color: var(--success);
 		color: var(--success);
 	}
 
-	.chip[data-ok='false'] {
+	.probat__state[data-ok='false'] {
 		border-color: var(--destructive);
 		color: var(--destructive);
 	}
@@ -440,13 +445,13 @@
 		max-block-size: 19rem;
 		margin: 0;
 		overflow: auto;
-		padding: 0.75rem;
+		padding: 0.8rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
-		background: var(--surface-0);
-		color: color-mix(in oklch, var(--foreground) 84%, var(--muted-foreground));
+		border-radius: var(--radius-xs);
+		background: var(--background);
+		color: color-mix(in oklch, var(--foreground) 88%, var(--muted-foreground));
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: 0.74rem;
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -459,39 +464,39 @@
 	}
 
 	.probat__proof-actions .button-forge {
-		min-block-size: 2.25rem;
-		padding-inline: 0.75rem;
-		font-size: 0.72rem;
+		min-block-size: 2.2rem;
+		padding-inline: 0.8rem;
+		font-size: 0.8rem;
 	}
 
 	.probat__empty-box {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		gap: 1.1rem;
+		gap: 1rem;
 		flex: 1;
-		padding: 1.5rem 1.1rem;
+		padding: 1.5rem 1.2rem;
 		border: 1px dashed var(--border-subtle);
-		border-radius: var(--radius-sm);
-		background: var(--surface-0);
+		border-radius: var(--radius-xs);
+		background: var(--background);
 	}
 
 	.probat__empty {
 		margin: 0;
 		color: var(--foreground);
-		font-size: 0.78rem;
+		font-size: 0.9rem;
 		text-align: center;
 	}
 
 	.probat__flow {
 		display: grid;
-		gap: 0.45rem;
+		gap: 0.4rem;
 		max-inline-size: 22rem;
 		margin: 0 auto;
 		padding: 0;
 		list-style: none;
 		color: var(--muted-foreground);
-		font-size: 0.74rem;
+		font-size: 0.84rem;
 	}
 
 	.probat__flow li[data-done='true'] {
@@ -503,8 +508,8 @@
 		padding-block-start: 0.85rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		line-height: 1.65;
+		font-size: 0.74rem;
+		line-height: 1.6;
 	}
 
 	@media (min-width: 820px) {

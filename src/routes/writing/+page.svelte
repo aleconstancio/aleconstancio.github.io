@@ -11,19 +11,17 @@
 </script>
 
 <svelte:head>
-	<title>{writing.eyebrow} — {copy.meta.title}</title>
+	<title>{writing.title} — {copy.meta.title}</title>
 	<meta name="description" content={writing.lede} />
 </svelte:head>
 
 <section class="page shell">
 	<header class="page__head">
-		<p class="eyebrow">{writing.eyebrow}</p>
-		<h1 class="display page__title">{writing.title}</h1>
-		<p class="page__lede">{writing.lede}</p>
-		<div class="page__meta">
-			<a class="chip" href="/rss.xml" target="_blank" rel="noreferrer">{writing.rss} ↗</a>
-			<span class="chip">{essays.length} {forge.lang === 'pt' ? 'ensaios' : 'essays'}</span>
+		<div class="page__title-row">
+			<h1 class="display page__title">{writing.title}</h1>
+			<a class="page__rss" href="/rss.xml" target="_blank" rel="noreferrer">{writing.rss} ↗</a>
 		</div>
+		<p class="page__lede">{writing.lede}</p>
 	</header>
 
 	<div class="graph">
@@ -31,48 +29,50 @@
 	</div>
 
 	<div class="list">
-		{#each essays as essay, index}
-			<EssayCard {essay} {index} />
+		{#each essays as essay}
+			<EssayCard {essay} />
 		{/each}
 	</div>
 </section>
 
 <style>
 	.page {
-		padding-block: clamp(2.8rem, 6.5vw, 5.5rem) 0;
+		padding-block: clamp(3rem, 6.5vw, 5.5rem) 0;
 	}
 
 	.page__head {
-		max-inline-size: 58rem;
+		max-inline-size: 78rem;
+	}
+
+	.page__title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
 	}
 
 	.page__title {
-		margin: 0.8rem 0 0;
-		font-size: clamp(2.4rem, 6vw, 4.4rem);
+		margin: 0;
+		font-size: clamp(2.4rem, 5.5vw, 4rem);
 	}
 
-	.page__lede {
-		margin: 1.3rem 0 0;
-		max-inline-size: 58ch;
+	.page__rss {
 		color: var(--muted-foreground);
-		font-size: 1rem;
-		line-height: 1.65;
-	}
-
-	.page__meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		margin-block-start: 1.4rem;
-	}
-
-	.page__meta .chip {
+		font-size: 0.9rem;
 		text-decoration: none;
 	}
 
-	.page__meta a.chip:hover {
-		border-color: var(--primary);
-		color: var(--foreground);
+	.page__rss:hover {
+		color: var(--primary);
+	}
+
+	.page__lede {
+		margin: 1rem 0 0;
+		max-inline-size: 56ch;
+		color: var(--muted-foreground);
+		font-size: 1.04rem;
+		line-height: 1.62;
 	}
 
 	.graph {
@@ -81,19 +81,20 @@
 
 	.list {
 		display: grid;
-		gap: 1rem;
-		margin-block-start: 2.2rem;
+		gap: 2rem;
+		margin-block-start: 2.5rem;
 	}
 
 	@media (min-width: 768px) {
 		.graph {
-			margin-block-start: 2.5rem;
+			margin-block-start: 2.4rem;
 		}
 	}
 
 	@media (min-width: 960px) {
 		.list {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 1.8rem;
 		}
 	}
 </style>

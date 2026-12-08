@@ -11,18 +11,18 @@
 	const copy = $derived(forge.copy.writing)
 
 	let host = $state<HTMLDivElement | null>(null)
-	let size = $state({ w: 920, h: 480 })
+	let size = $state({ w: 920, h: 460 })
 	let camera = $state({ x: 0, y: 0, zoom: 1 })
 	let panning = $state(false)
 	let hoveredSlug = $state<string | null>(null)
 
-	const NODE_W = 248
-	const NODE_H = 116
+	const NODE_W = 264
+	const NODE_H = 128
 
 	const nodes = $derived.by(() => {
 		const count = essays.length
-		const rx = Math.max(150, Math.min(size.w / 2 - NODE_W / 2 - 36, 300))
-		const ry = Math.max(105, Math.min(size.h / 2 - NODE_H / 2 - 28, 155))
+		const rx = Math.max(155, Math.min(size.w / 2 - NODE_W / 2 - 36, 300))
+		const ry = Math.max(106, Math.min(size.h / 2 - NODE_H / 2 - 24, 152))
 		return essays.map((essay, index) => {
 			const angle = -Math.PI / 2 + (index * Math.PI * 2) / Math.max(1, count)
 			return {
@@ -135,9 +135,9 @@
 
 <div class="lattice">
 	<div class="lattice__head">
-		<p class="mono lattice__title">{copy.graphTitle}</p>
+		<p class="lattice__title">{copy.graphTitle}</p>
 		<div class="lattice__tools">
-			<p class="mono lattice__hint">{copy.graphHint}</p>
+			<p class="lattice__hint">{copy.graphHint}</p>
 			<div class="lattice__buttons">
 				<button type="button" class="lattice__button" onclick={() => zoomBy(1 / 1.15)} aria-label={copy.zoomOut}>
 					−
@@ -176,7 +176,7 @@
 					/>
 				{/each}
 
-				{#each nodes as node, index}
+				{#each nodes as node}
 					<a
 						href={`/writing/${node.essay.slug}`}
 						class="lattice__node-link"
@@ -192,10 +192,7 @@
 							height={NODE_H}
 						>
 							<div class="node" data-active={hoveredSlug === node.essay.slug}>
-								<div class="node__top">
-									<span class="node__index mono">{String(index + 1).padStart(2, '0')}</span>
-									<span class="node__minutes mono">{node.essay.minutes} {copy.minRead}</span>
-								</div>
+								<span class="node__minutes">{node.essay.minutes} {copy.minRead}</span>
 								<span class="node__title">{node.essay.title}</span>
 							</div>
 						</foreignObject>
@@ -224,13 +221,12 @@
 	.lattice__title {
 		margin: 0;
 		color: var(--foreground);
-		font-size: 0.75rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		font-size: 0.9rem;
+		font-weight: 500;
 	}
 
 	.lattice__tools {
-		display: none;
+		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.6rem 1rem;
@@ -239,7 +235,7 @@
 	.lattice__hint {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
+		font-size: 0.82rem;
 	}
 
 	.lattice__buttons {
@@ -250,15 +246,13 @@
 	.lattice__button {
 		min-inline-size: 2rem;
 		min-block-size: 2rem;
-		padding-inline: 0.5rem;
+		padding-inline: 0.55rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
 		background: var(--surface-1);
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: 0.82rem;
 		cursor: pointer;
-		transition: border-color var(--motion-snap), color var(--motion-snap);
 	}
 
 	.lattice__button:hover {
@@ -266,21 +260,13 @@
 		color: var(--foreground);
 	}
 
-	.lattice__button--wide {
-		font-size: 0.7rem;
-		letter-spacing: 0.03em;
-	}
-
 	.lattice__desktop {
-		display: none;
 		position: relative;
-		block-size: clamp(26rem, 50vh, 32rem);
+		block-size: clamp(25rem, 48vh, 30rem);
 		overflow: hidden;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
-		background:
-			radial-gradient(600px 320px at 50% 50%, oklch(0.72 0.17 55 / 0.05), transparent 70%),
-			var(--surface-0);
+		background: var(--surface-1);
 		cursor: grab;
 		touch-action: none;
 	}
@@ -320,10 +306,10 @@
 		justify-content: space-between;
 		gap: 0.45rem;
 		block-size: 100%;
-		padding: 0.9rem 1rem;
+		padding: 0.95rem 1.05rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-md);
-		background: color-mix(in oklch, var(--surface-1) 92%, var(--surface-0));
+		border-radius: var(--radius-sm);
+		background: var(--background);
 		transition:
 			border-color var(--motion-snap) var(--ease-cybernetic),
 			background-color var(--motion-snap) var(--ease-cybernetic);
@@ -336,21 +322,9 @@
 		background: var(--surface-2);
 	}
 
-	.node__top {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-	}
-
-	.node__index {
-		color: var(--primary);
-		font-size: 0.7rem;
-	}
-
 	.node__minutes {
 		color: var(--muted-foreground);
-		font-size: 0.6875rem;
+		font-size: 0.76rem;
 	}
 
 	.node__title {
@@ -361,7 +335,7 @@
 		-webkit-box-orient: vertical;
 		color: var(--foreground);
 		font-family: var(--font-display);
-		font-size: 0.94rem;
+		font-size: 0.96rem;
 		font-weight: 500;
 		line-height: 1.25;
 	}
@@ -369,14 +343,6 @@
 	@media (min-width: 768px) {
 		.lattice {
 			display: flex;
-		}
-
-		.lattice__tools {
-			display: flex;
-		}
-
-		.lattice__desktop {
-			display: block;
 		}
 	}
 </style>

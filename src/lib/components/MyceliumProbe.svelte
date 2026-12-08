@@ -11,8 +11,8 @@
 
 	const copy = $derived(forge.copy.modules.mycelium)
 
-	const DEFAULT_FG: Oklch = { l: 0.96, c: 0.01, h: 60 }
-	const DEFAULT_BG: Oklch = { l: 0.16, c: 0.02, h: 40 }
+	const DEFAULT_FG: Oklch = { l: 0.955, c: 0.006, h: 65 }
+	const DEFAULT_BG: Oklch = { l: 0.135, c: 0.005, h: 45 }
 
 	let fg = $state<Oklch>({ ...DEFAULT_FG })
 	let bg = $state<Oklch>({ ...DEFAULT_BG })
@@ -24,10 +24,10 @@
 	const ratio = $derived(wcagRatio(fg, bg))
 
 	const presets: { name: string; color: Oklch }[] = [
-		{ name: 'foreground', color: { l: 0.96, c: 0.01, h: 60 } },
-		{ name: 'primary', color: { l: 0.72, c: 0.17, h: 55 } },
-		{ name: 'accent', color: { l: 0.7, c: 0.15, h: 85 } },
-		{ name: 'muted', color: { l: 0.715, c: 0.014, h: 52 } },
+		{ name: 'foreground', color: { l: 0.955, c: 0.006, h: 65 } },
+		{ name: 'primary', color: { l: 0.71, c: 0.175, h: 48 } },
+		{ name: 'accent', color: { l: 0.76, c: 0.12, h: 80 } },
+		{ name: 'muted', color: { l: 0.70, c: 0.01, h: 55 } },
 	]
 
 	function setForeground(color: Oklch): void {
@@ -41,8 +41,8 @@
 
 	function isPresetActive(color: Oklch): boolean {
 		return (
-			Math.abs(fg.l - color.l) < 0.002 &&
-			Math.abs(fg.c - color.c) < 0.002 &&
+			Math.abs(fg.l - color.l) < 0.004 &&
+			Math.abs(fg.c - color.c) < 0.004 &&
 			Math.abs(fg.h - color.h) < 1
 		)
 	}
@@ -55,12 +55,12 @@
 <div class="probe">
 	<header class="probe__head">
 		<div>
-			<p class="mono probe__tagline">{copy.tagline}</p>
-			<h3 class="probe__title">{copy.label}</h3>
+			<p class="probe__tagline">{copy.tagline}</p>
+			<h2 class="display probe__title">{copy.label}</h2>
 		</div>
 		<div class="probe__head-tools">
-			<span class="chip">OKLCH · APCA</span>
-			<button type="button" class="probe__reset mono" onclick={reset}>{forge.copy.actions.reset}</button>
+			<span class="probe__spec mono">OKLCH · APCA</span>
+			<button type="button" class="probe__reset" onclick={reset}>{forge.copy.actions.reset}</button>
 		</div>
 	</header>
 
@@ -69,7 +69,7 @@
 	<div class="probe__grid">
 		<div class="probe__controls">
 			<div class="probe__swatch" style:color={fgCss} style:background={bgCss}>
-				<p class="probe__preview-label mono">{copy.preview}</p>
+				<p class="probe__preview-label">{copy.preview}</p>
 				<p class="probe__preview-text">
 					The interface is a promise about state.
 				</p>
@@ -92,7 +92,7 @@
 			</div>
 
 			<fieldset class="channels">
-				<legend class="channels__legend mono">{copy.foreground} · {oklchToHex(fg)}</legend>
+				<legend class="channels__legend">{copy.foreground} · <span class="mono">{oklchToHex(fg)}</span></legend>
 				<label class="channel">
 					<span>{copy.lightness}</span>
 					<input type="range" min="0" max="1" step="0.005" bind:value={fg.l} />
@@ -111,7 +111,7 @@
 			</fieldset>
 
 			<fieldset class="channels">
-				<legend class="channels__legend mono">{copy.background} · {oklchToHex(bg)}</legend>
+				<legend class="channels__legend">{copy.background} · <span class="mono">{oklchToHex(bg)}</span></legend>
 				<label class="channel">
 					<span>{copy.lightness}</span>
 					<input type="range" min="0" max="1" step="0.005" bind:value={bg.l} />
@@ -132,11 +132,11 @@
 
 		<div class="probe__readout">
 			<div class="readout">
-				<span class="readout__label mono">{copy.apca}</span>
+				<span class="readout__label">{copy.apca}</span>
 				<span class="readout__value mono" data-tier={tier}>{lc.toFixed(1)}</span>
 			</div>
 			<div class="readout">
-				<span class="readout__label mono">{copy.ratio}</span>
+				<span class="readout__label">{copy.ratio}</span>
 				<span class="readout__value mono">{ratio.toFixed(2)}:1</span>
 			</div>
 
@@ -155,7 +155,7 @@
 				</li>
 			</ul>
 
-			<p class="probe__note mono">{copy.note}</p>
+			<p class="probe__note">{copy.note}</p>
 		</div>
 	</div>
 </div>
@@ -170,7 +170,7 @@
 	.probe__head {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: start;
+		align-items: end;
 		justify-content: space-between;
 		gap: 1rem;
 	}
@@ -178,18 +178,22 @@
 	.probe__head-tools {
 		display: flex;
 		align-items: center;
-		gap: 0.45rem;
+		gap: 0.6rem;
+	}
+
+	.probe__spec {
+		color: var(--muted-foreground);
+		font-size: 0.78rem;
 	}
 
 	.probe__reset {
-		padding: 0.25rem 0.6rem;
+		padding: 0.28rem 0.65rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
 		background: transparent;
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
+		font-size: 0.8rem;
 		cursor: pointer;
-		transition: border-color var(--motion-snap), color var(--motion-snap);
 	}
 
 	.probe__reset:hover {
@@ -199,25 +203,21 @@
 
 	.probe__tagline {
 		margin: 0;
-		color: var(--info);
-		font-size: 0.72rem;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		color: var(--primary);
+		font-size: 0.82rem;
+		font-weight: 500;
 	}
 
 	.probe__title {
-		margin: 0.35rem 0 0;
-		font-family: var(--font-display);
+		margin: 0.25rem 0 0;
 		font-size: 2rem;
-		font-weight: 500;
-		letter-spacing: -0.03em;
 	}
 
 	.probe__desc {
 		margin: 0;
 		max-inline-size: 64ch;
 		color: var(--muted-foreground);
-		font-size: 0.94rem;
+		font-size: 0.98rem;
 		line-height: 1.62;
 	}
 
@@ -231,31 +231,29 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.9rem;
-		padding: 1.25rem;
+		padding: 1.35rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-md);
-		background: color-mix(in oklch, var(--surface-1) 70%, var(--surface-0));
+		background: var(--surface-1);
 	}
 
 	.probe__swatch {
 		display: flex;
 		flex-direction: column;
 		gap: 0.35rem;
-		padding: 1.2rem;
+		padding: 1.25rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 	}
 
 	.probe__preview-label {
 		margin: 0;
-		font-size: 0.6875rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		opacity: 0.78;
+		font-size: 0.76rem;
+		opacity: 0.75;
 	}
 
 	.probe__preview-text {
-		margin: 0.2rem 0 0;
+		margin: 0.15rem 0 0;
 		font-family: var(--font-display);
 		font-size: 1.2rem;
 		font-weight: 500;
@@ -264,9 +262,8 @@
 
 	.probe__preview-small {
 		margin: 0;
-		font-size: 0.84rem;
-		line-height: 1.5;
-		opacity: 0.88;
+		font-size: 0.86rem;
+		opacity: 0.86;
 	}
 
 	.probe__presets {
@@ -279,15 +276,14 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		padding: 0.32rem 0.6rem;
+		padding: 0.3rem 0.65rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
-		background: var(--surface-0);
+		background: var(--background);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: 0.76rem;
 		cursor: pointer;
-		transition: border-color var(--motion-snap), color var(--motion-snap);
 	}
 
 	.probe__preset:hover,
@@ -307,16 +303,16 @@
 		display: grid;
 		gap: 0.55rem;
 		margin: 0;
-		padding: 0.85rem;
+		padding: 0.9rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
-		background: var(--surface-0);
+		border-radius: var(--radius-xs);
+		background: var(--background);
 	}
 
 	.channels__legend {
 		padding-inline: 0.35rem;
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
+		font-size: 0.78rem;
 	}
 
 	.channel {
@@ -325,7 +321,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
+		font-size: 0.82rem;
 	}
 
 	.channel input[type='range'] {
@@ -339,16 +335,16 @@
 
 	.channel input[type='range']::-webkit-slider-thumb {
 		appearance: none;
-		inline-size: 0.9rem;
-		block-size: 0.9rem;
+		inline-size: 0.92rem;
+		block-size: 0.92rem;
 		border: 1.5px solid var(--background);
 		border-radius: 50%;
 		background: var(--primary);
 	}
 
 	.channel input[type='range']::-moz-range-thumb {
-		inline-size: 0.9rem;
-		block-size: 0.9rem;
+		inline-size: 0.92rem;
+		block-size: 0.92rem;
 		border: 1.5px solid var(--background);
 		border-radius: 50%;
 		background: var(--primary);
@@ -356,7 +352,7 @@
 
 	.channel output {
 		color: var(--foreground);
-		font-size: 0.74rem;
+		font-size: 0.78rem;
 		text-align: end;
 	}
 
@@ -365,15 +361,14 @@
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
-		padding-block-end: 0.7rem;
+		padding-block-end: 0.75rem;
 		border-block-end: 1px solid var(--rule);
 	}
 
 	.readout__label {
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		font-size: 0.84rem;
+		font-weight: 500;
 	}
 
 	.readout__value {
@@ -401,7 +396,7 @@
 
 	.tiers {
 		display: grid;
-		gap: 0.4rem;
+		gap: 0.45rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -412,12 +407,12 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.55rem 0.7rem;
+		padding: 0.6rem 0.75rem;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-xs);
-		background: var(--surface-0);
+		background: var(--background);
 		color: var(--muted-foreground);
-		font-size: 0.82rem;
+		font-size: 0.86rem;
 	}
 
 	.tiers li[data-state='pass'] {
@@ -426,7 +421,7 @@
 	}
 
 	.tiers li .mono {
-		font-size: 0.72rem;
+		font-size: 0.78rem;
 	}
 
 	.tiers li[data-state='pass'] .mono {
@@ -438,8 +433,8 @@
 		padding-block-start: 0.85rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		line-height: 1.6;
+		font-size: 0.82rem;
+		line-height: 1.55;
 	}
 
 	@media (min-width: 820px) {

@@ -31,8 +31,8 @@ test.beforeEach(async ({ page }) => {
 test('@smoke home renders the shell and the no-dip transition contract', async ({ page }) => {
 	await page.goto('/')
 
-	await expect(page.locator('h1')).toContainText('Software that earns')
-	await expect(page.getByRole('link', { name: /CONSTANCIO/ }).first()).toBeVisible()
+	await expect(page.locator('h1')).toContainText('Alexandre Constancio')
+	await expect(page.getByRole('link', { name: 'Alexandre Constancio' }).first()).toBeVisible()
 
 	const stageName = await page.evaluate(() =>
 		getComputedStyle(document.querySelector('#forge-stage') as HTMLElement).viewTransitionName,
@@ -142,7 +142,7 @@ test('@smoke role lens changes the emphasised track record', async ({ page }) =>
 	await ready(page)
 	const lens = page.getByRole('combobox', { name: 'Role lens' })
 	await lens.selectOption('data')
-	await expect(page.locator('.hero__lens-title')).toContainText('Relational truth')
+	await expect(page.locator('.focus-bar__thesis')).toContainText('100+ SQL Server ERP migrations')
 	await expect(page.locator('.field__company').first()).toHaveText('EasyDental')
 })
 

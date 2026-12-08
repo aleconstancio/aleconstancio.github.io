@@ -30,6 +30,7 @@ export interface SiteCopy {
 	actions: {
 		readEssays: string
 		seeWork: string
+		downloadCv: string
 		openPalette: string
 		copy: string
 		copied: string
@@ -42,21 +43,27 @@ export interface SiteCopy {
 		viewModule: string
 		reset: string
 	}
-	roles: Record<RoleId, { label: string; short: string; thesis: string; bullets: string[] }>
+	roles: Record<RoleId, { label: string; short: string; thesis: string }>
 	home: {
-		eyebrow: string
-		titleLead: string
-		titleAccent: string
-		titleTail: string
+		location: string
+		name: string
+		headline: string
 		lede: string
 		stats: Metric[]
-		tripartite: { eyebrow: string; title: string; lede: string }
-		field: { eyebrow: string; title: string; lede: string; cta: string }
-		essays: { eyebrow: string; title: string; lede: string; cta: string }
-		dossier: { eyebrow: string; title: string; lede: string; cta: string }
+		toolsTitle: string
+		toolsLede: string
+		toolsCta: string
+		experienceTitle: string
+		experienceLede: string
+		experienceCta: string
+		essaysTitle: string
+		essaysLede: string
+		essaysCta: string
+		contactTitle: string
+		contactLede: string
+		contactCta: string
 	}
 	work: {
-		eyebrow: string
 		title: string
 		lede: string
 		experienceTitle: string
@@ -73,10 +80,8 @@ export interface SiteCopy {
 		stackLede: string
 		stack: { label: string; items: string[] }[]
 		experience: ExperienceEntry[]
-		guardrail: string
 	}
 	modules: {
-		eyebrow: string
 		title: string
 		lede: string
 		magi: {
@@ -94,7 +99,6 @@ export interface SiteCopy {
 			description: string
 			artifactLabel: string
 			artifactPlaceholder: string
-			stepHash: string
 			stepApprove: string
 			stepTamper: string
 			stepRevoke: string
@@ -109,8 +113,6 @@ export interface SiteCopy {
 			statusTampered: string
 			challengeHash: string
 			boundHash: string
-			currentHash: string
-			signature: string
 			explain: string
 		}
 		mycelium: {
@@ -134,12 +136,10 @@ export interface SiteCopy {
 		}
 	}
 	writing: {
-		eyebrow: string
 		title: string
 		lede: string
 		graphTitle: string
 		graphHint: string
-		mobileHint: string
 		zoomIn: string
 		zoomOut: string
 		fitView: string
@@ -149,7 +149,6 @@ export interface SiteCopy {
 		rss: string
 	}
 	dossier: {
-		eyebrow: string
 		title: string
 		lede: string
 		cvTitle: string
@@ -160,9 +159,9 @@ export interface SiteCopy {
 		services: { title: string; body: string }[]
 		contactTitle: string
 		contactLede: string
-		contactRules: string[]
+		availability: string[]
 	}
-	footer: { note: string; built: string; source: string; rights: string }
+	footer: { location: string; rights: string }
 	palette: {
 		placeholder: string
 		noResults: string
@@ -180,9 +179,6 @@ export interface SiteCopy {
 	}
 }
 
-const sharedNavEn = { home: 'Home', work: 'Field', modules: 'Modules', writing: 'Writing', dossier: 'Dossier' }
-const sharedNavPt = { home: 'Início', work: 'Campo', modules: 'Módulos', writing: 'Ensaios', dossier: 'Dossiê' }
-
 export const roleOrder: Record<RoleId, string[]> = {
 	forge: ['2026', 'easydental', 'manejebem-lead', 'manejebem-data'],
 	ai: ['2026', 'manejebem-lead', 'easydental', 'manejebem-data'],
@@ -193,15 +189,22 @@ export const roleOrder: Record<RoleId, string[]> = {
 export const site: Record<Lang, SiteCopy> = {
 	en: {
 		meta: {
-			title: 'Alexandre Constancio — CONSTANCIO // FORGE',
+			title: 'Alexandre Constancio — Data, SQL & AI Solutions Engineer',
 			description:
-				'Engineering studio of Alexandre Constancio: auditable AI agent systems, data and cloud architecture, and open-source tools for deterministic execution.',
+				'Portfolio, experience, open-source tools, and essays of Alexandre Constancio — Data & Analytics Engineering, SQL migrations, and auditable AI workflows.',
 		},
-		nav: sharedNavEn,
+		nav: {
+			home: 'Overview',
+			work: 'Experience',
+			modules: 'Tools',
+			writing: 'Writing',
+			dossier: 'CV & Contact',
+		},
 		actions: {
-			readEssays: 'Read the essays',
-			seeWork: 'Inspect the field record',
-			openPalette: 'Open command palette',
+			readEssays: 'Read writing',
+			seeWork: 'View experience',
+			downloadCv: 'Download CV',
+			openPalette: 'Search',
 			copy: 'Copy',
 			copied: 'Copied',
 			close: 'Close',
@@ -210,98 +213,61 @@ export const site: Record<Lang, SiteCopy> = {
 			roleLens: 'Role lens',
 			back: 'Back to writing',
 			allEssays: 'All essays',
-			viewModule: 'Open module',
+			viewModule: 'Open demo',
 			reset: 'Reset',
 		},
 		roles: {
 			forge: {
-				label: 'Forge',
-				short: 'Full spectrum',
-				thesis: 'The whole stack, from evidence to interface.',
-				bullets: [
-					'Data, cloud and AI in one accountable system.',
-					'Architecture that can be inspected, not just demoed.',
-					'Editorial interfaces for technical work.',
-				],
+				label: 'All',
+				short: 'Full profile',
+				thesis: 'Production data pipelines, SQL migrations, cloud platforms, and auditable AI workflows.',
 			},
 			ai: {
-				label: 'AI Solutions & FDE',
-				short: 'Agent systems',
-				thesis: 'Forward-deployed systems that survive contact with production.',
-				bullets: [
-					'Deterministic pipelines around non-deterministic models.',
-					'MCP, tool boundaries and human approval at the commit edge.',
-					'Evidence, privacy and audit trails designed in from day one.',
-				],
+				label: 'AI Solutions',
+				short: 'Agents & MCP',
+				thesis: 'Deterministic pipelines around LLMs, MCP tool boundaries, and human approval at commit time.',
 			},
 			data: {
-				label: 'Data & Cloud',
-				short: 'Data engineering',
-				thesis: 'Relational truth under pressure: migration, modeling, governance.',
-				bullets: [
-					'100+ legacy SQL Server ERP databases migrated with financial integrity.',
-					'BigQuery, Airflow, GCP and Power BI pipelines for field operations.',
-					'PostgreSQL 17 with FORCE RLS, immutable audit triggers and encrypted PII.',
-				],
+				label: 'Data & SQL',
+				short: 'ETL & Governance',
+				thesis: '100+ SQL Server ERP migrations, BigQuery/Airflow pipelines on GCP, and PostgreSQL 17 RLS.',
 			},
 			lead: {
 				label: 'Tech Lead',
-				short: 'Delivery',
-				thesis: 'Technical direction that ends in a working cutover, not a slide deck.',
-				bullets: [
-					'Scrum Master for a 4–8 developer product team.',
-					'Discovery with stakeholders and validation with final users.',
-					'International demos in English; TOP ONE innovation award.',
-				],
+				short: 'Delivery & Scrum',
+				thesis: 'Scrum Master for a 4–8 developer squad, end-user cutovers, and English executive demos (TOP ONE award).',
 			},
 		},
 		home: {
-			eyebrow: 'Engineering studio · São Carlos, Brazil · UTC-3',
-			titleLead: 'Software that earns',
-			titleAccent: 'trust',
-			titleTail: 'under load.',
+			location: 'São Carlos, SP · Remote (UTC-3) · PT / EN',
+			name: 'Alexandre Constancio',
+			headline: 'Data engineering, SQL migrations, and auditable AI systems.',
 			lede:
-				'I build auditable AI agent systems, data platforms and interfaces where the commit boundary is explicit. Four years of production work, two open-source tools published under MIT, and a bias for evidence over theater.',
+				'Four years shipping BigQuery and Airflow pipelines, migrating 100+ legacy SQL Server ERP databases to the cloud, and building PostgreSQL 17 and human-in-the-loop agent workflows.',
 			stats: [
-				{ value: '4+', label: 'years in production data & software' },
-				{ value: '100+', label: 'ERP databases migrated with integrity' },
-				{ value: '4–8', label: 'developers led as Scrum Master' },
-				{ value: '2', label: 'MIT open-source systems published' },
+				{ value: '4+ years', label: 'Production data pipelines & software engineering' },
+				{ value: '100+ DBs', label: 'SQL Server ERP migrations with full integrity' },
+				{ value: '4–8 devs', label: 'Product team led as Scrum Master (TOP ONE)' },
+				{ value: 'UNIVESP', label: 'B.Sc. Computer Engineering (2025–2030)' },
 			],
-			tripartite: {
-				eyebrow: 'Tripartite core',
-				title: 'Three modules. One contract.',
-				lede:
-					'MAGI governs how the agent reasons. Probat governs when it is allowed to act. Mycelium governs what the operator sees. The forge is the seam where those three become one system.',
-			},
-			field: {
-				eyebrow: 'Field proven',
-				title: 'Architecture validated where rollback is expensive.',
-				lede:
-					'Legacy ERP migrations, cloud data pipelines, multi-tenant PostgreSQL and human-in-the-loop agent workflows. No fictional clients, no borrowed case studies.',
-				cta: 'Read the full record',
-			},
-			essays: {
-				eyebrow: 'Curated essays',
-				title: 'Notes from the commit boundary.',
-				lede:
-					'Long-form arguments on interfaces as contracts, attention budgets for agents, and deterministic trust in regulated systems.',
-				cta: 'Open the writing',
-			},
-			dossier: {
-				eyebrow: 'Dossier',
-				title: 'The working document.',
-				lede:
-					'One-page CVs in English and Portuguese, the consulting catalog, and the constraints I will not trade away.',
-				cta: 'Open the dossier',
-			},
+			toolsTitle: 'Open-source tools & live demos',
+			toolsLede: 'Working implementations of agent workflow skills, cryptographic approval binding, and perceptual color contrast.',
+			toolsCta: 'Open tools',
+			experienceTitle: 'Experience',
+			experienceLede: 'Production systems across ERP migration, cloud analytics, and multi-tenant SaaS.',
+			experienceCta: 'Full history & stack',
+			essaysTitle: 'Writing',
+			essaysLede: 'Technical notes on interface contracts, agent attention budgets, and deterministic approval.',
+			essaysCta: 'All essays',
+			contactTitle: 'Available for full-time remote roles and scoped consulting',
+			contactLede:
+				'Looking for Data / Analytics Engineering or AI Solutions / Forward Deployed Engineering roles (Brazil or international remote UTC-3), plus select PJ engagements.',
+			contactCta: 'CVs & direct contact',
 		},
 		work: {
-			eyebrow: 'Field record',
-			title: 'What the systems actually had to survive.',
-			lede:
-				'Privacy-safe descriptions of production work. Commercial product names stay private; the architecture, constraints and results do not.',
-			experienceTitle: 'Experience',
+			title: 'Experience & Stack',
+			lede: 'Production track record across SQL migrations, GCP data engineering, technical leadership, and AI solutions.',
+			experienceTitle: 'Work history',
 			educationTitle: 'Education & languages',
 			education: {
 				institution: 'UNIVESP',
@@ -314,25 +280,24 @@ export const site: Record<Lang, SiteCopy> = {
 				'Portuguese · Native',
 				'English · Fluent (EFSET Certified; international technical presentations)',
 			],
-			stackTitle: 'Stack, ordered by what I defend live',
-			stackLede:
-				'No framework badges. The tools below are the ones I can reason about, debug and operate under pressure.',
+			stackTitle: 'Technical stack',
+			stackLede: 'Core tools used in production and live architectural design.',
 			stack: [
 				{
 					label: 'Data, SQL & ETL',
-					items: ['PostgreSQL', 'SQL Server / T-SQL', 'BigQuery', 'Apache Airflow', 'Python (Pandas, Streamlit)', 'Power BI / DAX'],
+					items: ['PostgreSQL 17', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Python (Pandas, Streamlit)', 'Power BI / PowerQuery'],
 				},
 				{
-					label: 'AI architecture',
-					items: ['LLM workflows', 'Context engineering', 'MCP', 'RAG', 'HITL gates', 'Deterministic evaluation'],
+					label: 'AI & Automation',
+					items: ['LLM workflows', 'Context engineering', 'MCP', 'RAG', 'HITL approval gates', 'WhatsApp Cloud API'],
 				},
 				{
-					label: 'Cloud & delivery',
-					items: ['GCP (Cloud Run, Build)', 'Docker', 'GitHub Actions', 'TypeScript / SvelteKit', 'Go', 'Nix / Forgejo'],
+					label: 'Cloud & Web',
+					items: ['GCP (Cloud Run, Cloud Build)', 'Docker', 'GitHub Actions', 'TypeScript / SvelteKit', 'Go', 'PostgreSQL RLS'],
 				},
 				{
-					label: 'Product & leadership',
-					items: ['Scrum / backlog', 'Technical discovery', 'Migration cutover', 'Executive demos (PT/EN)'],
+					label: 'Leadership & Product',
+					items: ['Scrum / Backlog', 'Technical discovery', 'Production cutovers', 'Demos & docs (PT/EN)'],
 				},
 			],
 			experience: [
@@ -341,13 +306,13 @@ export const site: Record<Lang, SiteCopy> = {
 					company: 'Independent consulting',
 					role: 'Data & AI Solutions Engineer',
 					period: 'Jan 2026 — present',
-					location: 'Remote · São Carlos',
+					location: 'Remote · São Carlos, SP',
 					summary:
-						'Architecture of private multi-tenant SaaS platforms plus two published open-source systems for agent governance.',
+						'Multi-tenant PostgreSQL architectures, Google Cloud Run services, and two MIT-licensed open-source tools for agent reliability.',
 					bullets: [
-						'PostgreSQL 17 multi-tenant isolation with FORCE ROW LEVEL SECURITY, append-only audit triggers and encrypted PII.',
-						'Human-in-the-loop agent workflows on Google Cloud Run with Docker, REST/WhatsApp Cloud API integrations and CI/CD.',
-						'MAGI and Probat published under MIT: cognitive workflow skills and an accountable decision substrate.',
+						'PostgreSQL 17 multi-tenant isolation with FORCE ROW LEVEL SECURITY, append-only SQL audit triggers, and encrypted PII.',
+						'Human-in-the-loop agent workflows on Google Cloud Run with Docker, REST/Webhook and WhatsApp Cloud API integrations, and CI/CD.',
+						'Published MAGI (modular agent skill suite) and Probat (anti-TOCTOU decision ledger) under MIT.',
 					],
 					tags: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'MCP', 'HITL', 'Go', 'SvelteKit'],
 				},
@@ -358,11 +323,11 @@ export const site: Record<Lang, SiteCopy> = {
 					period: 'Feb 2025 — Dec 2025',
 					location: 'São Carlos, SP',
 					summary:
-						'End-to-end migration of legacy ERP databases from on-premises SQL Server to cloud environments.',
+						'End-to-end cloud migrations of legacy on-premises Microsoft SQL Server ERP databases.',
 					bullets: [
-						'100+ databases migrated with 100% referential and financial integrity across decades of clinical and tax records.',
-						'Custom T-SQL ETL, cleansing and reconciliation pipelines normalized heterogeneous schemas for live dashboards.',
-						'Led the technical cutover and post-migration validation with hundreds of final users.',
+						'Migrated 100+ databases with 100% referential and financial integrity across decades of clinical and fiscal records.',
+						'Built custom T-SQL ETL, data cleansing, and reconciliation pipelines normalizing heterogeneous schemas for live dashboards.',
+						'Led technical cutovers and post-migration validation alongside hundreds of end users.',
 					],
 					tags: ['SQL Server', 'T-SQL', 'ETL', 'Data cleansing', 'Cutover'],
 				},
@@ -371,113 +336,106 @@ export const site: Record<Lang, SiteCopy> = {
 					company: 'ManejeBem',
 					role: 'Technical Project Lead & Data Engineer',
 					period: 'Feb 2023 — May 2024',
-					location: 'Remote · Florianópolis',
+					location: 'Remote · Florianópolis, SC',
 					summary:
-						'Airflow/BigQuery pipelines for socio-environmental indicators and technical leadership of a product squad.',
+						'Airflow and BigQuery pipelines for socio-environmental indicators and technical delivery leadership.',
 					bullets: [
-						'Shipped orchestrated Airflow pipelines on GCP feeding Python/Pandas and Streamlit dashboards.',
-						'Served as Scrum Master for 4–8 developers across SaaS web and mobile products.',
-						'Received the TOP ONE innovation award; presented technical work in English at national and international forums.',
+						'Designed and shipped Apache Airflow pipelines on GCP feeding interactive Python (Pandas, Streamlit) dashboards.',
+						'Served as Scrum Master for 4–8 developers across web and mobile SaaS products (Node.js, React, React Native).',
+						'Awarded TOP ONE (company innovation award); presented technical solutions in English at national and international forums.',
 					],
-					tags: ['GCP', 'Airflow', 'BigQuery', 'Scrum', 'Leadership'],
+					tags: ['GCP', 'Airflow', 'BigQuery', 'Python', 'Scrum'],
 				},
 				{
 					id: 'manejebem-data',
 					company: 'ManejeBem',
 					role: 'Data Analyst → Technology Assistant',
 					period: 'Aug 2021 — Feb 2023',
-					location: 'Remote · Florianópolis',
+					location: 'Remote · Florianópolis, SC',
 					summary:
-						'Analytical pipelines in BigQuery and Power BI for field indicators and geographic bases.',
+						'Analytical SQL pipelines in Google BigQuery and Power BI reporting for field operations.',
 					bullets: [
-						'Modeled SQL pipelines in Google BigQuery and relational models for operational analytics.',
-						'Built Power BI / PowerQuery panels that reduced latency in field indicator processing.',
-						'Defined validation and quality protocols for field data collection, reducing ingestion failures.',
+						'Modeled BigQuery SQL pipelines and relational schemas, reducing latency on field and geographic indicators.',
+						'Built Power BI / PowerQuery panels for operational monitoring across GCP data sources.',
+						'Defined validation and quality protocols for field collection, reducing BI ingestion failures.',
 					],
 					tags: ['BigQuery', 'Power BI', 'SQL', 'Data quality'],
 				},
 			],
-			guardrail:
-				'Commercial product names from 2026 remain private. Every claim above is either public (MAGI, Probat) or anonymized architecture that can be defended in an interview.',
 		},
 		modules: {
-			eyebrow: 'Interactive modules',
-			title: 'The stack is the argument.',
-			lede:
-				'Three working probes, not screenshots. Cycle the skill suite, break a human approval, and measure a palette with APCA — all in the browser.',
+			title: 'Tools & Live Demos',
+			lede: 'Interactive demos of the skill framework, cryptographic approval substrate, and OKLCH contrast kernel.',
 			magi: {
 				label: 'MAGI',
-				tagline: 'Cognitive workflow suite · MIT',
+				tagline: 'Cognitive workflow skills · MIT',
 				description:
-					'MAGI separates expansive synthesis from execution rigor. Five skills, each with a strict attention budget, composed as a cycle rather than a checklist.',
+					'Five focused agent skills structured as an iterative cycle rather than a monolithic prompt.',
 				install: 'npx skills add aleconstancio/magi',
-				cycle: 'Cycle',
+				cycle: 'Step',
 				steps: [
 					{
 						id: 'magi',
 						name: 'magi',
 						role: 'Synthesis & framing',
-						enforces: 'Zoom out across the field, elevate the prompt, ground it in material reality, execute without invented schedules.',
+						enforces: 'Inspect the wider system, challenge weak assumptions, ground in runtime reality, and execute without invented schedules.',
 					},
 					{
 						id: 'tdd',
 						name: 'tdd',
 						role: 'Construction',
-						enforces: 'Public seams first, deletion-tested depth, two real adapters before abstracting, zero test theater.',
+						enforces: 'Define public seams first, keep module depth crisp, test against real contracts, and avoid mock theater.',
 					},
 					{
 						id: 'verify',
 						name: 'verify',
-						role: 'Proof & debug',
-						enforces: 'Inspect live runtime before editing, tight red repros, a three-strike structural cap, fresh post-edit gates.',
+						role: 'Proof & debugging',
+						enforces: 'Inspect runtime before editing, build a minimal failing repro, cap blind retries at three, and re-run gates after the last edit.',
 					},
 					{
 						id: 'audit',
 						name: 'audit',
 						role: 'Adversarial review',
-						enforces: 'Cold diff audit: spec completeness, concrete failure scenarios, security, irreversibility and deletable complexity.',
+						enforces: 'Review diffs cold for spec gaps, concrete failure modes, security boundaries, and deletable complexity.',
 					},
 					{
 						id: 'docs',
 						name: 'docs',
 						role: 'Memory & handoff',
-						enforces: 'Minimal non-inferable docs and zero-summary handoffs built from raw cursors and a negative ledger.',
+						enforces: 'Keep docs minimal and non-inferable; write handoffs from raw cursors and negative ledgers rather than summaries.',
 					},
 				],
-				note: 'Every SKILL.md stays under 40 lines. The CI enforces the attention budget instead of trusting good intentions.',
+				note: 'Each SKILL.md is capped under 40 lines via CI to preserve model attention.',
 			},
 			probat: {
 				label: 'Probat',
-				tagline: 'Accountable decision substrate · MIT',
+				tagline: 'Accountable decision ledger · MIT',
 				description:
-					'A human approval is only useful if it cannot be replayed against a different artifact. This sandbox binds an approval to a JCS challenge hash, then lets you tamper with the evidence and watch the commit fail closed.',
-				artifactLabel: 'Deliverable text',
-				artifactPlaceholder: 'Paste the artifact the agent wants to commit…',
-				stepHash: 'Bind challenge',
+					'Binds a human approval to a canonical RFC 8785 (JCS) challenge hash so editing the artifact or revoking evidence invalidates the commit.',
+				artifactLabel: 'Artifact payload',
+				artifactPlaceholder: 'Edit the deliverable text to test hash drift…',
 				stepApprove: 'Approve',
 				stepTamper: 'Tamper artifact',
 				stepRevoke: 'Revoke evidence',
 				stepBundle: 'Sign & verify bundle',
 				stepForge: 'Forge signature',
-				download: 'Download bundle',
-				statusApproved: 'Approval bound to the current challenge.',
-				statusStale: 'ErrStaleApproval — the bound challenge no longer matches the artifact.',
-				statusUnsigned: 'Unsigned bundle — verification fails closed.',
-				statusForged: 'Signature does not verify against the trust anchor.',
-				statusVerified: 'Ed25519 signature verified against the exported public key.',
-				statusTampered: 'Hash drift detected before commit.',
-				challengeHash: 'ChallengeHash',
-				boundHash: 'Bound at approval',
-				currentHash: 'Current hash',
-				signature: 'Signature',
+				download: 'Download JSON',
+				statusApproved: 'Approval bound to current challenge hash.',
+				statusStale: 'ErrStaleApproval — bound challenge no longer matches the current artifact or evidence.',
+				statusUnsigned: 'No signed bundle generated yet.',
+				statusForged: 'Signature does not verify against the bundle public key.',
+				statusVerified: 'Ed25519 signature verified against exported public key.',
+				statusTampered: 'Artifact changed; approve first to bind a challenge.',
+				challengeHash: 'Current challenge',
+				boundHash: 'Approved challenge',
 				explain:
-					'ChallengeHash = SHA-256(JCS(artifact hash + canonical args + evidence hashes + claim IDs + policy digest)). Revoking evidence or editing the artifact changes the challenge, so the old approval cannot authorize the new commit.',
+					'ChallengeHash = SHA-256(JCS(artifact_sha256 + args + evidence_hashes + claim_ids + policy_digest)). Any drift fails closed.',
 			},
 			mycelium: {
 				label: 'Mycelium',
-				tagline: 'OKLCH token system · private beta',
+				tagline: 'OKLCH & APCA token probe',
 				description:
-					'Palette decisions are engineering decisions. Move the foreground in OKLCH space and read the APCA contrast live; the same kernel gates the design tokens.',
+					'Adjust foreground and background channels in OKLCH space to inspect live APCA Lc and WCAG 2.x contrast.',
 				foreground: 'Foreground',
 				background: 'Background',
 				lightness: 'Lightness',
@@ -487,103 +445,103 @@ export const site: Record<Lang, SiteCopy> = {
 				ratio: 'WCAG ratio',
 				body: 'Body text',
 				large: 'Large text',
-				ui: 'UI boundary',
+				ui: 'UI elements',
 				pass: 'pass',
 				fail: 'fail',
-				preview: 'Preview',
-				note: 'APCA is computed from linear-light sRGB luminance after OKLCH → sRGB gamut clamping. The theme shown is laranja.',
+				preview: 'Sample',
+				note: 'APCA Lc is calculated from linear sRGB luminance after OKLCH → sRGB gamut clamping.',
 			},
 		},
 		writing: {
-			eyebrow: 'Curated essays',
-			title: 'Arguments with consequences.',
-			lede:
-				'Essays distilled from daily practice: interface contracts, attention budgets for agents, and the geometry of trust in regulated systems.',
-			graphTitle: 'Latticework',
-			graphHint: 'Scroll to zoom at the pointer, drag to pan, double-click to fit.',
-			mobileHint: 'Linear reading path — the graph collapses to connected cards on small screens.',
+			title: 'Writing',
+			lede: 'Technical notes on interface contracts, agent attention budgets, and deterministic trust in production systems.',
+			graphTitle: 'Essay graph',
+			graphHint: 'Scroll to zoom · drag to pan · double-click to reset',
 			zoomIn: 'Zoom in',
 			zoomOut: 'Zoom out',
 			fitView: 'Fit to view',
-			read: 'Read essay',
+			read: 'Read',
 			minRead: 'min read',
-			related: 'Connected essays',
+			related: 'Related essays',
 			rss: 'RSS feed',
 		},
 		dossier: {
-			eyebrow: 'Dossier',
-			title: 'Hire the architecture, not the vocabulary.',
-			lede:
-				'One page per positioning, in both languages. The catalog and the constraints are below; the contact is direct.',
-			cvTitle: 'One-page CVs',
-			cvLede: 'ATS-clean, no fictional employers, no private product names.',
+			title: 'CV & Contact',
+			lede: 'One-page resumes in English and Portuguese, consulting services, and direct contact.',
+			cvTitle: 'Resumes (PDF)',
+			cvLede: 'Tailored by focus area in English and Portuguese.',
 			cvs: [
-				{ label: 'AI Solutions Engineer · EN', description: 'Agent workflows, MCP/HITL, data and cloud.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf' },
-				{ label: 'AI Solutions Engineer · PT', description: 'Fluxos de agentes, MCP/HITL, dados e nuvem.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf' },
-				{ label: 'Data & Analytics Engineer · EN', description: 'SQL, migrations, BigQuery, Airflow, GCP.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf' },
-				{ label: 'Data & Analytics Engineer · PT', description: 'SQL, migrações, BigQuery, Airflow, GCP.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_PT.pdf' },
+				{ label: 'AI Solutions Engineer · EN', description: 'Agent workflows, MCP/HITL, PostgreSQL, Cloud Run.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf' },
+				{ label: 'AI Solutions Engineer · PT', description: 'Fluxos de agentes, MCP/HITL, PostgreSQL, Cloud Run.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf' },
+				{ label: 'Data & Analytics Engineer · EN', description: 'SQL migrations, BigQuery, Airflow, GCP, Power BI.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf' },
+				{ label: 'Data & Analytics Engineer · PT', description: 'Migrações SQL, BigQuery, Airflow, GCP, Power BI.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_PT.pdf' },
 			],
-			servicesTitle: 'Consulting catalog',
-			servicesLede: 'Short discovery sprints, scoped delivery, or monthly retainers under PJ.',
+			servicesTitle: 'Consulting services (PJ)',
+			servicesLede: 'Available for short architecture audits, fixed-scope builds, or monthly retainers.',
 			services: [
 				{
-					title: 'Architecture & technical diagnosis',
-					body: 'Codebase audit, performance, multi-tenancy/PostgreSQL RLS, CI/CD and security. A short sprint with a written verdict.',
+					title: 'Architecture & technical audit',
+					body: 'Codebase and SQL review, performance tuning, PostgreSQL multi-tenant RLS, CI/CD, and security diagnostics.',
 				},
 				{
-					title: 'Full-stack / backend delivery',
-					body: 'Go, TypeScript and Svelte 5 under fixed scope or monthly allocation. Interfaces and data models included.',
+					title: 'Data & backend delivery',
+					body: 'Data pipelines, SQL migrations, Go / TypeScript / SvelteKit APIs and operational interfaces under fixed scope or retainer.',
 				},
 				{
-					title: 'Deterministic AI systems',
-					body: 'Auditable agent pipelines, SSE/streaming, orchestration and guardrails without a black box.',
+					title: 'Auditable AI workflows',
+					body: 'Deterministic agent orchestration, MCP integrations, streaming UIs, and human-in-the-loop approval gates.',
 				},
 				{
 					title: 'Reproducible infrastructure',
-					body: 'NixOS, Forgejo, self-hosting, flakes, private CI, hardening and cloud cost reduction.',
+					body: 'NixOS, Forgejo, self-hosted CI, hardening, and cloud cost optimization.',
 				},
 			],
-			contactTitle: 'Direct line',
-			contactLede: 'Remote from São Carlos, Brazil (UTC-3). Portuguese native, English fluent.',
-			contactRules: [
-				'PJ contracting with NFS-e; fixed scope or monthly package.',
-				'Commercial product names from private work stay private.',
-				'Architecture and results are always defensible in a live interview.',
+			contactTitle: 'Direct contact',
+			contactLede: 'São Carlos, SP — Brazil (UTC-3). Remote Brazil or international.',
+			availability: [
+				'Full-time remote roles in Data/Analytics Engineering or AI Solutions / FDE.',
+				'PJ consulting with NFS-e (fixed scope or monthly allocation).',
+				'Portuguese (Native) · English (Fluent — EFSET Certified).',
 			],
 		},
 		footer: {
-			note: 'Static editorial engineering studio. Built for inspection.',
-			built: 'São Carlos · UTC-3',
-			source: 'Open-source: MAGI · Probat',
+			location: 'São Carlos, SP · UTC-3',
 			rights: '© 2026 Alexandre Constancio',
 		},
 		palette: {
-			placeholder: 'Jump to a page, module, essay or action…',
-			noResults: 'No match. Try “Probat”, “APCA” or “essays”.',
+			placeholder: 'Jump to page, tool, essay, or switch language…',
+			noResults: 'No matching pages or essays.',
 			pages: 'Pages',
 			essays: 'Essays',
 			actions: 'Controls',
 			switchLang: 'Switch language to Português (PT)',
-			lensPrefix: 'Role lens',
-			hint: '↑↓ to move · ↵ to open · esc to close',
+			lensPrefix: 'Focus',
+			hint: '↑↓ move · ↵ open · esc close',
 		},
 		error: {
-			title: 'This path is not forged.',
-			body: 'does not exist in this workshop.',
-			back: 'Return to the forge',
+			title: 'Page not found.',
+			body: 'is not available on this site.',
+			back: 'Back to overview',
 		},
 	},
 	pt: {
 		meta: {
-			title: 'Alexandre Constancio — CONSTANCIO // OFICINA',
+			title: 'Alexandre Constancio — Engenheiro de Dados, SQL & Soluções de IA',
 			description:
-				'Oficina de engenharia de Alexandre Constancio: sistemas de agentes de IA auditáveis, arquitetura de dados e nuvem, e ferramentas open-source para execução determinística.',
+				'Portfólio, experiência, ferramentas open-source e ensaios de Alexandre Constancio — Engenharia de Dados & Analytics, migrações SQL e fluxos de IA auditáveis.',
 		},
-		nav: sharedNavPt,
+		nav: {
+			home: 'Início',
+			work: 'Experiência',
+			modules: 'Ferramentas',
+			writing: 'Ensaios',
+			dossier: 'CV & Contato',
+		},
 		actions: {
-			readEssays: 'Ler os ensaios',
-			seeWork: 'Ver o registro de campo',
-			openPalette: 'Abrir paleta de comandos',
+			readEssays: 'Ler ensaios',
+			seeWork: 'Ver experiência',
+			downloadCv: 'Baixar CV',
+			openPalette: 'Buscar',
 			copy: 'Copiar',
 			copied: 'Copiado',
 			close: 'Fechar',
@@ -592,98 +550,61 @@ export const site: Record<Lang, SiteCopy> = {
 			roleLens: 'Lente de papel',
 			back: 'Voltar aos ensaios',
 			allEssays: 'Todos os ensaios',
-			viewModule: 'Abrir módulo',
+			viewModule: 'Abrir demo',
 			reset: 'Redefinir',
 		},
 		roles: {
 			forge: {
-				label: 'Oficina',
-				short: 'Espectro completo',
-				thesis: 'A pilha inteira, da evidência à interface.',
-				bullets: [
-					'Dados, nuvem e IA num único sistema responsável.',
-					'Arquitetura que pode ser inspecionada, não só demonstrada.',
-					'Interfaces editoriais para trabalho técnico.',
-				],
+				label: 'Geral',
+				short: 'Perfil completo',
+				thesis: 'Pipelines de dados em produção, migrações SQL, nuvem e fluxos de IA auditáveis.',
 			},
 			ai: {
-				label: 'IA & FDE',
-				short: 'Sistemas de agentes',
-				thesis: 'Sistemas embarcados no cliente que sobrevivem à produção.',
-				bullets: [
-					'Pipelines determinísticos em volta de modelos não determinísticos.',
-					'MCP, fronteiras de ferramentas e aprovação humana na borda do commit.',
-					'Evidência, privacidade e trilhas de auditoria desde o primeiro dia.',
-				],
+				label: 'Soluções de IA',
+				short: 'Agentes & MCP',
+				thesis: 'Pipelines determinísticos em volta de LLMs, fronteiras MCP e aprovação humana na borda do commit.',
 			},
 			data: {
-				label: 'Dados & Nuvem',
-				short: 'Engenharia de dados',
-				thesis: 'Verdade relacional sob pressão: migração, modelagem e governança.',
-				bullets: [
-					'100+ bases de ERPs SQL Server migradas com integridade financeira.',
-					'Pipelines BigQuery, Airflow, GCP e Power BI para operação de campo.',
-					'PostgreSQL 17 com FORCE RLS, triggers imutáveis e PII cifrada.',
-				],
+				label: 'Dados & SQL',
+				short: 'ETL & Governança',
+				thesis: '100+ migrações de ERPs SQL Server, pipelines BigQuery/Airflow na GCP e PostgreSQL 17 RLS.',
 			},
 			lead: {
 				label: 'Liderança Técnica',
-				short: 'Entrega',
-				thesis: 'Direção técnica que termina em cutover funcionando, não em slide.',
-				bullets: [
-					'Scrum Master de um time de produto com 4–8 devs.',
-					'Descoberta com stakeholders e validação com usuários finais.',
-					'Apresentações internacionais em inglês; prêmio TOP ONE.',
-				],
+				short: 'Entrega & Scrum',
+				thesis: 'Scrum Master de squad com 4–8 devs, cutover com usuários finais e apresentações em inglês (prêmio TOP ONE).',
 			},
 		},
 		home: {
-			eyebrow: 'Oficina de engenharia · São Carlos, Brasil · UTC-3',
-			titleLead: 'Software que conquista',
-			titleAccent: 'confiança',
-			titleTail: 'sob carga.',
+			location: 'São Carlos, SP · Remoto (UTC-3) · PT / EN',
+			name: 'Alexandre Constancio',
+			headline: 'Engenharia de dados, migrações SQL e sistemas de IA auditáveis.',
 			lede:
-				'Construo sistemas de agentes de IA auditáveis, plataformas de dados e interfaces onde a borda do commit é explícita. Quatro anos de produção, duas ferramentas open-source publicadas sob MIT e preferência por evidência, não teatro.',
+				'Quatro anos entregando pipelines em BigQuery e Airflow, migrando 100+ bases de ERPs SQL Server para nuvem e construindo arquiteturas em PostgreSQL 17 e fluxos de agentes com revisão humana.',
 			stats: [
-				{ value: '4+', label: 'anos em dados e software de produção' },
-				{ value: '100+', label: 'bases de ERP migradas com integridade' },
-				{ value: '4–8', label: 'devs liderados como Scrum Master' },
-				{ value: '2', label: 'sistemas open-source MIT publicados' },
+				{ value: '4+ anos', label: 'Pipelines de dados & software em produção' },
+				{ value: '100+ bases', label: 'Migrações de ERPs SQL Server com integridade' },
+				{ value: '4–8 devs', label: 'Time liderado como Scrum Master (TOP ONE)' },
+				{ value: 'UNIVESP', label: 'Engenharia da Computação (2025–2030)' },
 			],
-			tripartite: {
-				eyebrow: 'Núcleo tripartite',
-				title: 'Três módulos. Um contrato.',
-				lede:
-					'A MAGI governa como o agente raciocina. O Probat governa quando ele pode agir. O Mycelium governa o que o operador vê. A oficina é a costura onde os três viram um sistema.',
-			},
-			field: {
-				eyebrow: 'Campo comprovado',
-				title: 'Arquitetura validada onde rollback é caro.',
-				lede:
-					'Migração de ERPs legados, pipelines de dados em nuvem, PostgreSQL multi-tenant e fluxos de agentes com revisão humana. Zero clientes fictícios, zero estudo de caso emprestado.',
-				cta: 'Ler o registro completo',
-			},
-			essays: {
-				eyebrow: 'Ensaios curados',
-				title: 'Notas da borda do commit.',
-				lede:
-					'Argumentos longos sobre interface como contrato, orçamento de atenção para agentes e confiança determinística em sistemas regulados.',
-				cta: 'Abrir os ensaios',
-			},
-			dossier: {
-				eyebrow: 'Dossiê',
-				title: 'O documento de trabalho.',
-				lede:
-					'CVs de uma página em inglês e português, o catálogo de consultoria e as restrições que não negocio.',
-				cta: 'Abrir o dossiê',
-			},
+			toolsTitle: 'Ferramentas open-source & demos',
+			toolsLede: 'Implementações interativas de skills para agentes, aprovação criptográfica e contraste perceptual.',
+			toolsCta: 'Abrir ferramentas',
+			experienceTitle: 'Experiência',
+			experienceLede: 'Sistemas em produção entre migração de ERPs, analytics em nuvem e SaaS multi-tenant.',
+			experienceCta: 'Histórico & stack completos',
+			essaysTitle: 'Ensaios',
+			essaysLede: 'Notas técnicas sobre interface como contrato, orçamento de atenção e aprovação determinística.',
+			essaysCta: 'Todos os ensaios',
+			contactTitle: 'Disponível para posição fixa remota e consultoria sob demanda',
+			contactLede:
+				'Buscando atuação em Engenharia de Dados / Analytics ou Soluções de IA / FDE (Brasil ou remoto internacional UTC-3), além de projetos PJ seletivos.',
+			contactCta: 'CVs & contato direto',
 		},
 		work: {
-			eyebrow: 'Registro de campo',
-			title: 'O que os sistemas realmente tiveram de suportar.',
-			lede:
-				'Descrições seguras de trabalho em produção. Nomes de produtos comerciais continuam privados; a arquitetura, as restrições e os resultados não.',
-			experienceTitle: 'Experiência',
+			title: 'Experiência & Stack',
+			lede: 'Histórico em produção com migrações SQL, engenharia de dados na GCP, liderança técnica e soluções de IA.',
+			experienceTitle: 'Trajetória',
 			educationTitle: 'Formação & idiomas',
 			education: {
 				institution: 'UNIVESP',
@@ -696,25 +617,24 @@ export const site: Record<Lang, SiteCopy> = {
 				'Português · Nativo',
 				'Inglês · Fluente (EFSET Certified; apresentações técnicas internacionais)',
 			],
-			stackTitle: 'Stack, ordenada pelo que defendo ao vivo',
-			stackLede:
-				'Sem selo de framework. As ferramentas abaixo são as que consigo raciocinar, depurar e operar sob pressão.',
+			stackTitle: 'Stack técnica',
+			stackLede: 'Ferramentas principais operadas em produção e defendidas em arquitetura ao vivo.',
 			stack: [
 				{
 					label: 'Dados, SQL & ETL',
-					items: ['PostgreSQL', 'SQL Server / T-SQL', 'BigQuery', 'Apache Airflow', 'Python (Pandas, Streamlit)', 'Power BI / DAX'],
+					items: ['PostgreSQL 17', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Python (Pandas, Streamlit)', 'Power BI / PowerQuery'],
 				},
 				{
-					label: 'Arquitetura de IA',
-					items: ['Fluxos LLM', 'Engenharia de contexto', 'MCP', 'RAG', 'Gates HITL', 'Avaliação determinística'],
+					label: 'IA & Automação',
+					items: ['Fluxos LLM', 'Engenharia de contexto', 'MCP', 'RAG', 'Gates de revisão HITL', 'WhatsApp Cloud API'],
 				},
 				{
-					label: 'Nuvem & entrega',
-					items: ['GCP (Cloud Run, Build)', 'Docker', 'GitHub Actions', 'TypeScript / SvelteKit', 'Go', 'Nix / Forgejo'],
+					label: 'Nuvem & Web',
+					items: ['GCP (Cloud Run, Cloud Build)', 'Docker', 'GitHub Actions', 'TypeScript / SvelteKit', 'Go', 'PostgreSQL RLS'],
 				},
 				{
-					label: 'Produto & liderança',
-					items: ['Scrum / backlog', 'Descoberta técnica', 'Cutover de migração', 'Apresentações executivas (PT/EN)'],
+					label: 'Liderança & Produto',
+					items: ['Scrum / Backlog', 'Descoberta técnica', 'Cutover em produção', 'Demos & docs (PT/EN)'],
 				},
 			],
 			experience: [
@@ -723,13 +643,13 @@ export const site: Record<Lang, SiteCopy> = {
 					company: 'Consultoria independente',
 					role: 'Engenheiro de Dados & Soluções de IA',
 					period: 'Jan 2026 — atual',
-					location: 'Remoto · São Carlos',
+					location: 'Remoto · São Carlos, SP',
 					summary:
-						'Arquitetura de plataformas SaaS privadas multi-tenant e dois sistemas open-source publicados para governança de agentes.',
+						'Arquiteturas PostgreSQL multi-tenant, serviços no Google Cloud Run e duas ferramentas open-source MIT para confiabilidade de agentes.',
 					bullets: [
 						'Isolamento multi-tenant em PostgreSQL 17 com FORCE ROW LEVEL SECURITY, triggers de auditoria append-only e PII cifrada.',
-						'Fluxos de agentes com revisão humana no Google Cloud Run, com Docker, integrações REST/WhatsApp Cloud API e CI/CD.',
-						'MAGI e Probat publicados sob MIT: skills de fluxo cognitivo e um substrato de decisão responsável.',
+						'Fluxos de agentes com revisão humana no Google Cloud Run com Docker, integrações REST/Webhook e WhatsApp Cloud API e CI/CD.',
+						'Publicação do MAGI (suíte modular de skills) e Probat (ledger anti-TOCTOU) sob licença MIT.',
 					],
 					tags: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'MCP', 'HITL', 'Go', 'SvelteKit'],
 				},
@@ -740,11 +660,11 @@ export const site: Record<Lang, SiteCopy> = {
 					period: 'Fev 2025 — Dez 2025',
 					location: 'São Carlos, SP',
 					summary:
-						'Migração ponta a ponta de bases de ERPs legados de SQL Server on-premises para ambientes em nuvem.',
+						'Migração ponta a ponta de bancos relacionais legados de ERPs Microsoft SQL Server on-premises para nuvem.',
 					bullets: [
-						'100+ bases migradas com 100% de integridade referencial e financeira em décadas de registros clínicos e fiscais.',
-						'Pipelines customizados de ETL, saneamento e reconciliação em T-SQL padronizaram bases heterogêneas para dashboards ao vivo.',
-						'Liderança técnica do cutover e da validação pós-migração junto a centenas de usuários finais.',
+						'Migrou 100+ bases com 100% de integridade referencial e financeira em décadas de registros clínicos e fiscais.',
+						'Desenvolveu pipelines customizados de ETL, saneamento e reconciliação em T-SQL para dashboards em tempo real.',
+						'Liderou tecnicamente o cutover e a validação pós-migração junto a centenas de usuários finais.',
 					],
 					tags: ['SQL Server', 'T-SQL', 'ETL', 'Data cleansing', 'Cutover'],
 				},
@@ -753,113 +673,106 @@ export const site: Record<Lang, SiteCopy> = {
 					company: 'ManejeBem',
 					role: 'Líder Técnico de Projetos & Engenheiro de Dados',
 					period: 'Fev 2023 — Mai 2024',
-					location: 'Remoto · Florianópolis',
+					location: 'Remoto · Florianópolis, SC',
 					summary:
-						'Pipelines Airflow/BigQuery para indicadores socioambientais e liderança técnica de um squad de produto.',
+						'Pipelines em Airflow e BigQuery para indicadores socioambientais e liderança técnica de entregas.',
 					bullets: [
-						'Pipelines Airflow orquestrados na GCP alimentando dashboards em Python/Pandas e Streamlit.',
-						'Scrum Master de 4–8 desenvolvedores em produtos SaaS web e mobile.',
-						'Prêmio TOP ONE de inovação; apresentações técnicas em inglês em fóruns nacionais e internacionais.',
+						'Projetou e colocou em produção pipelines Apache Airflow na GCP alimentando dashboards em Python (Pandas, Streamlit).',
+						'Atuou como Scrum Master de 4–8 desenvolvedores em produtos SaaS web e mobile (Node.js, React, React Native).',
+						'Prêmio TOP ONE (colaborador mais inovador); apresentações técnicas em inglês em fóruns nacionais e internacionais.',
 					],
-					tags: ['GCP', 'Airflow', 'BigQuery', 'Scrum', 'Liderança'],
+					tags: ['GCP', 'Airflow', 'BigQuery', 'Python', 'Scrum'],
 				},
 				{
 					id: 'manejebem-data',
 					company: 'ManejeBem',
 					role: 'Analista de Dados → Assistente de Tecnologia',
 					period: 'Ago 2021 — Fev 2023',
-					location: 'Remoto · Florianópolis',
+					location: 'Remoto · Florianópolis, SC',
 					summary:
-						'Pipelines analíticos em BigQuery e Power BI para indicadores de campo e bases geográficas.',
+						'Pipelines analíticos em Google BigQuery e painéis Power BI para operação em campo.',
 					bullets: [
-						'Modelagem de pipelines SQL no Google BigQuery e modelos relacionais para analytics operacional.',
-						'Painéis Power BI / PowerQuery que reduziram a latência no processamento de indicadores de campo.',
-						'Protocolos de validação e qualidade na coleta de dados, reduzindo falhas de ingestão.',
+						'Modelou pipelines SQL no BigQuery e esquemas relacionais, reduzindo latência em indicadores geográficos e de campo.',
+						'Construiu painéis Power BI / PowerQuery integrados a fontes na GCP.',
+						'Definiu protocolos de validação e qualidade na coleta em campo, reduzindo falhas de ingestão no BI.',
 					],
 					tags: ['BigQuery', 'Power BI', 'SQL', 'Qualidade de dados'],
 				},
 			],
-			guardrail:
-				'Nomes de produtos comerciais de 2026 permanecem privados. Toda afirmação acima é pública (MAGI, Probat) ou arquitetura anonimizada defensável em entrevista.',
 		},
 		modules: {
-			eyebrow: 'Módulos interativos',
-			title: 'A stack é o argumento.',
-			lede:
-				'Três sondas funcionando, não capturas de tela. Percorra a suíte de skills, quebre uma aprovação humana e meça uma paleta com APCA — tudo no navegador.',
+			title: 'Ferramentas & Demos ao Vivo',
+			lede: 'Demos interativas da suíte de skills, do substrato de aprovação criptográfica e do kernel de contraste OKLCH.',
 			magi: {
 				label: 'MAGI',
-				tagline: 'Suíte de fluxo cognitivo · MIT',
+				tagline: 'Skills de fluxo cognitivo · MIT',
 				description:
-					'A MAGI separa síntese expansiva de rigor de execução. Cinco skills, cada uma com orçamento de atenção estrito, compostas como ciclo — não como checklist.',
+					'Cinco skills focadas estruturadas como ciclo iterativo em vez de um prompt monolítico.',
 				install: 'npx skills add aleconstancio/magi',
-				cycle: 'Ciclo',
+				cycle: 'Etapa',
 				steps: [
 					{
 						id: 'magi',
 						name: 'magi',
 						role: 'Síntese & enquadramento',
-						enforces: 'Abrir o campo, elevar o pedido, ancorar na realidade material e executar sem cronogramas inventados.',
+						enforces: 'Inspecionar o sistema completo, questionar premissas fracas, ancorar no runtime real e executar sem cronogramas inventados.',
 					},
 					{
 						id: 'tdd',
 						name: 'tdd',
 						role: 'Construção',
-						enforces: 'Costuras públicas primeiro, profundidade testada por deleção, dois adaptadores reais antes de abstrair, zero teatro de teste.',
+						enforces: 'Definir costuras públicas primeiro, manter módulos profundos, testar contratos reais e evitar teatro de mocks.',
 					},
 					{
 						id: 'verify',
 						name: 'verify',
 						role: 'Prova & depuração',
-						enforces: 'Inspecionar o runtime antes de editar, repro vermelho curto, teto de três tentativas estruturais e gate fresco pós-edição.',
+						enforces: 'Inspecionar o runtime antes de editar, reproduzir a falha de forma mínima, limitar tentativas cegas a três e revalidar o gate após editar.',
 					},
 					{
 						id: 'audit',
 						name: 'audit',
 						role: 'Revisão adversarial',
-						enforces: 'Diff auditado a frio: completude da spec, cenários concretos de falha, segurança, irreversibilidade e complexidade deletável.',
+						enforces: 'Auditar diffs a frio buscando lacunas de especificação, falhas concretas, segurança e complexidade deletável.',
 					},
 					{
 						id: 'docs',
 						name: 'docs',
 						role: 'Memória & handoff',
-						enforces: 'Docs mínimos não inferíveis e handoffs sem resumo, feitos de cursores crus e um ledger negativo.',
+						enforces: 'Manter documentação mínima não inferível; escrever handoffs com cursores crus e ledger negativo em vez de resumos.',
 					},
 				],
-				note: 'Todo SKILL.md fica abaixo de 40 linhas. O CI impõe o orçamento de atenção em vez de confiar em boas intenções.',
+				note: 'Cada SKILL.md fica abaixo de 40 linhas via CI para preservar a atenção do modelo.',
 			},
 			probat: {
 				label: 'Probat',
-				tagline: 'Substrato de decisão responsável · MIT',
+				tagline: 'Ledger de decisão responsável · MIT',
 				description:
-					'Uma aprovação humana só serve se não puder ser reaplicada a outro artefato. Esta sandbox amarra a aprovação a um ChallengeHash JCS e deixa você adulterar a evidência para ver o commit falhar fechado.',
-				artifactLabel: 'Texto do entregável',
-				artifactPlaceholder: 'Cole o artefato que o agente quer commitar…',
-				stepHash: 'Amarrar desafio',
+					'Amarra a aprovação humana a um hash canônico RFC 8785 (JCS) para que editar o artefato ou revogar evidências invalide o commit.',
+				artifactLabel: 'Payload do artefato',
+				artifactPlaceholder: 'Edite o texto do entregável para testar a deriva de hash…',
 				stepApprove: 'Aprovar',
 				stepTamper: 'Adulterar artefato',
 				stepRevoke: 'Revogar evidência',
 				stepBundle: 'Assinar & verificar bundle',
 				stepForge: 'Forjar assinatura',
-				download: 'Baixar bundle',
+				download: 'Baixar JSON',
 				statusApproved: 'Aprovação amarrada ao desafio atual.',
-				statusStale: 'ErrStaleApproval — o desafio amarrado não corresponde mais ao artefato.',
-				statusUnsigned: 'Bundle sem assinatura — verificação falha fechada.',
-				statusForged: 'Assinatura não verifica contra a âncora de confiança.',
+				statusStale: 'ErrStaleApproval — o desafio amarrado não corresponde mais ao artefato ou às evidências.',
+				statusUnsigned: 'Nenhum bundle assinado gerado ainda.',
+				statusForged: 'A assinatura não verifica contra a chave pública do bundle.',
 				statusVerified: 'Assinatura Ed25519 verificada contra a chave pública exportada.',
-				statusTampered: 'Deriva de hash detectada antes do commit.',
-				challengeHash: 'ChallengeHash',
-				boundHash: 'Amarrado na aprovação',
-				currentHash: 'Hash atual',
-				signature: 'Assinatura',
+				statusTampered: 'Artefato alterado; aprove primeiro para amarrar um desafio.',
+				challengeHash: 'Desafio atual',
+				boundHash: 'Desafio aprovado',
 				explain:
-					'ChallengeHash = SHA-256(JCS(hash do artefato + args canônicos + hashes de evidência + IDs de claims + digest de política)). Revogar evidência ou editar o artefato muda o desafio, então a aprovação antiga não autoriza o novo commit.',
+					'ChallengeHash = SHA-256(JCS(artifact_sha256 + args + evidence_hashes + claim_ids + policy_digest)). Qualquer deriva falha fechada.',
 			},
 			mycelium: {
 				label: 'Mycelium',
-				tagline: 'Sistema de tokens OKLCH · beta privado',
+				tagline: 'Sonda de tokens OKLCH & APCA',
 				description:
-					'Decisão de paleta é decisão de engenharia. Mova o foreground no espaço OKLCH e leia o contraste APCA ao vivo; o mesmo kernel valida os tokens de design.',
+					'Ajuste os canais de foreground e background no espaço OKLCH para medir contraste APCA Lc e razão WCAG 2.x ao vivo.',
 				foreground: 'Foreground',
 				background: 'Background',
 				lightness: 'Luminosidade',
@@ -869,90 +782,83 @@ export const site: Record<Lang, SiteCopy> = {
 				ratio: 'Razão WCAG',
 				body: 'Texto corrido',
 				large: 'Texto grande',
-				ui: 'Borda de UI',
+				ui: 'Elementos de UI',
 				pass: 'passa',
 				fail: 'falha',
-				preview: 'Prévia',
-				note: 'APCA é calculado a partir da luminância linear sRGB depois do clamp de gamut OKLCH → sRGB. O tema exibido é laranja.',
+				preview: 'Amostra',
+				note: 'APCA Lc é calculado a partir da luminância linear sRGB após clamp de gamut OKLCH → sRGB.',
 			},
 		},
 		writing: {
-			eyebrow: 'Ensaios curados',
-			title: 'Argumentos com consequência.',
-			lede:
-				'Ensaios destilados da prática diária: interface como contrato, orçamento de atenção para agentes e a geometria da confiança em sistemas regulados.',
-			graphTitle: 'Malha de conexões',
-			graphHint: 'Role para ampliar no ponteiro, arraste para deslocar, clique duplo para ajustar.',
-			mobileHint: 'Leitura linear — o grafo colapsa em cartões conectados em telas pequenas.',
+			title: 'Ensaios',
+			lede: 'Notas técnicas sobre interface como contrato, orçamento de atenção para agentes e confiança determinística em produção.',
+			graphTitle: 'Mapa de ensaios',
+			graphHint: 'Role para ampliar · arraste para mover · clique duplo para ajustar',
 			zoomIn: 'Ampliar',
 			zoomOut: 'Reduzir',
 			fitView: 'Ajustar à vista',
-			read: 'Ler ensaio',
+			read: 'Ler',
 			minRead: 'min de leitura',
 			related: 'Ensaios conectados',
 			rss: 'Feed RSS',
 		},
 		dossier: {
-			eyebrow: 'Dossiê',
-			title: 'Contrate a arquitetura, não o vocabulário.',
-			lede:
-				'Uma página por posicionamento, nos dois idiomas. O catálogo e as restrições estão abaixo; o contato é direto.',
-			cvTitle: 'CVs de uma página',
-			cvLede: 'ATS-clean, sem empregador fictício, sem nome de produto privado.',
+			title: 'CV & Contato',
+			lede: 'Currículos de uma página em português e inglês, escopo de consultoria e contato direto.',
+			cvTitle: 'Currículos (PDF)',
+			cvLede: 'Versões direcionadas por área em português e inglês.',
 			cvs: [
-				{ label: 'AI Solutions Engineer · EN', description: 'Fluxos de agentes, MCP/HITL, dados e nuvem.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf' },
-				{ label: 'AI Solutions Engineer · PT', description: 'Fluxos de agentes, MCP/HITL, dados e nuvem.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf' },
-				{ label: 'Data & Analytics Engineer · EN', description: 'SQL, migrações, BigQuery, Airflow, GCP.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf' },
-				{ label: 'Data & Analytics Engineer · PT', description: 'SQL, migrações, BigQuery, Airflow, GCP.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_PT.pdf' },
+				{ label: 'AI Solutions Engineer · EN', description: 'Fluxos de agentes, MCP/HITL, PostgreSQL, Cloud Run.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf' },
+				{ label: 'AI Solutions Engineer · PT', description: 'Fluxos de agentes, MCP/HITL, PostgreSQL, Cloud Run.', href: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf' },
+				{ label: 'Data & Analytics Engineer · EN', description: 'Migrações SQL, BigQuery, Airflow, GCP, Power BI.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf' },
+				{ label: 'Data & Analytics Engineer · PT', description: 'Migrações SQL, BigQuery, Airflow, GCP, Power BI.', href: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_PT.pdf' },
 			],
-			servicesTitle: 'Catálogo de consultoria',
-			servicesLede: 'Sprints curtos de descoberta, entrega por escopo fechado ou retainer mensal sob PJ.',
+			servicesTitle: 'Serviços de consultoria (PJ)',
+			servicesLede: 'Disponível para diagnósticos curtos, entregas com escopo fechado ou alocação mensal.',
 			services: [
 				{
 					title: 'Arquitetura & diagnóstico técnico',
-					body: 'Auditoria de codebase, performance, multi-tenancy/RLS no PostgreSQL, CI/CD e segurança. Sprint curto com veredito escrito.',
+					body: 'Revisão de código e SQL, tuning de performance, PostgreSQL multi-tenant RLS, CI/CD e segurança.',
 				},
 				{
-					title: 'Entrega full-stack / backend',
-					body: 'Go, TypeScript e Svelte 5 sob escopo fechado ou alocação mensal. Interfaces e modelos de dados incluídos.',
+					title: 'Entrega de dados & backend',
+					body: 'Pipelines de dados, migrações SQL, APIs em Go / TypeScript / SvelteKit e interfaces operacionais.',
 				},
 				{
-					title: 'Sistemas de IA determinística',
-					body: 'Pipelines de agentes auditáveis, SSE/streaming, orquestração e guardrails sem caixa-preta.',
+					title: 'Fluxos de IA auditáveis',
+					body: 'Orquestração determinística de agentes, integrações MCP, interfaces com streaming e revisão humana (HITL).',
 				},
 				{
 					title: 'Infraestrutura reprodutível',
-					body: 'NixOS, Forgejo, self-hosting, flakes, CI privado, hardening e redução de custo de nuvem.',
+					body: 'NixOS, Forgejo, CI privado, hardening e redução de custo em nuvem.',
 				},
 			],
-			contactTitle: 'Linha direta',
-			contactLede: 'Remoto de São Carlos, Brasil (UTC-3). Português nativo, inglês fluente.',
-			contactRules: [
-				'Contratação PJ com NFS-e; escopo fechado ou pacote mensal.',
-				'Nomes de produtos comerciais do trabalho privado seguem privados.',
-				'Arquitetura e resultados são sempre defensáveis em entrevista ao vivo.',
+			contactTitle: 'Contato direto',
+			contactLede: 'São Carlos, SP — Brasil (UTC-3). Remoto Brasil ou internacional.',
+			availability: [
+				'Posição fixa remota em Engenharia de Dados / Analytics ou Soluções de IA / FDE.',
+				'Consultoria PJ com NFS-e (escopo fechado ou pacote mensal).',
+				'Português (Nativo) · Inglês (Fluente — EFSET Certified).',
 			],
 		},
 		footer: {
-			note: 'Oficina editorial estática de engenharia. Construída para inspeção.',
-			built: 'São Carlos · UTC-3',
-			source: 'Open-source: MAGI · Probat',
+			location: 'São Carlos, SP · UTC-3',
 			rights: '© 2026 Alexandre Constancio',
 		},
 		palette: {
-			placeholder: 'Ir para uma página, módulo, ensaio ou ação…',
-			noResults: 'Sem correspondência. Tente “Probat”, “APCA” ou “ensaios”.',
+			placeholder: 'Ir para página, ferramenta, ensaio ou mudar idioma…',
+			noResults: 'Nenhuma página ou ensaio encontrado.',
 			pages: 'Páginas',
 			essays: 'Ensaios',
 			actions: 'Controles',
-			switchLang: 'Mudar idioma para English (EN)',
-			lensPrefix: 'Lente de papel',
-			hint: '↑↓ para mover · ↵ para abrir · esc para fechar',
+			switchLang: 'Switch language to English (EN)',
+			lensPrefix: 'Foco',
+			hint: '↑↓ mover · ↵ abrir · esc fechar',
 		},
 		error: {
-			title: 'Este caminho não foi forjado.',
-			body: 'não existe nesta oficina.',
-			back: 'Voltar à oficina',
+			title: 'Página não encontrada.',
+			body: 'não existe neste site.',
+			back: 'Voltar ao início',
 		},
 	},
 }

@@ -41,12 +41,8 @@
 	}
 
 	.lens__label {
-		display: none;
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		font-size: 0.78rem;
 	}
 
 	.lens__control {
@@ -58,14 +54,12 @@
 	.lens__select {
 		appearance: none;
 		min-block-size: 2rem;
-		padding: 0 1.75rem 0 0.7rem;
+		padding: 0 1.75rem 0 0.65rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
-		background: color-mix(in oklch, var(--surface-1) 86%, transparent);
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
 		color: var(--foreground);
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
-		letter-spacing: 0.02em;
+		font-size: 0.8rem;
 		cursor: pointer;
 		transition: border-color var(--motion-snap) var(--ease-cybernetic);
 	}
@@ -81,11 +75,5 @@
 		block-size: 0.7rem;
 		pointer-events: none;
 		color: var(--muted-foreground);
-	}
-
-	@media (min-width: 1120px) {
-		.lens__label {
-			display: inline;
-		}
 	}
 </style>

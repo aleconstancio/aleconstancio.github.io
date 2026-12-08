@@ -38,13 +38,9 @@
 
 <header class="topbar">
 	<div class="topbar__inner">
-		<a class="brand" href="/" aria-label={isPt ? 'CONSTANCIO // OFICINA — início' : 'CONSTANCIO // FORGE — home'}>
-			<Seal size={28} title={isPt ? 'Selo trigonal' : 'Trigonal seal'} />
-			<span class="brand__text">
-				<span class="brand__name">CONSTANCIO</span>
-				<span class="brand__rule">//</span>
-				<span class="brand__suffix">{isPt ? 'OFICINA' : 'FORGE'}</span>
-			</span>
+		<a class="brand" href="/" aria-label="Alexandre Constancio">
+			<Seal size={24} title="Alexandre Constancio" />
+			<span class="brand__name">Alexandre Constancio</span>
 		</a>
 
 		<nav class="nav" aria-label={isPt ? 'Navegação principal' : 'Primary navigation'}>
@@ -61,7 +57,7 @@
 		</nav>
 
 		<div class="tools">
-			<div class="lens-slot"><RoleLens /></div>
+			<div class="lens-slot"><RoleLens showLabel={false} /></div>
 
 			<button
 				type="button"
@@ -111,11 +107,11 @@
 					onclick={() => (menuOpen = false)}
 				>
 					<span>{link.label}</span>
-					<span class="mono">→</span>
+					<span aria-hidden="true">→</span>
 				</a>
 			{/each}
 			<div class="mobile-nav__lens">
-				<span class="mono">{copy.actions.roleLens}</span>
+				<span>{copy.actions.roleLens}</span>
 				<RoleLens showLabel={false} />
 			</div>
 		</nav>
@@ -128,15 +124,15 @@
 		top: 0;
 		z-index: 40;
 		border-block-end: 1px solid var(--rule);
-		background: color-mix(in oklch, var(--background) 88%, transparent);
-		backdrop-filter: blur(14px) saturate(1.08);
+		background: color-mix(in oklch, var(--background) 92%, transparent);
+		backdrop-filter: blur(12px);
 	}
 
 	.topbar__inner {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		inline-size: min(100% - 2 * var(--page-gutter), 80rem);
+		gap: 1.2rem;
+		inline-size: min(100% - 2 * var(--page-gutter), 78rem);
 		min-block-size: var(--shell-height);
 		margin-inline: auto;
 	}
@@ -144,48 +140,31 @@
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.65rem;
 		text-decoration: none;
 		flex: none;
 	}
 
-	.brand__text {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.35rem;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.14em;
-	}
-
 	.brand__name {
 		color: var(--foreground);
-		font-weight: 600;
-	}
-
-	.brand__rule {
-		color: var(--primary);
-	}
-
-	.brand__suffix {
-		color: var(--muted-foreground);
+		font-family: var(--font-display);
+		font-size: 0.95rem;
+		font-weight: 500;
+		letter-spacing: -0.015em;
 	}
 
 	.nav {
 		display: none;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.35rem;
 		margin-inline-start: auto;
 	}
 
 	.nav__link {
 		position: relative;
-		padding: 0.45rem 0.7rem;
-		border-radius: var(--radius-xs);
+		padding: 0.45rem 0.65rem;
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		letter-spacing: 0.03em;
+		font-size: 0.875rem;
 		text-decoration: none;
 		transition: color var(--motion-snap) var(--ease-cybernetic);
 	}
@@ -201,9 +180,9 @@
 	.nav__link--active::after {
 		content: '';
 		position: absolute;
-		inset-inline: 0.7rem;
-		inset-block-end: 0.12rem;
-		block-size: 1px;
+		inset-inline: 0.65rem;
+		inset-block-end: 0.1rem;
+		block-size: 1.5px;
 		background: var(--primary);
 	}
 
@@ -230,12 +209,11 @@
 		min-block-size: 2rem;
 		padding-inline: 0.6rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
-		background: color-mix(in oklch, var(--surface-1) 70%, transparent);
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
 		color: var(--muted-foreground);
 		font-family: var(--font-mono);
 		font-size: 0.72rem;
-		letter-spacing: 0.04em;
 		cursor: pointer;
 		transition:
 			border-color var(--motion-snap) var(--ease-cybernetic),
@@ -313,7 +291,7 @@
 
 	.mobile-nav {
 		display: grid;
-		inline-size: min(100% - 2 * var(--page-gutter), 80rem);
+		inline-size: min(100% - 2 * var(--page-gutter), 78rem);
 		margin-inline: auto;
 		padding-block: 0.4rem 0.9rem;
 	}
@@ -322,12 +300,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding-block: 0.85rem;
+		padding-block: 0.8rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
-		font-size: 0.85rem;
-		letter-spacing: 0.03em;
+		font-size: 0.95rem;
 		text-decoration: none;
 	}
 
@@ -343,10 +319,10 @@
 		padding-block: 0.85rem 0.25rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.75rem;
+		font-size: 0.82rem;
 	}
 
-	@media (min-width: 900px) {
+	@media (min-width: 960px) {
 		.nav {
 			display: flex;
 		}
@@ -360,7 +336,7 @@
 		}
 	}
 
-	@media (min-width: 1024px) {
+	@media (min-width: 1100px) {
 		.lens-slot {
 			display: inline-flex;
 		}

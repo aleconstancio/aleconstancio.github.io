@@ -6,7 +6,6 @@
 </script>
 
 <section class="shell error">
-	<p class="eyebrow">404</p>
 	<h1 class="display error__title">{err.title}</h1>
 	<p class="error__body"><code>{page.url.pathname}</code> {err.body}</p>
 	<a class="button-forge" data-variant="primary" href="/">{err.back}</a>
@@ -18,14 +17,14 @@
 	}
 
 	.error__title {
-		margin: 0.8rem 0 0;
+		margin: 0;
 		font-size: clamp(2.2rem, 5vw, 4rem);
 	}
 
 	.error__body {
 		margin: 1rem 0 1.8rem;
 		color: var(--muted-foreground);
-		font-size: 0.95rem;
+		font-size: 1rem;
 	}
 
 	.error__body code {

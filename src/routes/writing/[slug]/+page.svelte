@@ -41,19 +41,16 @@
 
 <article class="article shell">
 	<header class="article__head">
-		<a class="article__back mono" href="/writing">← {writing.eyebrow}</a>
-		<div class="article__meta mono">
-			<time datetime={meta.date}>{meta.date}</time>
+		<a class="article__back" href="/writing">← {writing.title}</a>
+		<div class="article__meta">
+			<time class="mono" datetime={meta.date}>{meta.date}</time>
+			<span aria-hidden="true">·</span>
 			<span>{meta.minutes} {writing.minRead}</span>
+			<span aria-hidden="true">·</span>
 			<span>{isPt ? 'Português' : 'English'}</span>
 		</div>
 		<h1 class="display article__title">{meta.title}</h1>
 		<p class="article__summary">{meta.summary}</p>
-		<div class="article__tags">
-			{#each meta.tags as tag}
-				<span class="chip">{tag}</span>
-			{/each}
-		</div>
 	</header>
 
 	<div class="article__body prose-forge">
@@ -68,10 +65,10 @@
 
 {#if related.length > 0}
 	<section class="related shell">
-		<p class="eyebrow">{writing.related}</p>
+		<h2 class="display related__title">{writing.related}</h2>
 		<div class="related__grid">
-			{#each related as essay, index}
-				<EssayCard {essay} {index} />
+			{#each related as essay}
+				<EssayCard {essay} />
 			{/each}
 		</div>
 	</section>
@@ -95,19 +92,18 @@
 	}
 
 	.article {
-		padding-block: clamp(2.8rem, 6.5vw, 5.5rem) 0;
-		max-inline-size: 80rem;
+		padding-block: clamp(3rem, 6.5vw, 5.5rem) 0;
+		max-inline-size: 78rem;
 	}
 
 	.article__head {
-		max-inline-size: 64rem;
+		max-inline-size: 62rem;
 	}
 
 	.article__back {
 		display: inline-block;
 		color: var(--muted-foreground);
-		font-size: 0.74rem;
-		letter-spacing: 0.04em;
+		font-size: 0.88rem;
 		text-decoration: none;
 	}
 
@@ -118,33 +114,26 @@
 	.article__meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.9rem;
-		margin-block-start: 1.4rem;
+		align-items: center;
+		gap: 0.5rem;
+		margin-block-start: 1.5rem;
 		color: var(--muted-foreground);
-		font-size: 0.74rem;
-		letter-spacing: 0.04em;
+		font-size: 0.82rem;
 	}
 
 	.article__title {
-		margin: 0.85rem 0 0;
+		margin: 0.7rem 0 0;
 		max-inline-size: 28ch;
-		font-size: clamp(2.1rem, 5.2vw, 4rem);
+		font-size: clamp(2.1rem, 5vw, 3.8rem);
 	}
 
 	.article__summary {
 		margin: 1.25rem 0 0;
-		max-inline-size: 62ch;
+		max-inline-size: 60ch;
 		color: var(--muted-foreground);
 		font-family: var(--font-serif);
-		font-size: 1.15rem;
-		line-height: 1.6;
-	}
-
-	.article__tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin-block-start: 1.25rem;
+		font-size: 1.2rem;
+		line-height: 1.58;
 	}
 
 	.article__body {
@@ -155,7 +144,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.65rem;
-		max-inline-size: 68ch;
+		max-inline-size: 66ch;
 		margin: 3rem auto 0;
 		padding-block-start: 1.6rem;
 		border-block-start: 1px solid var(--rule);
@@ -165,9 +154,14 @@
 		margin-block-start: 4.5rem;
 	}
 
+	.related__title {
+		margin: 0;
+		font-size: 1.5rem;
+	}
+
 	.related__grid {
 		display: grid;
-		gap: 1rem;
+		gap: 1.8rem;
 		margin-block-start: 1.3rem;
 	}
 
