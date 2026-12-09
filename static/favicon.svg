@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <rect width="24" height="24" rx="2" fill="#F4F3EE"/>
-  <path d="M10.7 6.7L4.8 19.8" stroke="#0F172A" stroke-width="2.2" stroke-linecap="square"/>
-  <path d="M13.3 6.7L18.6 17.2" stroke="#0F172A" stroke-width="2.2" stroke-linecap="square"/>
-  <path d="M7.3 15A7.6 7.6 0 0 0 16.9 14" stroke="#1546A0" stroke-width="1.9" stroke-linecap="square"/>
-  <circle cx="12" cy="4.7" r="2.1" fill="#E8540D"/>
+  <style>
+    .leg { stroke: #0F172A; }
+    .arc { stroke: #1546A0; }
+    .pin { fill: #E8540D; }
+    @media (prefers-color-scheme: dark) {
+      .leg { stroke: #E5ECF6; }
+      .arc { stroke: #3B82F6; }
+      .pin { fill: #FF5C1A; }
+    }
+  </style>
+  <path class="leg" d="M10.7 6.7L4.8 19.8" stroke-width="2.4" stroke-linecap="square"/>
+  <path class="leg" d="M13.3 6.7L18.6 17.2" stroke-width="2.4" stroke-linecap="square"/>
+  <path class="arc" d="M7.3 15A7.6 7.6 0 0 0 16.9 14" stroke-width="2.1" stroke-linecap="square"/>
+  <circle class="pin" cx="12" cy="4.7" r="2.2"/>
 </svg>
