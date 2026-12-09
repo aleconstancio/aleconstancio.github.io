@@ -4,8 +4,11 @@ lang: pt
 title: Confiança Determinística e Anti-TOCTOU para Agentes em Produção
 summary: Em sistemas regulados, confiança não é uma propriedade do modelo; é um artefato verificável na borda do commit.
 date: 2026-12-02
+axis: ai
+projects: [probat, postgres-rls]
+note: Em sistemas regulados, aprovação humana precisa amarrar conteúdo, argumentos e evidências via hash canônico (anti-TOCTOU).
 tags: [probat, confiança, toctou, auditoria, governança]
-linksTo: [fogo-moderno-interface-contrato, orcamento-atencao-agentes]
+linksTo: [esquema-como-contrato, fogo-moderno-interface-contrato, orcamento-atencao-agentes]
 ---
 
 Toda discussão sobre agentes em produção começa com uma pergunta errada: "o modelo é confiável?". A pergunta certa é outra: **o que acontece quando ele não é?** Em sistemas regulados — jurídico, financeiro, saúde, dados pessoais — a resposta precisa ser determinística. Não pode depender de o modelo estar num bom dia.

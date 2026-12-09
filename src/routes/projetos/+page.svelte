@@ -5,36 +5,25 @@
 	import ProbatSandbox from '$lib/components/ProbatSandbox.svelte'
 	import type { ProjectLens, ProjectRecord } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
-	import { onMount } from 'svelte'
 
-	const lenses: ProjectLens[] = ['all', 'data', 'fullstack', 'ai']
+	const lenses: ProjectLens[] = ['all', 'data', 'ai', 'frontend']
 	const copy = $derived(forge.copy)
 	const proj = $derived(copy.projects)
 
 	let activeLens = $state<ProjectLens>('all')
-	let openIds = $state<Record<string, boolean>>({
-		'easydental-erp': true,
-		probat: true,
-		magi: true,
-		mycelium: true,
-	})
+	let openIds = $state<Record<string, boolean>>({})
 
 	function matchesLens(item: ProjectRecord): boolean {
 		return activeLens === 'all' || item.lenses.includes(activeLens)
 	}
 
-	const productionItems = $derived(
-		proj.items.filter((item) => item.layer === 'production' && matchesLens(item)),
-	)
-	const labItems = $derived(
-		proj.items.filter((item) => item.layer === 'lab' && matchesLens(item)),
-	)
+	const filteredItems = $derived(proj.items.filter(matchesLens))
 
 	function toggleAdr(id: string): void {
 		openIds = { ...openIds, [id]: !openIds[id] }
 	}
 
-	onMount(() => {
+	$effect(() => {
 		const hash = page.url.hash.replace(/^#/, '')
 		if (hash) {
 			openIds = { ...openIds, [hash]: true }
@@ -52,7 +41,7 @@
 		<h1 class="page__title">{proj.title}</h1>
 		<p class="page__lede">{proj.lede}</p>
 
-		<div class="lens-bar" role="group" aria-label={forge.lang === 'pt' ? 'Filtro por camada' : 'Filter by layer'}>
+		<div class="lens-bar" role="group" aria-label={forge.lang === 'pt' ? 'Filtro por categoria' : 'Filter by category'}>
 			{#each lenses as lens}
 				<button
 					type="button"
@@ -67,180 +56,93 @@
 		</div>
 	</header>
 
-	{#if productionItems.length > 0}
-		<section class="layer-block" aria-labelledby="production-title">
-			<div class="layer-block__head">
-				<h2 id="production-title" class="layer-block__title">{proj.productionTitle}</h2>
-				<p class="layer-block__lede">{proj.productionLede}</p>
-			</div>
+	<div class="adr-list">
+		{#each filteredItems as item}
+			{@const expanded = Boolean(openIds[item.id])}
+			<article id={item.id} class="adr">
+				<div class="adr__summary">
+					<div class="adr__meta">
+						<span class="status-tag mono" data-status={item.status}>{item.status}</span>
+						<span class="adr__subtitle">{item.subtitle}</span>
+						{#if item.repo}
+							<a class="adr__repo mono" href={item.repo} target="_blank" rel="noreferrer">
+								{proj.adrLabels.repo} ↗
+							</a>
+						{/if}
+					</div>
+					<div class="adr__title-row">
+						<h2 class="adr__title">{item.title}</h2>
+						<button
+							type="button"
+							class="adr__toggle mono"
+							aria-expanded={expanded}
+							onclick={() => toggleAdr(item.id)}
+						>
+							{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}
+						</button>
+					</div>
+					<p class="adr__thesis">{item.thesis}</p>
+					<p class="adr__stack mono">{item.stack.join(' · ')}</p>
+				</div>
 
-			<div class="adr-list">
-				{#each productionItems as item}
-					{@const expanded = Boolean(openIds[item.id])}
-					<article id={item.id} class="adr">
-						<div class="adr__summary">
-							<div class="adr__meta">
-								<span class="status-tag mono" data-status={item.status}>{item.status}</span>
-								<span class="adr__subtitle">{item.subtitle}</span>
+				{#if expanded}
+					<div class="adr__detail">
+						<div class="adr__cols">
+							<div>
+								<h3 class="adr__label mono">{proj.adrLabels.constraint}</h3>
+								<p class="adr__text">{item.constraint}</p>
 							</div>
-							<div class="adr__title-row">
-								<h3 class="adr__title">{item.title}</h3>
-								<button
-									type="button"
-									class="adr__toggle mono"
-									aria-expanded={expanded}
-									onclick={() => toggleAdr(item.id)}
-								>
-									{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}
-								</button>
+							<div>
+								<h3 class="adr__label mono">{proj.adrLabels.outcome}</h3>
+								<p class="adr__text">{item.outcome}</p>
 							</div>
-							<p class="adr__thesis">{item.thesis}</p>
-							<p class="adr__stack mono">{item.stack.join(' · ')}</p>
 						</div>
 
-						{#if expanded}
-							<div class="adr__detail">
-								<div class="adr__cols">
-									<div>
-										<h4 class="adr__label mono">{proj.adrLabels.constraint}</h4>
-										<p class="adr__text">{item.constraint}</p>
-									</div>
-									<div>
-										<h4 class="adr__label mono">{proj.adrLabels.outcome}</h4>
-										<p class="adr__text">{item.outcome}</p>
-									</div>
-								</div>
-
-								<div class="adr__flow-block">
-									<div class="adr__flow-head">
-										<h4 class="adr__label mono">{proj.adrLabels.flow}</h4>
-										<div class="adr__legend mono">
-											<span class="legend-tech">■ {proj.adrLabels.techNode}</span>
-											<span class="legend-human">■ {proj.adrLabels.humanNode}</span>
-										</div>
-									</div>
-									<div class="flow-diagram">
-										{#each item.flow as node, idx}
-											<span class="flow-node" data-kind={node.kind}>{node.label}</span>
-											{#if idx < item.flow.length - 1}
-												<span class="flow-arrow mono" aria-hidden="true">→</span>
-											{/if}
-										{/each}
-									</div>
-								</div>
-
-								<div>
-									<h4 class="adr__label mono">{proj.adrLabels.decisions}</h4>
-									<ul class="adr__decisions">
-										{#each item.decisions as dec}
-											<li>{dec}</li>
-										{/each}
-									</ul>
+						<div class="adr__flow-block">
+							<div class="adr__flow-head">
+								<h3 class="adr__label mono">{proj.adrLabels.flow}</h3>
+								<div class="adr__legend mono">
+									<span class="legend-tech">■ {proj.adrLabels.techNode}</span>
+									<span class="legend-human">■ {proj.adrLabels.humanNode}</span>
 								</div>
 							</div>
-						{/if}
-					</article>
-				{/each}
-			</div>
-		</section>
-	{/if}
-
-	{#if labItems.length > 0}
-		<section id="lab" class="layer-block" aria-labelledby="lab-title">
-			<div class="layer-block__head">
-				<h2 id="lab-title" class="layer-block__title">{proj.labTitle}</h2>
-				<p class="layer-block__lede">{proj.labLede}</p>
-			</div>
-
-			<div class="adr-list">
-				{#each labItems as item}
-					{@const expanded = Boolean(openIds[item.id])}
-					<article id={item.id} class="adr">
-						<div class="adr__summary">
-							<div class="adr__meta">
-								<span class="status-tag mono" data-status={item.status}>{item.status}</span>
-								<span class="adr__subtitle">{item.subtitle}</span>
-								{#if item.repo}
-									<a class="adr__repo mono" href={item.repo} target="_blank" rel="noreferrer">
-										{proj.adrLabels.repo} ↗
-									</a>
-								{/if}
+							<div class="flow-diagram">
+								{#each item.flow as node, idx}
+									<span class="flow-node" data-kind={node.kind}>{node.label}</span>
+									{#if idx < item.flow.length - 1}
+										<span class="flow-arrow mono" aria-hidden="true">→</span>
+									{/if}
+								{/each}
 							</div>
-							<div class="adr__title-row">
-								<h3 class="adr__title">{item.title}</h3>
-								<button
-									type="button"
-									class="adr__toggle mono"
-									aria-expanded={expanded}
-									onclick={() => toggleAdr(item.id)}
-								>
-									{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}
-								</button>
-							</div>
-							<p class="adr__thesis">{item.thesis}</p>
-							<p class="adr__stack mono">{item.stack.join(' · ')}</p>
 						</div>
 
-						{#if expanded}
-							<div class="adr__detail">
-								<div class="adr__cols">
-									<div>
-										<h4 class="adr__label mono">{proj.adrLabels.constraint}</h4>
-										<p class="adr__text">{item.constraint}</p>
-									</div>
-									<div>
-										<h4 class="adr__label mono">{proj.adrLabels.outcome}</h4>
-										<p class="adr__text">{item.outcome}</p>
-									</div>
-								</div>
+						<div>
+							<h3 class="adr__label mono">{proj.adrLabels.decisions}</h3>
+							<ul class="adr__decisions">
+								{#each item.decisions as dec}
+									<li>{dec}</li>
+								{/each}
+							</ul>
+						</div>
 
-								<div class="adr__flow-block">
-									<div class="adr__flow-head">
-										<h4 class="adr__label mono">{proj.adrLabels.flow}</h4>
-										<div class="adr__legend mono">
-											<span class="legend-tech">■ {proj.adrLabels.techNode}</span>
-											<span class="legend-human">■ {proj.adrLabels.humanNode}</span>
-										</div>
-									</div>
-									<div class="flow-diagram">
-										{#each item.flow as node, idx}
-											<span class="flow-node" data-kind={node.kind}>{node.label}</span>
-											{#if idx < item.flow.length - 1}
-												<span class="flow-arrow mono" aria-hidden="true">→</span>
-											{/if}
-										{/each}
-									</div>
-								</div>
-
-								<div>
-									<h4 class="adr__label mono">{proj.adrLabels.decisions}</h4>
-									<ul class="adr__decisions">
-										{#each item.decisions as dec}
-											<li>{dec}</li>
-										{/each}
-									</ul>
-								</div>
-
-								{#if item.demo === 'probat'}
-									<div class="adr__demo">
-										<ProbatSandbox />
-									</div>
-								{:else if item.demo === 'magi'}
-									<div class="adr__demo">
-										<MagiModule />
-									</div>
-								{:else if item.demo === 'mycelium'}
-									<div class="adr__demo">
-										<MyceliumProbe />
-									</div>
-								{/if}
+						{#if item.demo === 'probat'}
+							<div class="adr__demo">
+								<ProbatSandbox />
+							</div>
+						{:else if item.demo === 'magi'}
+							<div class="adr__demo">
+								<MagiModule />
+							</div>
+						{:else if item.demo === 'mycelium'}
+							<div class="adr__demo">
+								<MyceliumProbe />
 							</div>
 						{/if}
-					</article>
-				{/each}
-			</div>
-		</section>
-	{/if}
+					</div>
+				{/if}
+			</article>
+		{/each}
+	</div>
 </section>
 
 <style>
@@ -297,32 +199,6 @@
 		border-color: var(--accent-blue);
 		background: var(--accent-blue);
 		color: #FFFFFF;
-	}
-
-	.layer-block {
-		padding-block: clamp(3rem, 5.5vw, 4.2rem) 0;
-	}
-
-	.layer-block__head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.5rem 2rem;
-		margin-block-end: 1.4rem;
-	}
-
-	.layer-block__title {
-		margin: 0;
-		font-size: clamp(1.45rem, 2.5vw, 1.9rem);
-		font-weight: 600;
-		letter-spacing: -0.025em;
-	}
-
-	.layer-block__lede {
-		margin: 0;
-		color: var(--muted-foreground);
-		font-size: 0.92rem;
 	}
 
 	.adr-list {

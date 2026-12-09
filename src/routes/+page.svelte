@@ -1,6 +1,6 @@
 <script lang="ts">
-	import AstrolabeCore from '$lib/components/AstrolabeCore.svelte'
 	import EssayCard from '$lib/components/EssayCard.svelte'
+	import TopoCore from '$lib/components/TopoCore.svelte'
 	import { forge } from '$lib/state.svelte'
 
 	let { data } = $props()
@@ -8,7 +8,7 @@
 	const copy = $derived(forge.copy)
 	const home = $derived(copy.home)
 	const featuredProjects = $derived(
-		copy.projects.items.filter((item) => item.id === 'easydental-erp' || item.id === 'probat'),
+		copy.projects.items.filter((item) => item.id === 'probat' || item.id === 'postgres-rls'),
 	)
 	const recentEssays = $derived(data.essays[forge.lang].slice(0, 2))
 </script>
@@ -30,7 +30,7 @@
 	</div>
 
 	<div class="hero__instrument">
-		<AstrolabeCore />
+		<TopoCore />
 	</div>
 </section>
 
@@ -46,14 +46,17 @@
 </section>
 
 <section class="unigrid section">
-	<h2 class="section__title">{home.layersTitle}</h2>
-	<div class="layers">
-		{#each home.layers as item}
-			<article class="layer">
-				<p class="layer__num mono">{item.layer}</p>
-				<h3 class="layer__title">{item.title}</h3>
-				<p class="layer__body">{item.body}</p>
-			</article>
+	<h2 class="section__title">{home.toolboxTitle}</h2>
+	<div class="toolbox">
+		{#each home.toolbox as group}
+			<div class="toolbox__col">
+				<h3 class="toolbox__cat mono">{group.category}</h3>
+				<ul class="toolbox__list">
+					{#each group.items as item}
+						<li>{item}</li>
+					{/each}
+				</ul>
+			</div>
 		{/each}
 	</div>
 </section>
@@ -229,39 +232,38 @@
 		font-size: 0.75rem;
 	}
 
-	.layers {
+	.toolbox {
 		display: grid;
 		margin-block-start: 1.4rem;
 		border-block: 1px solid var(--rule);
 	}
 
-	.layer {
+	.toolbox__col {
 		padding-block: 1.3rem;
 		border-block-end: 1px solid var(--rule);
 	}
 
-	.layer:last-child {
+	.toolbox__col:last-child {
 		border-block-end: 0;
 	}
 
-	.layer__num {
+	.toolbox__cat {
 		margin: 0;
 		color: var(--accent-blue);
 		font-size: 0.72rem;
 		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 
-	.layer__title {
-		margin: 0.45rem 0 0;
-		font-size: 1.08rem;
-		font-weight: 600;
-	}
-
-	.layer__body {
-		margin: 0.45rem 0 0;
-		color: var(--muted-foreground);
+	.toolbox__list {
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 0.35rem;
+		color: var(--foreground);
 		font-size: 0.9rem;
-		line-height: 1.55;
+		line-height: 1.45;
 	}
 
 	.timeline {
@@ -417,24 +419,24 @@
 			border-inline-start: 1px solid var(--rule);
 		}
 
-		.layers {
+		.toolbox {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 
-		.layer {
+		.toolbox__col {
 			padding: 1.4rem;
 			border-block-end: 0;
 		}
 
-		.layer:first-child {
+		.toolbox__col:first-child {
 			padding-inline-start: 0;
 		}
 
-		.layer:last-child {
+		.toolbox__col:last-child {
 			padding-inline-end: 0;
 		}
 
-		.layer + .layer {
+		.toolbox__col + .toolbox__col {
 			border-inline-start: 1px solid var(--rule);
 		}
 

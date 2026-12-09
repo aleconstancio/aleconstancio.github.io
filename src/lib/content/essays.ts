@@ -1,6 +1,6 @@
 import type { Lang } from './site'
 
-export type EssayAxis = 'systems' | 'product' | 'theory'
+export type EssayAxis = 'data' | 'ai' | 'design'
 
 export interface EssayMeta {
 	slug: string
@@ -12,6 +12,7 @@ export interface EssayMeta {
 	tags: string[]
 	linksTo: string[]
 	projects: string[]
+	note: string
 	minutes: number
 }
 
@@ -58,15 +59,16 @@ function estimateMinutes(markdown: string): number {
 }
 
 function defaultAxisFor(slug: string): EssayAxis {
-	if (slug.includes('probat')) return 'systems'
-	if (slug.includes('orcamento')) return 'product'
-	return 'theory'
+	if (slug.includes('esquema')) return 'data'
+	if (slug.includes('probat') || slug.includes('orcamento')) return 'ai'
+	return 'design'
 }
 
 function defaultProjectsFor(slug: string): string[] {
+	if (slug.includes('esquema')) return ['postgres-rls', 'probat']
 	if (slug.includes('probat')) return ['probat', 'postgres-rls']
 	if (slug.includes('orcamento')) return ['magi']
-	return ['mycelium', 'easydental-erp']
+	return ['mycelium', 'forge']
 }
 
 function toRecord(path: string, source: string): EssayRecord {
@@ -82,7 +84,7 @@ function toRecord(path: string, source: string): EssayRecord {
 	const lang: Lang = data.lang === 'en' ? 'en' : 'pt'
 	const rawAxis = data.axis as EssayAxis | undefined
 	const axis: EssayAxis =
-		rawAxis === 'systems' || rawAxis === 'product' || rawAxis === 'theory'
+		rawAxis === 'data' || rawAxis === 'ai' || rawAxis === 'design'
 			? rawAxis
 			: defaultAxisFor(slug)
 	const projects = parseInlineArray(data.projects || '')
@@ -96,6 +98,7 @@ function toRecord(path: string, source: string): EssayRecord {
 		tags: parseInlineArray(data.tags || ''),
 		linksTo: parseInlineArray(data.linksTo || ''),
 		projects: projects.length > 0 ? projects : defaultProjectsFor(slug),
+		note: data.note || '',
 		minutes: estimateMinutes(body),
 		markdown: body,
 	}

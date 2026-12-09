@@ -4,8 +4,11 @@ lang: en
 title: Deterministic Trust and Anti-TOCTOU for Production Agents
 summary: In regulated systems, trust is not a property of the model. It is a verifiable artifact at the commit boundary.
 date: 2026-12-02
+axis: ai
+projects: [probat, postgres-rls]
+note: In regulated systems, human sign-off must bind exact artifact content, arguments, and evidence through canonical hashing (anti-TOCTOU).
 tags: [probat, trust, toctou, audit, governance]
-linksTo: [fogo-moderno-interface-contrato, orcamento-atencao-agentes]
+linksTo: [esquema-como-contrato, fogo-moderno-interface-contrato, orcamento-atencao-agentes]
 ---
 
 Every discussion about agents in production starts with the wrong question: "is the model trustworthy?" The right question is different: **what happens when it is not?** In regulated systems — legal, financial, healthcare, personal data — the answer must be deterministic. It cannot depend on the model having a good day.

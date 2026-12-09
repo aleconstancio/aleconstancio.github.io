@@ -1,8 +1,8 @@
 import type { EssayAxis } from './essays'
 
 export type Lang = 'en' | 'pt'
-export type ProjectLens = 'all' | 'data' | 'fullstack' | 'ai'
-export type MaturityState = 'PESQUISA' | 'ARQUITETURA' | 'CONSTRUCAO' | 'PRODUCAO'
+export type ProjectLens = 'all' | 'data' | 'ai' | 'frontend'
+export type MaturityState = 'OPEN SOURCE' | 'PRODUCAO' | 'CONSTRUCAO'
 
 export interface Metric {
 	value: string
@@ -18,6 +18,11 @@ export interface TimelineEntry {
 	summary: string
 }
 
+export interface ToolboxGroup {
+	category: string
+	items: string[]
+}
+
 export interface FlowNode {
 	label: string
 	kind: 'tech' | 'human'
@@ -25,7 +30,6 @@ export interface FlowNode {
 
 export interface ProjectRecord {
 	id: string
-	layer: 'production' | 'lab'
 	lenses: Exclude<ProjectLens, 'all'>[]
 	status: MaturityState
 	title: string
@@ -74,9 +78,9 @@ export interface SiteCopy {
 		thesis: string
 		lede: string
 		stats: Metric[]
-		layersTitle: string
-		layers: { layer: string; title: string; body: string }[]
 		timelineTitle: string
+		toolboxTitle: string
+		toolbox: ToolboxGroup[]
 		overflowProjectsTitle: string
 		overflowEssaysTitle: string
 		educationLine: string
@@ -87,10 +91,6 @@ export interface SiteCopy {
 		title: string
 		lede: string
 		filters: Record<ProjectLens, string>
-		productionTitle: string
-		productionLede: string
-		labTitle: string
-		labLede: string
 		adrLabels: {
 			constraint: string
 			flow: string
@@ -189,9 +189,9 @@ export interface SiteCopy {
 export const site: Record<Lang, SiteCopy> = {
 	pt: {
 		meta: {
-			title: 'Alexandre Constancio — Sistemas Sócio-Técnicos, Dados & IA Auditável',
+			title: 'Alexandre Constancio — Engenharia de Dados, Soluções de IA & Interfaces',
 			description:
-				'Perfil técnico, registros de decisão arquitetural (ADRs) e ensaios de Alexandre Constancio — teoria social, Product Ownership, engenharia de dados/SQL e software fullstack.',
+				'Perfil técnico, experiência em produção, toolbox, projetos e ensaios de Alexandre Constancio — SQL, dados, sistemas de IA auditáveis e software fullstack.',
 		},
 		nav: {
 			home: 'Perfil',
@@ -199,7 +199,7 @@ export const site: Record<Lang, SiteCopy> = {
 			essays: 'Ensaios',
 		},
 		actions: {
-			exploreSystems: 'Explorar sistemas',
+			exploreSystems: 'Explorar projetos',
 			downloadCv: 'Baixar CV',
 			openPalette: 'Buscar',
 			toggleTheme: 'Alternar tema claro/escuro',
@@ -211,8 +211,8 @@ export const site: Record<Lang, SiteCopy> = {
 			reset: 'Redefinir',
 			backToEssays: 'Voltar aos ensaios',
 			readEssay: 'Ler ensaio',
-			inspectAdr: 'Abrir ADR',
-			collapseAdr: 'Recolher ADR',
+			inspectAdr: 'Abrir arquitetura',
+			collapseAdr: 'Recolher',
 			allProjects: 'Ver todos os projetos',
 			allEssays: 'Ver todos os ensaios',
 		},
@@ -220,40 +220,36 @@ export const site: Record<Lang, SiteCopy> = {
 			location: 'SÃO CARLOS, SP · UTC-3 · REMOTO BR / INTERNACIONAL',
 			name: 'Alexandre Constancio',
 			thesis:
-				'Sistemas sócio-técnicos da leitura institucional ao código auditável — unindo teoria social, Product Ownership, engenharia de dados e software fullstack.',
+				'Engenharia de dados, soluções de IA auditáveis e software fullstack — transformando regras operacionais complexas em sistemas legíveis.',
 			lede:
-				'Quatro anos em produção migrando 100+ bases de ERPs SQL Server na EasyDental, estruturando pipelines BigQuery e Airflow na ManejeBem (Prêmio TOP ONE) e arquitetando sistemas PostgreSQL 17 e fluxos de IA com revisão humana.',
+				'Quatro anos em produção migrando 100+ bases de ERPs SQL Server na EasyDental, estruturando pipelines BigQuery e Airflow na ManejeBem (Prêmio TOP ONE) e arquitetando sistemas PostgreSQL 17, interfaces SvelteKit/Three.js e ferramentas open-source.',
 			stats: [
 				{ value: '4+ anos', label: 'Em produção (dados, SQL e software)' },
 				{ value: '100+ bases', label: 'ERPs SQL Server migrados com integridade' },
 				{ value: '4–8 devs', label: 'Liderança como Scrum Master (TOP ONE)' },
 				{ value: 'UNIVESP', label: 'Eng. da Computação (2025–2030)' },
 			],
-			layersTitle: 'Quatro camadas de uma mesma disciplina',
-			layers: [
+			timelineTitle: 'Experiência profissional',
+			toolboxTitle: 'Toolbox',
+			toolbox: [
 				{
-					layer: '01 · TEORIA SOCIAL',
-					title: 'Incentivos e fricções',
-					body: 'A sociologia lê onde instituições falham, quem absorve o risco e qual informação precisa permanecer legível.',
+					category: 'Dados & SQL',
+					items: ['PostgreSQL 17 (RLS)', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Modelagem Relacional', 'ETL & Reconciliação'],
 				},
 				{
-					layer: '02 · PRODUCT OWNERSHIP',
-					title: 'Escopo e fronteira',
-					body: 'Delimita o problema real, negocia restrições com stakeholders e define critérios verificáveis de entrega.',
+					category: 'Python, Cloud & Backend',
+					items: ['Python (Pandas, Streamlit)', 'Go', 'Google Cloud Run', 'Docker', 'CI/CD (GitHub Actions)', 'REST / WhatsApp Cloud API'],
 				},
 				{
-					layer: '03 · DADOS & SQL',
-					title: 'Verdade relacional',
-					body: 'Formaliza regras de negócio em esquemas auditáveis, migrações T-SQL, BigQuery, Airflow e PostgreSQL RLS.',
+					category: 'Frontend & Design',
+					items: ['TypeScript', 'SvelteKit / Svelte 5', 'Tailwind CSS', 'Three.js (WebGL)', 'OKLCH / APCA', 'React / React Native'],
 				},
 				{
-					layer: '04 · FULLSTACK & IA',
-					title: 'Interface utilizável',
-					body: 'Materializa o contrato em APIs, interfaces acessíveis e gates de aprovação humana em fluxos com LLMs.',
+					category: 'IA & Produto',
+					items: ['Workflows & Agentes LLM', 'MCP (Model Context Protocol)', 'Revisão Humana (HITL)', 'Power BI / DAX', 'Scrum & Backlog'],
 				},
 			],
-			timelineTitle: 'Trajetória em produção',
-			overflowProjectsTitle: 'Sistemas em destaque',
+			overflowProjectsTitle: 'Projetos & ferramentas em destaque',
 			overflowEssaysTitle: 'Ensaios recentes',
 			educationLine:
 				'Bacharelado em Engenharia da Computação — UNIVESP (Ago 2025 – Dez 2030, remoto) · Português Nativo · Inglês Fluente (EFSET Certified)',
@@ -300,104 +296,30 @@ export const site: Record<Lang, SiteCopy> = {
 			},
 		],
 		projects: {
-			title: 'Sistemas & Laboratório',
-			lede: 'Registros de decisão arquitetural (ADRs) de entregas validadas em produção e iniciativas de P&D em curso.',
+			title: 'Projetos & Ferramentas',
+			lede: 'Software open-source, arquiteturas multi-tenant e experimentos de design engineering com sandboxes interativos e decisões registradas.',
 			filters: {
 				all: 'Todos',
-				data: 'Dados e SQL',
-				fullstack: 'Fullstack e Produto',
-				ai: 'Sistemas de IA',
+				data: 'Dados & Infra',
+				ai: 'IA & Agentes',
+				frontend: 'Frontend & Design',
 			},
-			productionTitle: 'Sistemas em Produção',
-			productionLede: 'Migrações relacionais, pipelines de dados e serviços multi-tenant validados sob carga real.',
-			labTitle: 'Laboratório e Gestação (P&D)',
-			labLede: 'Ferramentas e substratos em desenvolvimento ativo com tese de produto e decisões de arquitetura abertas.',
 			adrLabels: {
 				constraint: 'Restrição inicial',
 				flow: 'Fluxo estrutural',
 				decisions: 'Decisões & trade-offs',
-				outcome: 'Resultado / hipótese',
+				outcome: 'Resultado / status',
 				humanNode: 'Intervenção humana',
 				techNode: 'Camada técnica',
 				repo: 'Repositório',
 			},
 			items: [
 				{
-					id: 'easydental-erp',
-					layer: 'production',
-					lenses: ['data'],
-					status: 'PRODUCAO',
-					title: 'Migração em Escala de ERPs SQL Server',
-					subtitle: 'EasyDental · 100+ bases clínicas e fiscais para nuvem',
-					thesis: 'Padronizar décadas de esquemas legados heterogêneos sem perda financeira ou interrupção operacional.',
-					constraint:
-						'Cada clínica operava variantes locais de Microsoft SQL Server com regras implícitas de cliente, títulos vencidos e registros fiscais sem margem para rollback.',
-					flow: [
-						{ label: 'SQL Server Local', kind: 'tech' },
-						{ label: 'ETL & Saneamento T-SQL', kind: 'tech' },
-						{ label: 'Validação & Cutover', kind: 'human' },
-						{ label: 'Nuvem & Dashboards', kind: 'tech' },
-					],
-					decisions: [
-						'Pipelines de reconciliação determinística em T-SQL antes da carga final, rejeitando divergências contábeis na origem.',
-						'Protocolo de cutover assistido com centenas de usuários finais para validar saldos e agendamentos ao vivo.',
-					],
-					outcome: '100+ bases migradas com 100% de integridade referencial e financeira preservada.',
-					stack: ['SQL Server', 'T-SQL', 'ETL', 'Reconciliação', 'Cutover'],
-				},
-				{
-					id: 'manejebem-gcp',
-					layer: 'production',
-					lenses: ['data', 'fullstack'],
-					status: 'PRODUCAO',
-					title: 'Pipelines Socioambientais na GCP & Liderança de Squad',
-					subtitle: 'ManejeBem · BigQuery, Airflow, Python & Scrum',
-					thesis: 'Transformar dados heterogêneos de campo em indicadores auditáveis de impacto para parceiros nacionais e internacionais.',
-					constraint:
-						'Coleta em campo sujeita a falhas de conectividade e latência no processamento de bases geográficas e painéis operacionais.',
-					flow: [
-						{ label: 'Coleta em Campo', kind: 'human' },
-						{ label: 'Airflow + BigQuery', kind: 'tech' },
-						{ label: 'Python / Power BI', kind: 'tech' },
-						{ label: 'Fóruns Técnicos (EN)', kind: 'human' },
-					],
-					decisions: [
-						'Orquestração de DAGs no Apache Airflow na GCP alimentando dashboards interativos em Python (Pandas, Streamlit) e Power BI.',
-						'Protocolos de validação na entrada que reduziram falhas de ingestão antes de atingir a camada analítica.',
-					],
-					outcome: 'Redução de latência nos indicadores de campo, liderança de 4–8 devs e Prêmio TOP ONE de inovação.',
-					stack: ['BigQuery', 'Apache Airflow', 'GCP', 'Python', 'Power BI', 'Scrum'],
-				},
-				{
-					id: 'postgres-rls',
-					layer: 'production',
-					lenses: ['data', 'fullstack', 'ai'],
-					status: 'PRODUCAO',
-					title: 'Arquitetura Multi-Tenant PostgreSQL 17 & Fluxos HITL',
-					subtitle: 'Consultoria 2026 · RLS, Cloud Run & WhatsApp Cloud API',
-					thesis: 'Garantir isolamento estrito por tenant no banco de dados e supervisão humana explícita antes de ações externas.',
-					constraint:
-						'Aplicações SaaS com dados sensíveis e automações via APIs externas não podem depender apenas de filtros na camada de aplicação.',
-					flow: [
-						{ label: 'PostgreSQL 17 FORCE RLS', kind: 'tech' },
-						{ label: 'Cloud Run + Docker', kind: 'tech' },
-						{ label: 'Revisão Humana (HITL)', kind: 'human' },
-						{ label: 'WhatsApp / REST API', kind: 'tech' },
-					],
-					decisions: [
-						'Isolamento multi-tenant via FORCE ROW LEVEL SECURITY, triggers de auditoria append-only e cifragem de PII.',
-						'Deploy containerizado no Google Cloud Run com pipelines determinísticos de validação e CI/CD.',
-					],
-					outcome: 'Serviços em produção com trilha de auditoria imutável e fronteira explícita de aprovação humana.',
-					stack: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'Docker', 'WhatsApp Cloud API'],
-				},
-				{
 					id: 'probat',
-					layer: 'lab',
 					lenses: ['ai', 'data'],
-					status: 'PRODUCAO',
+					status: 'OPEN SOURCE',
 					title: 'Probat — Substrato de Decisão Anti-TOCTOU',
-					subtitle: 'Open-source MIT · ChallengeHash JCS & Ed25519',
+					subtitle: 'MIT · ChallengeHash JCS & Ed25519',
 					thesis: 'Uma aprovação humana só tem valor jurídico e operacional se não puder ser reaplicada a um artefato alterado após a revisão.',
 					constraint:
 						'Agentes LLM podem sofrer alteração concorrente de evidência entre o instante da revisão humana (check) e a execução (use).',
@@ -418,11 +340,10 @@ export const site: Record<Lang, SiteCopy> = {
 				},
 				{
 					id: 'magi',
-					layer: 'lab',
-					lenses: ['ai', 'fullstack'],
-					status: 'PRODUCAO',
+					lenses: ['ai'],
+					status: 'OPEN SOURCE',
 					title: 'MAGI — Suíte de Fluxo Cognitivo para Agentes',
-					subtitle: 'Open-source MIT · Orçamento de atenção em 5 skills',
+					subtitle: 'MIT · Orçamento de atenção em 5 skills',
 					thesis: 'Separar síntese expansiva de rigor de execução em skills curtas verificadas por CI.',
 					constraint:
 						'Prompts longos diluem a atenção do modelo e induzem execução parcial ou narrativa teatral em vez de código verificado.',
@@ -443,8 +364,7 @@ export const site: Record<Lang, SiteCopy> = {
 				},
 				{
 					id: 'mycelium',
-					layer: 'lab',
-					lenses: ['fullstack'],
+					lenses: ['frontend'],
 					status: 'CONSTRUCAO',
 					title: 'Mycelium — Kernel de Tokens OKLCH & Contraste APCA',
 					subtitle: 'Design Engineering · Validação perceptual em build-time',
@@ -461,9 +381,54 @@ export const site: Record<Lang, SiteCopy> = {
 						'Conversão direta OKLCH → sRGB linear com clamp de gamut antes do cálculo APCA 0.1.9.',
 						'Sonda interativa integrada para validar tokens antes da publicação.',
 					],
-					outcome: 'Kernel funcional validado na construção da paleta azul-laranja deste site.',
+					outcome: 'Kernel funcional validado na calibração da paleta azul-laranja deste site.',
 					stack: ['OKLCH', 'APCA 0.1.9', 'TypeScript', 'Design Tokens'],
 					demo: 'mycelium',
+				},
+				{
+					id: 'postgres-rls',
+					lenses: ['data', 'ai'],
+					status: 'PRODUCAO',
+					title: 'Arquitetura Multi-Tenant PostgreSQL 17 & Fluxos HITL',
+					subtitle: 'Consultoria 2026 · RLS, Cloud Run & WhatsApp Cloud API',
+					thesis: 'Garantir isolamento estrito por tenant no banco de dados e supervisão humana explícita antes de ações externas.',
+					constraint:
+						'Aplicações SaaS com dados sensíveis e automações via APIs externas não podem depender apenas de filtros na camada de aplicação.',
+					flow: [
+						{ label: 'PostgreSQL 17 FORCE RLS', kind: 'tech' },
+						{ label: 'Cloud Run + Docker', kind: 'tech' },
+						{ label: 'Revisão Humana (HITL)', kind: 'human' },
+						{ label: 'WhatsApp / REST API', kind: 'tech' },
+					],
+					decisions: [
+						'Isolamento multi-tenant via FORCE ROW LEVEL SECURITY, triggers de auditoria append-only e cifragem de PII.',
+						'Deploy containerizado no Google Cloud Run com pipelines determinísticos de validação e CI/CD.',
+					],
+					outcome: 'Serviços em produção com trilha de auditoria imutável e fronteira explícita de aprovação humana.',
+					stack: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'Docker', 'WhatsApp Cloud API'],
+				},
+				{
+					id: 'forge',
+					lenses: ['frontend'],
+					status: 'PRODUCAO',
+					title: 'Forge — Estúdio Editorial & Topografia em Tempo Real',
+					subtitle: 'SvelteKit 2, Svelte 5, Three.js Ortográfico & Unigrid',
+					thesis: 'Substituir portfólios pesados por arquitetura estática bilíngue com instrumentação WebGL isolada e ensaios em leitura Tufte.',
+					constraint:
+						'Cenas WebGL costumam degradar o carregamento inicial e vazar sobre o texto quando acopladas fora da grade.',
+					flow: [
+						{ label: 'SvelteKit Static + Tailwind', kind: 'tech' },
+						{ label: 'Three.js Lazy + Isolinhas', kind: 'tech' },
+						{ label: 'Corte Interativo do Cursor', kind: 'human' },
+						{ label: 'Ensaios Tufte + PDF CV', kind: 'tech' },
+					],
+					decisions: [
+						'Câmera ortográfica, marching squares em tempo real, IntersectionObserver e fallback SVG para prefers-reduced-motion.',
+						'Transições sem queda de opacidade (#forge-stage) e zero APIs externas em runtime.',
+					],
+					outcome: 'Site-estúdio publicado no GitHub Pages com pipeline validado por TypeScript check e testes Playwright.',
+					stack: ['Svelte 5', 'SvelteKit', 'TypeScript', 'Three.js', 'Playwright'],
+					repo: 'https://github.com/aleconstancio/aleconstancio.github.io',
 				},
 			],
 			magi: {
@@ -544,18 +509,18 @@ export const site: Record<Lang, SiteCopy> = {
 			},
 		},
 		essays: {
-			title: 'Teoria & Campo',
-			lede: 'Ensaios sobre sistemas sócio-técnicos, legibilidade institucional, arquitetura de dados e fronteiras determinísticas.',
+			title: 'Ensaios',
+			lede: 'Textos sobre arquitetura de dados, limites determinísticos em IA, interfaces como contrato e leitura institucional de sistemas.',
 			axes: {
 				all: 'Todos',
-				systems: 'Sistemas e Dados',
-				product: 'Produto e Organizações',
-				theory: 'Teoria Social e Sociologia',
+				data: 'Dados & Sistemas',
+				ai: 'IA & Agentes',
+				design: 'Design & Sociedade',
 			},
 			minRead: 'min de leitura',
 			related: 'Ensaios conectados',
-			sidenoteTitle: 'Notas marginais & lastro',
-			linkedSystemsTitle: 'Materializado em código',
+			sidenoteTitle: 'Nota marginal',
+			linkedSystemsTitle: 'Projetos relacionados',
 			rss: 'Feed RSS',
 		},
 		cv: {
@@ -609,9 +574,9 @@ export const site: Record<Lang, SiteCopy> = {
 	},
 	en: {
 		meta: {
-			title: 'Alexandre Constancio — Socio-Technical Systems, Data & Auditable AI',
+			title: 'Alexandre Constancio — Data Engineering, AI Solutions & Interfaces',
 			description:
-				'Technical profile, architecture decision records (ADRs), and essays by Alexandre Constancio — social theory, Product Ownership, data/SQL engineering, and fullstack software.',
+				'Technical profile, production experience, toolbox, projects, and essays by Alexandre Constancio — SQL, data pipelines, auditable AI systems, and fullstack software.',
 		},
 		nav: {
 			home: 'Profile',
@@ -619,7 +584,7 @@ export const site: Record<Lang, SiteCopy> = {
 			essays: 'Essays',
 		},
 		actions: {
-			exploreSystems: 'Explore systems',
+			exploreSystems: 'Explore projects',
 			downloadCv: 'Download CV',
 			openPalette: 'Search',
 			toggleTheme: 'Toggle light/dark theme',
@@ -631,8 +596,8 @@ export const site: Record<Lang, SiteCopy> = {
 			reset: 'Reset',
 			backToEssays: 'Back to essays',
 			readEssay: 'Read essay',
-			inspectAdr: 'Open ADR',
-			collapseAdr: 'Collapse ADR',
+			inspectAdr: 'Open architecture',
+			collapseAdr: 'Collapse',
 			allProjects: 'View all projects',
 			allEssays: 'View all essays',
 		},
@@ -640,40 +605,36 @@ export const site: Record<Lang, SiteCopy> = {
 			location: 'SÃO CARLOS, SP · UTC-3 · REMOTE BRAZIL / INTERNATIONAL',
 			name: 'Alexandre Constancio',
 			thesis:
-				'Socio-technical systems from institutional reading to auditable code — connecting social theory, Product Ownership, data engineering, and fullstack software.',
+				'Data engineering, auditable AI solutions, and fullstack software — turning complex operational rules into legible systems.',
 			lede:
-				'Four years in production migrating 100+ SQL Server ERP databases at EasyDental, building BigQuery and Airflow pipelines at ManejeBem (TOP ONE award), and architecting PostgreSQL 17 and human-in-the-loop AI workflows.',
+				'Four years in production migrating 100+ SQL Server ERP databases at EasyDental, building BigQuery and Airflow pipelines at ManejeBem (TOP ONE award), and architecting PostgreSQL 17 systems, SvelteKit/Three.js interfaces, and open-source tools.',
 			stats: [
 				{ value: '4+ years', label: 'In production (data, SQL & software)' },
 				{ value: '100+ DBs', label: 'SQL Server ERPs migrated with integrity' },
 				{ value: '4–8 devs', label: 'Led as Scrum Master (TOP ONE)' },
 				{ value: 'UNIVESP', label: 'B.Sc. Computer Engineering (2025–2030)' },
 			],
-			layersTitle: 'Four consecutive layers of one discipline',
-			layers: [
+			timelineTitle: 'Professional experience',
+			toolboxTitle: 'Toolbox',
+			toolbox: [
 				{
-					layer: '01 · SOCIAL THEORY',
-					title: 'Incentives & friction',
-					body: 'Sociology reads where institutions break, who absorbs operational risk, and which facts must remain legible.',
+					category: 'Data & SQL',
+					items: ['PostgreSQL 17 (RLS)', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Relational Modeling', 'ETL & Reconciliation'],
 				},
 				{
-					layer: '02 · PRODUCT OWNERSHIP',
-					title: 'Scope & boundary',
-					body: 'Frames the real problem, negotiates constraints with stakeholders, and sets verifiable delivery criteria.',
+					category: 'Python, Cloud & Backend',
+					items: ['Python (Pandas, Streamlit)', 'Go', 'Google Cloud Run', 'Docker', 'CI/CD (GitHub Actions)', 'REST / WhatsApp Cloud API'],
 				},
 				{
-					layer: '03 · DATA & SQL',
-					title: 'Relational truth',
-					body: 'Formalizes business rules into auditable schemas, T-SQL migrations, BigQuery, Airflow, and PostgreSQL RLS.',
+					category: 'Frontend & Design',
+					items: ['TypeScript', 'SvelteKit / Svelte 5', 'Tailwind CSS', 'Three.js (WebGL)', 'OKLCH / APCA', 'React / React Native'],
 				},
 				{
-					layer: '04 · FULLSTACK & AI',
-					title: 'Usable interface',
-					body: 'Materializes the contract into APIs, accessible interfaces, and explicit human approval gates for LLM workflows.',
+					category: 'AI & Product',
+					items: ['LLM Workflows & Agents', 'MCP (Model Context Protocol)', 'Human Review (HITL)', 'Power BI / DAX', 'Scrum & Backlog'],
 				},
 			],
-			timelineTitle: 'Production track record',
-			overflowProjectsTitle: 'Selected systems',
+			overflowProjectsTitle: 'Featured projects & tools',
 			overflowEssaysTitle: 'Recent essays',
 			educationLine:
 				'B.Sc. in Computer Engineering — UNIVESP (Aug 2025 – Dec 2030, remote) · Portuguese Native · English Fluent (EFSET Certified)',
@@ -720,104 +681,30 @@ export const site: Record<Lang, SiteCopy> = {
 			},
 		],
 		projects: {
-			title: 'Systems & Lab',
-			lede: 'Architecture decision records (ADRs) for validated production systems and ongoing R&D.',
+			title: 'Projects & Tools',
+			lede: 'Open-source software, multi-tenant architectures, and design engineering experiments with live sandboxes and architecture records.',
 			filters: {
 				all: 'All',
-				data: 'Data & SQL',
-				fullstack: 'Fullstack & Product',
-				ai: 'AI Systems',
+				data: 'Data & Infra',
+				ai: 'AI & Agents',
+				frontend: 'Frontend & Design',
 			},
-			productionTitle: 'Production Systems',
-			productionLede: 'Relational migrations, data pipelines, and multi-tenant services validated under real load.',
-			labTitle: 'Laboratory & R&D',
-			labLede: 'Tools and substrates under active development with explicit product theses and architecture trade-offs.',
 			adrLabels: {
 				constraint: 'Initial constraint',
 				flow: 'Structural flow',
 				decisions: 'Decisions & trade-offs',
-				outcome: 'Outcome / hypothesis',
+				outcome: 'Outcome / status',
 				humanNode: 'Human intervention',
 				techNode: 'Technical layer',
 				repo: 'Repository',
 			},
 			items: [
 				{
-					id: 'easydental-erp',
-					layer: 'production',
-					lenses: ['data'],
-					status: 'PRODUCAO',
-					title: 'At-Scale SQL Server ERP Migration',
-					subtitle: 'EasyDental · 100+ clinical and fiscal databases to cloud',
-					thesis: 'Normalize decades of heterogeneous legacy schemas with zero financial loss or operational downtime.',
-					constraint:
-						'Each clinic ran local Microsoft SQL Server variants with implicit client rules, receivables, and fiscal records leaving zero margin for rollback.',
-					flow: [
-						{ label: 'On-Prem SQL Server', kind: 'tech' },
-						{ label: 'T-SQL ETL & Cleansing', kind: 'tech' },
-						{ label: 'Cutover Validation', kind: 'human' },
-						{ label: 'Cloud & Live BI', kind: 'tech' },
-					],
-					decisions: [
-						'Deterministic T-SQL reconciliation pipelines prior to load, rejecting accounting drift at the source.',
-						'Assisted cutover protocol with hundreds of end users validating balances and schedules live.',
-					],
-					outcome: '100+ databases migrated with 100% referential and financial integrity.',
-					stack: ['SQL Server', 'T-SQL', 'ETL', 'Reconciliation', 'Cutover'],
-				},
-				{
-					id: 'manejebem-gcp',
-					layer: 'production',
-					lenses: ['data', 'fullstack'],
-					status: 'PRODUCAO',
-					title: 'Socio-Environmental Pipelines on GCP & Squad Lead',
-					subtitle: 'ManejeBem · BigQuery, Airflow, Python & Scrum',
-					thesis: 'Turn heterogeneous field collection into auditable impact indicators for national and international partners.',
-					constraint:
-						'Field data collection suffered from intermittent connectivity and high latency across geographic datasets.',
-					flow: [
-						{ label: 'Field Collection', kind: 'human' },
-						{ label: 'Airflow + BigQuery', kind: 'tech' },
-						{ label: 'Python / Power BI', kind: 'tech' },
-						{ label: 'Global Demos (EN)', kind: 'human' },
-					],
-					decisions: [
-						'Orchestrated Apache Airflow DAGs on GCP feeding interactive Python (Pandas, Streamlit) dashboards and Power BI.',
-						'Input validation protocols that reduced ingestion failures before reaching the analytical layer.',
-					],
-					outcome: 'Reduced field-indicator latency, led 4–8 devs as Scrum Master, and won the TOP ONE innovation award.',
-					stack: ['BigQuery', 'Apache Airflow', 'GCP', 'Python', 'Power BI', 'Scrum'],
-				},
-				{
-					id: 'postgres-rls',
-					layer: 'production',
-					lenses: ['data', 'fullstack', 'ai'],
-					status: 'PRODUCAO',
-					title: 'Multi-Tenant PostgreSQL 17 & HITL Workflows',
-					subtitle: 'Consulting 2026 · RLS, Cloud Run & WhatsApp Cloud API',
-					thesis: 'Enforce strict tenant isolation inside the database and explicit human oversight before external side effects.',
-					constraint:
-						'SaaS platforms handling sensitive data and external API automations cannot rely solely on application-layer WHERE filters.',
-					flow: [
-						{ label: 'PostgreSQL 17 FORCE RLS', kind: 'tech' },
-						{ label: 'Cloud Run + Docker', kind: 'tech' },
-						{ label: 'Human Review (HITL)', kind: 'human' },
-						{ label: 'WhatsApp / REST API', kind: 'tech' },
-					],
-					decisions: [
-						'Tenant isolation via FORCE ROW LEVEL SECURITY, append-only SQL audit triggers, and encrypted PII.',
-						'Containerized Google Cloud Run deployments with deterministic validation pipelines and CI/CD.',
-					],
-					outcome: 'Production services with immutable audit trails and explicit human commit boundaries.',
-					stack: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'Docker', 'WhatsApp Cloud API'],
-				},
-				{
 					id: 'probat',
-					layer: 'lab',
 					lenses: ['ai', 'data'],
-					status: 'PRODUCAO',
+					status: 'OPEN SOURCE',
 					title: 'Probat — Anti-TOCTOU Decision Substrate',
-					subtitle: 'Open-source MIT · JCS ChallengeHash & Ed25519',
+					subtitle: 'MIT · JCS ChallengeHash & Ed25519',
 					thesis: 'A human approval is only meaningful if it cannot be replayed against a modified artifact after review.',
 					constraint:
 						'Concurrent updates or revoked evidence between human review (time-of-check) and execution (time-of-use) invalidate static approvals.',
@@ -838,11 +725,10 @@ export const site: Record<Lang, SiteCopy> = {
 				},
 				{
 					id: 'magi',
-					layer: 'lab',
-					lenses: ['ai', 'fullstack'],
-					status: 'PRODUCAO',
+					lenses: ['ai'],
+					status: 'OPEN SOURCE',
 					title: 'MAGI — Cognitive Workflow Suite for Agents',
-					subtitle: 'Open-source MIT · 5-skill attention budget',
+					subtitle: 'MIT · 5-skill attention budget',
 					thesis: 'Separate expansive synthesis from execution rigor using short, CI-enforced agent skills.',
 					constraint:
 						'Monolithic prompts dilute model attention and encourage partial patches or theatrical narration over verified execution.',
@@ -863,8 +749,7 @@ export const site: Record<Lang, SiteCopy> = {
 				},
 				{
 					id: 'mycelium',
-					layer: 'lab',
-					lenses: ['fullstack'],
+					lenses: ['frontend'],
 					status: 'CONSTRUCAO',
 					title: 'Mycelium — OKLCH & APCA Contrast Kernel',
 					subtitle: 'Design Engineering · Build-time perceptual validation',
@@ -884,6 +769,51 @@ export const site: Record<Lang, SiteCopy> = {
 					outcome: 'Working kernel used to calibrate the blue-orange Unigrid palette on this site.',
 					stack: ['OKLCH', 'APCA 0.1.9', 'TypeScript', 'Design Tokens'],
 					demo: 'mycelium',
+				},
+				{
+					id: 'postgres-rls',
+					lenses: ['data', 'ai'],
+					status: 'PRODUCAO',
+					title: 'Multi-Tenant PostgreSQL 17 & HITL Workflows',
+					subtitle: 'Consulting 2026 · RLS, Cloud Run & WhatsApp Cloud API',
+					thesis: 'Enforce strict tenant isolation inside the database and explicit human oversight before external side effects.',
+					constraint:
+						'SaaS platforms handling sensitive data and external API automations cannot rely solely on application-layer WHERE filters.',
+					flow: [
+						{ label: 'PostgreSQL 17 FORCE RLS', kind: 'tech' },
+						{ label: 'Cloud Run + Docker', kind: 'tech' },
+						{ label: 'Human Review (HITL)', kind: 'human' },
+						{ label: 'WhatsApp / REST API', kind: 'tech' },
+					],
+					decisions: [
+						'Tenant isolation via FORCE ROW LEVEL SECURITY, append-only SQL audit triggers, and encrypted PII.',
+						'Containerized Google Cloud Run deployments with deterministic validation pipelines and CI/CD.',
+					],
+					outcome: 'Production services with immutable audit trails and explicit human commit boundaries.',
+					stack: ['PostgreSQL 17', 'RLS', 'Cloud Run', 'Docker', 'WhatsApp Cloud API'],
+				},
+				{
+					id: 'forge',
+					lenses: ['frontend'],
+					status: 'PRODUCAO',
+					title: 'Forge — Editorial Studio & Live Contour Topography',
+					subtitle: 'SvelteKit 2, Svelte 5, Orthographic Three.js & Unigrid',
+					thesis: 'Replace heavy portfolios with a static bilingual architecture pairing isolated WebGL instrumentation and Tufte essays.',
+					constraint:
+						'WebGL scenes often degrade initial load and bleed across typography when mounted outside strict layout cells.',
+					flow: [
+						{ label: 'SvelteKit Static + Tailwind', kind: 'tech' },
+						{ label: 'Lazy Three.js + Isolines', kind: 'tech' },
+						{ label: 'Live Cursor Slice', kind: 'human' },
+						{ label: 'Tufte Essays + PDF CV', kind: 'tech' },
+					],
+					decisions: [
+						'Orthographic projection, live marching-squares isolines, IntersectionObserver pause, and reduced-motion SVG fallback.',
+						'No-dip #forge-stage view transitions and zero external runtime APIs.',
+					],
+					outcome: 'Published on GitHub Pages with full TypeScript check and Playwright verification.',
+					stack: ['Svelte 5', 'SvelteKit', 'TypeScript', 'Three.js', 'Playwright'],
+					repo: 'https://github.com/aleconstancio/aleconstancio.github.io',
 				},
 			],
 			magi: {
@@ -964,18 +894,18 @@ export const site: Record<Lang, SiteCopy> = {
 			},
 		},
 		essays: {
-			title: 'Theory & Field',
-			lede: 'Essays on socio-technical systems, institutional legibility, data architecture, and deterministic boundaries.',
+			title: 'Essays',
+			lede: 'Writing on data architecture, deterministic AI boundaries, interfaces as contracts, and institutional legibility.',
 			axes: {
 				all: 'All',
-				systems: 'Systems & Data',
-				product: 'Product & Organizations',
-				theory: 'Social Theory & Sociology',
+				data: 'Data & Systems',
+				ai: 'AI & Agents',
+				design: 'Design & Society',
 			},
 			minRead: 'min read',
 			related: 'Connected essays',
-			sidenoteTitle: 'Margin notes & grounding',
-			linkedSystemsTitle: 'Materialized in code',
+			sidenoteTitle: 'Margin note',
+			linkedSystemsTitle: 'Related projects',
 			rss: 'RSS feed',
 		},
 		cv: {

@@ -4,8 +4,11 @@ lang: en
 title: Modern Fire and the Interface as Contract
 summary: The interface is not the skin of a system. It is the contract where technical power becomes legible, negotiable and reversible.
 date: 2026-11-18
+axis: design
+projects: [mycelium, forge]
+note: Every output shown to an operator alters the next decision. Designing interfaces means making states, costs, and exits explicit.
 tags: [interface, contract, cybernetics, design]
-linksTo: [orcamento-atencao-agentes, confianca-deterministica-probat]
+linksTo: [esquema-como-contrato, orcamento-atencao-agentes, confianca-deterministica-probat]
 ---
 
 Fire was the first general-purpose technology. It did not solve one problem; it changed the set of problems a species could face. Cooking, smelting, heating, lighting, protecting. Fire was not a tool among tools. It was a new condition of possibility.

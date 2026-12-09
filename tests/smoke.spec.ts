@@ -28,11 +28,13 @@ test.beforeEach(async ({ page }) => {
 	await useEnglish(page)
 })
 
-test('@smoke home renders the 3-route Unigrid shell, astrolabe, and no-dip transition contract', async ({ page }) => {
+test('@smoke home renders the 3-route Unigrid shell, topography, toolbox, and no-dip transition contract', async ({ page }) => {
 	await page.goto('/')
 	await ready(page)
 
 	await expect(page.locator('h1')).toContainText('Alexandre Constancio')
+	await expect(page.locator('main')).toContainText('Toolbox')
+	await expect(page.locator('main')).toContainText('Professional experience')
 	await expect(page.locator('header nav a')).toHaveCount(3)
 	await expect(page.locator('[data-forge-core]')).toBeVisible()
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -105,8 +107,8 @@ test('@smoke Mycelium probe computes APCA from OKLCH on /projetos', async ({ pag
 test('@smoke projects lens filters artifacts in place', async ({ page }) => {
 	await page.goto('/projetos/')
 	await ready(page)
-	await page.getByRole('button', { name: 'Data & SQL' }).click()
-	await expect(page.locator('#easydental-erp')).toBeVisible()
+	await page.getByRole('button', { name: 'Data & Infra' }).click()
+	await expect(page.locator('#postgres-rls')).toBeVisible()
 	await expect(page.locator('#magi')).toHaveCount(0)
 })
 

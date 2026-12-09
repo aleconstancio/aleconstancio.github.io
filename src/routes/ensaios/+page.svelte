@@ -5,7 +5,7 @@
 
 	let { data } = $props()
 
-	const axes: ('all' | EssayAxis)[] = ['all', 'systems', 'product', 'theory']
+	const axes: ('all' | EssayAxis)[] = ['all', 'data', 'ai', 'design']
 	const copy = $derived(forge.copy)
 	const writing = $derived(copy.essays)
 

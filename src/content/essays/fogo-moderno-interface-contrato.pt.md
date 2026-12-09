@@ -4,8 +4,11 @@ lang: pt
 title: O Fogo Moderno e a Interface como Contrato
 summary: A interface não é a pele do sistema: é o contrato onde o poder técnico se torna legível, negociável e reversível.
 date: 2026-11-18
+axis: design
+projects: [mycelium, forge]
+note: Todo output exibido ao operador altera a próxima decisão. Desenhar interfaces é tornar estados, custos e saídas explícitos.
 tags: [interface, contrato, cibernética, design]
-linksTo: [orcamento-atencao-agentes, confianca-deterministica-probat]
+linksTo: [esquema-como-contrato, orcamento-atencao-agentes, confianca-deterministica-probat]
 ---
 
 O fogo foi a primeira tecnologia de propósito geral. Ele não resolvia um problema: mudava o conjunto de problemas que uma espécie podia enfrentar. Cozinhar, fundir, aquecer, iluminar, proteger. O fogo não era uma ferramenta entre outras; era uma nova condição de possibilidade.

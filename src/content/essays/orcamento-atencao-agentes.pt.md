@@ -4,6 +4,9 @@ lang: pt
 title: Orçamento de Atenção e Execução Atemporal em Agentes
 summary: Agentes não falham por falta de inteligência; falham por falta de orçamento de atenção e por cronogramas inventados para trabalho que é abundante.
 date: 2026-11-25
+axis: ai
+projects: [magi]
+note: Janela de contexto mede largura de banda; atenção mede alocação. Prompts longos diluem sinal e induzem execução parcial.
 tags: [agentes, contexto, magi, execução]
 linksTo: [fogo-moderno-interface-contrato, confianca-deterministica-probat]
 ---

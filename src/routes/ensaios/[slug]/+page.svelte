@@ -47,14 +47,12 @@
 		</div>
 
 		<aside class="tufte__margin" aria-label={writing.sidenoteTitle}>
-			<div class="margin-block">
-				<h2 class="margin-block__title mono">{writing.sidenoteTitle}</h2>
-				<p class="margin-block__text">
-					{isPt
-						? 'Leitura em largura controlada (65–72 caracteres) com referência cruzada direta para os sistemas onde a tese se materializa.'
-						: 'Controlled 65–72 character reading measure with direct cross-references to the systems where the thesis materializes in code.'}
-				</p>
-			</div>
+			{#if meta.note}
+				<div class="margin-block">
+					<h2 class="margin-block__title mono">{writing.sidenoteTitle}</h2>
+					<p class="margin-block__text">{meta.note}</p>
+				</div>
+			{/if}
 
 			{#if linkedProjects.length > 0}
 				<div class="margin-block">

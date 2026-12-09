@@ -4,6 +4,9 @@ lang: en
 title: Attention Budgets and Timeless Execution in Agents
 summary: Agents rarely fail for lack of intelligence. They fail for lack of an attention budget and because humans invented schedules for work that is abundant.
 date: 2026-11-25
+axis: ai
+projects: [magi]
+note: Context windows measure bandwidth; attention measures allocation. Long prompts dilute signal and trigger partial execution.
 tags: [agents, context, magi, execution]
 linksTo: [fogo-moderno-interface-contrato, confianca-deterministica-probat]
 ---

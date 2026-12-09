@@ -3,14 +3,14 @@
 	import { onMount } from 'svelte'
 
 	onMount(() => {
-		void goto('/projetos/#lab', { replaceState: true })
+		void goto('/projetos/', { replaceState: true })
 	})
 </script>
 
 <svelte:head>
-	<meta http-equiv="refresh" content="0;url=/projetos/#lab" />
+	<meta http-equiv="refresh" content="0;url=/projetos/" />
 </svelte:head>
 
 <section class="unigrid" style="padding-block: 4rem;">
-	<p><a href="/projetos/#lab">/projetos/#lab</a></p>
+	<p><a href="/projetos/">/projetos/</a></p>
 </section>
