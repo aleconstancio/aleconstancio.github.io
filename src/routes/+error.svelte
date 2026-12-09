@@ -5,20 +5,22 @@
 	const err = $derived(forge.copy.error)
 </script>
 
-<section class="shell error">
-	<h1 class="display error__title">{err.title}</h1>
+<section class="unigrid error">
+	<h1 class="error__title">{err.title}</h1>
 	<p class="error__body"><code>{page.url.pathname}</code> {err.body}</p>
-	<a class="button-forge" data-variant="primary" href="/">{err.back}</a>
+	<a class="btn-primary" href="/">{err.back}</a>
 </section>
 
 <style>
 	.error {
-		padding-block: 16vh 8rem;
+		padding-block: 14vh 8rem;
 	}
 
 	.error__title {
 		margin: 0;
-		font-size: clamp(2.2rem, 5vw, 4rem);
+		font-size: clamp(2rem, 4.5vw, 3.2rem);
+		font-weight: 600;
+		letter-spacing: -0.03em;
 	}
 
 	.error__body {

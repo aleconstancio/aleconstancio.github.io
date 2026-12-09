@@ -1,7 +1,9 @@
-import { site, type Lang, type RoleId, type SiteCopy } from './content/site'
+import { site, type Lang, type SiteCopy } from './content/site'
+
+export type ThemeMode = 'light' | 'dark'
 
 const LANG_KEY = 'forge:lang'
-const ROLE_KEY = 'forge:role'
+const THEME_KEY = 'forge:theme'
 
 function readStorage(key: string): string | null {
 	if (typeof localStorage === 'undefined') return null
@@ -17,13 +19,13 @@ function writeStorage(key: string, value: string): void {
 	try {
 		localStorage.setItem(key, value)
 	} catch {
-		// Storage might be blocked; the in-memory state stays authoritative.
+		// Storage might be blocked; in-memory state stays authoritative.
 	}
 }
 
 class ForgeState {
 	lang = $state<Lang>('pt')
-	role = $state<RoleId>('forge')
+	theme = $state<ThemeMode>('light')
 	paletteOpen = $state(false)
 	mounted = $state(false)
 
@@ -34,17 +36,21 @@ class ForgeState {
 	init(): void {
 		if (this.mounted) return
 		this.mounted = true
+
 		const storedLang = readStorage(LANG_KEY)
-		const storedRole = readStorage(ROLE_KEY)
 		if (storedLang === 'en' || storedLang === 'pt') {
 			this.lang = storedLang
 		} else if (typeof navigator !== 'undefined' && !navigator.language.toLowerCase().startsWith('pt')) {
 			this.lang = 'en'
 		}
-		if (storedRole === 'forge' || storedRole === 'ai' || storedRole === 'data' || storedRole === 'lead') {
-			this.role = storedRole
+
+		const storedTheme = readStorage(THEME_KEY)
+		if (storedTheme === 'light' || storedTheme === 'dark') {
+			this.theme = storedTheme
 		}
+
 		this.applyDocumentLang()
+		this.applyDocumentTheme()
 	}
 
 	setLang(lang: Lang): void {
@@ -57,9 +63,14 @@ class ForgeState {
 		this.setLang(this.lang === 'pt' ? 'en' : 'pt')
 	}
 
-	setRole(role: RoleId): void {
-		this.role = role
-		writeStorage(ROLE_KEY, role)
+	setTheme(theme: ThemeMode): void {
+		this.theme = theme
+		writeStorage(THEME_KEY, theme)
+		this.applyDocumentTheme()
+	}
+
+	toggleTheme(): void {
+		this.setTheme(this.theme === 'light' ? 'dark' : 'light')
 	}
 
 	openPalette(): void {
@@ -73,6 +84,11 @@ class ForgeState {
 	private applyDocumentLang(): void {
 		if (typeof document === 'undefined') return
 		document.documentElement.lang = this.lang === 'pt' ? 'pt-BR' : 'en'
+	}
+
+	private applyDocumentTheme(): void {
+		if (typeof document === 'undefined') return
+		document.documentElement.dataset.theme = this.theme
 	}
 }
 

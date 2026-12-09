@@ -4,8 +4,8 @@ import type { RequestHandler } from './$types'
 export const prerender = true
 
 export const GET: RequestHandler = () => {
-	const pages = ['/', '/work/', '/modules/', '/writing/', '/dossier/']
-	const essays = essaySlugs.map((slug) => `/writing/${slug}/`)
+	const pages = ['/', '/projetos/', '/ensaios/']
+	const essays = essaySlugs.map((slug) => `/ensaios/${slug}/`)
 	const urls = [...pages, ...essays]
 		.map((path) => `	<url><loc>https://aleconstancio.github.io${path}</loc></url>`)
 		.join('\n')

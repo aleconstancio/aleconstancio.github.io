@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation'
 	import type { EssayMeta } from '$lib/content/essays'
-	import type { Lang, RoleId } from '$lib/content/site'
+	import type { Lang } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
 	import { tick } from 'svelte'
 
@@ -15,8 +15,9 @@
 		id: string
 		label: string
 		hint: string
-		group: 'pages' | 'essays' | 'actions'
+		group: 'pages' | 'projects' | 'essays' | 'cvs' | 'actions'
 		href?: string
+		download?: boolean
 		run?: () => void
 	}
 
@@ -28,28 +29,43 @@
 	let active = $state(0)
 	let opener: HTMLElement | null = null
 
-	const roles: RoleId[] = ['forge', 'ai', 'data', 'lead']
-
 	const items = $derived.by<Item[]>(() => {
 		const lang = forge.lang
 		const pages: Item[] = [
 			{ id: 'home', label: copy.nav.home, hint: '/', href: '/', group: 'pages' },
-			{ id: 'work', label: copy.nav.work, hint: '/work', href: '/work', group: 'pages' },
-			{ id: 'modules', label: copy.nav.modules, hint: '/modules', href: '/modules', group: 'pages' },
-			{ id: 'writing', label: copy.nav.writing, hint: '/writing', href: '/writing', group: 'pages' },
-			{ id: 'dossier', label: copy.nav.dossier, hint: '/dossier', href: '/dossier', group: 'pages' },
-			{ id: 'magi', label: 'MAGI', hint: '/modules#magi', href: '/modules#magi', group: 'pages' },
-			{ id: 'probat', label: 'Probat', hint: '/modules#probat', href: '/modules#probat', group: 'pages' },
-			{ id: 'mycelium', label: 'Mycelium', hint: '/modules#mycelium', href: '/modules#mycelium', group: 'pages' },
+			{ id: 'projects', label: copy.nav.projects, hint: '/projetos', href: '/projetos', group: 'pages' },
+			{ id: 'essays', label: copy.nav.essays, hint: '/ensaios', href: '/ensaios', group: 'pages' },
 		]
+		const projectItems: Item[] = copy.projects.items.map((project) => ({
+			id: `proj-${project.id}`,
+			label: project.title,
+			hint: `/projetos#${project.id}`,
+			href: `/projetos#${project.id}`,
+			group: 'projects',
+		}))
 		const essayItems: Item[] = essays[lang].map((essay) => ({
-			id: essay.slug,
+			id: `essay-${essay.slug}`,
 			label: essay.title,
-			hint: `/writing/${essay.slug}`,
-			href: `/writing/${essay.slug}`,
+			hint: `/ensaios/${essay.slug}`,
+			href: `/ensaios/${essay.slug}`,
 			group: 'essays',
 		}))
+		const cvItems: Item[] = copy.cv.variants.map((cv, idx) => ({
+			id: `cv-${idx}`,
+			label: cv.label,
+			hint: cv.hint,
+			href: cv.href,
+			download: true,
+			group: 'cvs',
+		}))
 		const actionItems: Item[] = [
+			{
+				id: 'action-theme',
+				label: copy.palette.switchTheme,
+				hint: forge.theme === 'light' ? 'Light → Dark' : 'Dark → Light',
+				group: 'actions',
+				run: () => forge.toggleTheme(),
+			},
 			{
 				id: 'action-lang',
 				label: copy.palette.switchLang,
@@ -57,15 +73,8 @@
 				group: 'actions',
 				run: () => forge.toggleLang(),
 			},
-			...roles.map((roleId) => ({
-				id: `action-role-${roleId}`,
-				label: `${copy.palette.lensPrefix}: ${copy.roles[roleId].label}`,
-				hint: copy.roles[roleId].short,
-				group: 'actions' as const,
-				run: () => forge.setRole(roleId),
-			})),
 		]
-		return [...pages, ...essayItems, ...actionItems]
+		return [...pages, ...projectItems, ...essayItems, ...cvItems, ...actionItems]
 	})
 
 	function normalize(value: string): string {
@@ -84,7 +93,9 @@
 
 	function groupLabel(group: Item['group']): string {
 		if (group === 'pages') return copy.palette.pages
+		if (group === 'projects') return copy.palette.projects
 		if (group === 'essays') return copy.palette.essays
+		if (group === 'cvs') return copy.palette.cvs
 		return copy.palette.actions
 	}
 
@@ -126,6 +137,13 @@
 		forge.closePalette()
 		if (item.run) {
 			item.run()
+			return
+		}
+		if (item.download && item.href) {
+			const a = document.createElement('a')
+			a.href = item.href
+			a.download = ''
+			a.click()
 			return
 		}
 		if (item.href) {
@@ -202,8 +220,8 @@
 		>
 			<div class="palette__search">
 				<svg viewBox="0 0 16 16" aria-hidden="true">
-					<circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.3" />
-					<path d="M10.2 10.2 14 14" fill="none" stroke="currentColor" stroke-width="1.3" />
+					<circle cx="7" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.3" />
+					<path d="M10 10l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" />
 				</svg>
 				<input
 					bind:this={input}
@@ -216,7 +234,7 @@
 					autocomplete="off"
 					spellcheck="false"
 				/>
-				<button type="button" class="palette__esc" onclick={close}>esc</button>
+				<button type="button" class="palette__esc mono" onclick={close}>esc</button>
 			</div>
 
 			<div bind:this={listEl} class="palette__list" role="listbox" aria-label={copy.palette.pages}>
@@ -225,7 +243,7 @@
 				{:else}
 					{#each filtered as item, index (item.id)}
 						{#if index === 0 || filtered[index - 1]?.group !== item.group}
-							<p class="palette__group">{groupLabel(item.group)}</p>
+							<p class="palette__group mono">{groupLabel(item.group)}</p>
 						{/if}
 						<button
 							type="button"
@@ -244,9 +262,9 @@
 				{/if}
 			</div>
 
-			<footer class="palette__footer">
+			<footer class="palette__footer mono">
 				<span>{copy.palette.hint}</span>
-				<span class="mono">⌘K</span>
+				<span>⌘K</span>
 			</footer>
 		</div>
 	</div>
@@ -262,7 +280,6 @@
 		justify-items: center;
 		padding: 12vh 1rem 1rem;
 		background: var(--overlay);
-		backdrop-filter: blur(8px);
 	}
 
 	.palette__backdrop {
@@ -279,18 +296,17 @@
 		inline-size: min(44rem, 100%);
 		overflow: hidden;
 		border: 1px solid var(--border-strong);
-		border-radius: var(--radius-md);
-		background: var(--popover);
-		color: var(--popover-foreground);
-		box-shadow: 0 32px 80px oklch(0 0 0 / 0.55);
+		border-radius: var(--radius-xs);
+		background: var(--background);
+		color: var(--foreground);
 	}
 
 	.palette__search {
 		display: flex;
 		align-items: center;
 		gap: 0.65rem;
-		padding: 0.9rem 1rem;
-		border-block-end: 1px solid var(--border-subtle);
+		padding: 0.85rem 1rem;
+		border-block-end: 1px solid var(--rule);
 	}
 
 	.palette__search svg {
@@ -306,8 +322,7 @@
 		border: 0;
 		background: transparent;
 		color: var(--foreground);
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
+		font-size: 0.9rem;
 		outline: none;
 	}
 
@@ -316,19 +331,13 @@
 	}
 
 	.palette__esc {
-		padding: 0.2rem 0.45rem;
-		border: 1px solid var(--border-subtle);
+		padding: 0.18rem 0.45rem;
+		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		background: transparent;
+		background: var(--surface-1);
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
+		font-size: 0.7rem;
 		cursor: pointer;
-	}
-
-	.palette__esc:hover {
-		border-color: var(--border-strong);
-		color: var(--foreground);
 	}
 
 	.palette__list {
@@ -338,12 +347,11 @@
 	}
 
 	.palette__group {
-		margin: 0.7rem 0 0.3rem;
+		margin: 0.65rem 0 0.25rem;
 		padding-inline: 0.6rem;
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
 		font-size: 0.6875rem;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 
@@ -353,9 +361,9 @@
 		justify-content: space-between;
 		gap: 1rem;
 		inline-size: 100%;
-		padding: 0.62rem 0.7rem;
+		padding: 0.58rem 0.7rem;
 		border: 0;
-		border-radius: var(--radius-sm);
+		border-radius: var(--radius-xs);
 		background: transparent;
 		color: var(--foreground);
 		text-align: start;
@@ -363,12 +371,13 @@
 	}
 
 	.palette__item--active {
-		background: var(--surface-3);
+		background: var(--surface-1);
+		color: var(--accent-blue);
 	}
 
 	.palette__label {
-		font-family: var(--font-sans);
 		font-size: 0.88rem;
+		font-weight: 500;
 	}
 
 	.palette__hint {
@@ -379,10 +388,9 @@
 
 	.palette__empty {
 		margin: 0;
-		padding: 2.5rem 1rem;
+		padding: 2rem 1rem;
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
-		font-size: 0.8rem;
+		font-size: 0.86rem;
 		text-align: center;
 	}
 
@@ -390,10 +398,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.6rem 1rem;
-		border-block-start: 1px solid var(--border-subtle);
+		padding: 0.55rem 1rem;
+		border-block-start: 1px solid var(--rule);
+		background: var(--surface-1);
 		color: var(--muted-foreground);
-		font-family: var(--font-mono);
 		font-size: 0.72rem;
 	}
 </style>

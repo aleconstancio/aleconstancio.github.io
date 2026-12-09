@@ -1,13 +1,17 @@
 import type { Lang } from './site'
 
+export type EssayAxis = 'systems' | 'product' | 'theory'
+
 export interface EssayMeta {
 	slug: string
 	lang: Lang
 	title: string
 	summary: string
 	date: string
+	axis: EssayAxis
 	tags: string[]
 	linksTo: string[]
+	projects: string[]
 	minutes: number
 }
 
@@ -53,6 +57,18 @@ function estimateMinutes(markdown: string): number {
 	return Math.max(1, Math.round(words / 210))
 }
 
+function defaultAxisFor(slug: string): EssayAxis {
+	if (slug.includes('probat')) return 'systems'
+	if (slug.includes('orcamento')) return 'product'
+	return 'theory'
+}
+
+function defaultProjectsFor(slug: string): string[] {
+	if (slug.includes('probat')) return ['probat', 'postgres-rls']
+	if (slug.includes('orcamento')) return ['magi']
+	return ['mycelium', 'easydental-erp']
+}
+
 function toRecord(path: string, source: string): EssayRecord {
 	const { data, body } = parseFrontmatter(source)
 	const slug =
@@ -64,14 +80,22 @@ function toRecord(path: string, source: string): EssayRecord {
 			.replace(/\.md$/, '') ||
 		''
 	const lang: Lang = data.lang === 'en' ? 'en' : 'pt'
+	const rawAxis = data.axis as EssayAxis | undefined
+	const axis: EssayAxis =
+		rawAxis === 'systems' || rawAxis === 'product' || rawAxis === 'theory'
+			? rawAxis
+			: defaultAxisFor(slug)
+	const projects = parseInlineArray(data.projects || '')
 	return {
 		slug,
 		lang,
 		title: data.title || slug,
 		summary: data.summary || '',
 		date: data.date || '2026-01-01',
+		axis,
 		tags: parseInlineArray(data.tags || ''),
 		linksTo: parseInlineArray(data.linksTo || ''),
+		projects: projects.length > 0 ? projects : defaultProjectsFor(slug),
 		minutes: estimateMinutes(body),
 		markdown: body,
 	}

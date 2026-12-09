@@ -1,81 +1,40 @@
 <script lang="ts">
+	import AstrolabeCore from '$lib/components/AstrolabeCore.svelte'
 	import EssayCard from '$lib/components/EssayCard.svelte'
-	import { roleOrder, type RoleId } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
 
 	let { data } = $props()
 
-	const roles: RoleId[] = ['forge', 'ai', 'data', 'lead']
 	const copy = $derived(forge.copy)
 	const home = $derived(copy.home)
-	const role = $derived(copy.roles[forge.role])
-	const essays = $derived(data.essays[forge.lang].slice(0, 3))
-	const experience = $derived(
-		[...copy.work.experience]
-			.sort((a, b) => roleOrder[forge.role].indexOf(a.id) - roleOrder[forge.role].indexOf(b.id))
-			.slice(0, 2),
+	const featuredProjects = $derived(
+		copy.projects.items.filter((item) => item.id === 'easydental-erp' || item.id === 'probat'),
 	)
-
-	const tools = $derived([
-		{
-			id: 'magi',
-			label: copy.modules.magi.label,
-			meta: copy.modules.magi.tagline,
-			body: copy.modules.magi.description,
-		},
-		{
-			id: 'probat',
-			label: copy.modules.probat.label,
-			meta: copy.modules.probat.tagline,
-			body: copy.modules.probat.description,
-		},
-		{
-			id: 'mycelium',
-			label: copy.modules.mycelium.label,
-			meta: copy.modules.mycelium.tagline,
-			body: copy.modules.mycelium.description,
-		},
-	])
+	const recentEssays = $derived(data.essays[forge.lang].slice(0, 2))
 </script>
 
 <svelte:head>
 	<title>{copy.meta.title}</title>
 </svelte:head>
 
-<section class="hero shell">
+<section class="hero unigrid">
 	<div class="hero__copy">
-		<p class="hero__location">{home.location}</p>
-		<h1 class="display hero__name">{home.name}</h1>
-		<p class="display hero__headline">{home.headline}</p>
+		<p class="hero__location mono">{home.location}</p>
+		<h1 class="hero__name">{home.name}</h1>
+		<p class="hero__thesis">{home.thesis}</p>
 		<p class="hero__lede">{home.lede}</p>
 		<div class="hero__actions">
-			<a class="button-forge" data-variant="primary" href="/work">{copy.actions.seeWork}</a>
-			<a class="button-forge" href="/dossier">{copy.actions.downloadCv}</a>
-			<a class="hero__text-link" href="/writing">{copy.actions.readEssays} →</a>
+			<a class="btn-primary" href="/projetos">{copy.actions.exploreSystems}</a>
+			<a class="btn-secondary" href={copy.cv.primaryHref} download>{copy.actions.downloadCv} (PDF)</a>
 		</div>
 	</div>
-	<div class="hero__stage-spacer" aria-hidden="true"></div>
-</section>
 
-<section class="shell focus-bar" aria-label={copy.actions.roleLens}>
-	<div class="focus-bar__controls" role="group" aria-label={copy.actions.roleLens}>
-		<span class="focus-bar__label">{copy.actions.roleLens}</span>
-		{#each roles as roleId}
-			<button
-				type="button"
-				class="focus-tab"
-				class:focus-tab--active={forge.role === roleId}
-				aria-pressed={forge.role === roleId}
-				onclick={() => forge.setRole(roleId)}
-			>
-				{copy.roles[roleId].label}
-			</button>
-		{/each}
+	<div class="hero__instrument">
+		<AstrolabeCore />
 	</div>
-	<p class="focus-bar__thesis">{role.thesis}</p>
 </section>
 
-<section class="shell">
+<section class="unigrid">
 	<dl class="metrics">
 		{#each home.stats as metric}
 			<div class="metric">
@@ -86,83 +45,75 @@
 	</dl>
 </section>
 
-<section class="shell section" id="experience">
-	<header class="section__head">
-		<div>
-			<h2 class="display section__title">{home.experienceTitle}</h2>
-			<p class="section__lede">{home.experienceLede}</p>
-		</div>
-		<a class="section__more" href="/work">{home.experienceCta} →</a>
-	</header>
+<section class="unigrid section">
+	<h2 class="section__title">{home.layersTitle}</h2>
+	<div class="layers">
+		{#each home.layers as item}
+			<article class="layer">
+				<p class="layer__num mono">{item.layer}</p>
+				<h3 class="layer__title">{item.title}</h3>
+				<p class="layer__body">{item.body}</p>
+			</article>
+		{/each}
+	</div>
+</section>
 
-	<div class="experience-list">
-		{#each experience as entry}
-			<article class="exp-row">
-				<div class="exp-row__meta">
-					<h3 class="exp-row__company field__company">{entry.company}</h3>
-					<p class="exp-row__role">{entry.role}</p>
-					<p class="exp-row__when mono">{entry.period} · {entry.location}</p>
+<section class="unigrid section">
+	<div class="section__head">
+		<h2 class="section__title">{home.timelineTitle}</h2>
+		<p class="section__sub mono">{home.educationLine}</p>
+	</div>
+
+	<div class="timeline">
+		{#each copy.timeline as entry}
+			<article class="tl-row">
+				<div class="tl-row__when mono">
+					<span>{entry.period}</span>
+					<span>{entry.location}</span>
 				</div>
-				<div class="exp-row__body">
-					<p class="exp-row__summary">{entry.summary}</p>
-					<ul class="exp-row__bullets">
-						{#each entry.bullets.slice(0, 2) as bullet}
-							<li>{bullet}</li>
-						{/each}
-					</ul>
-					<p class="exp-row__tags mono">{entry.tags.join(' · ')}</p>
+				<div class="tl-row__body">
+					<div class="tl-row__head">
+						<h3 class="tl-row__company">{entry.company}</h3>
+						<span class="tl-row__role">{entry.role}</span>
+					</div>
+					<p class="tl-row__summary">{entry.summary}</p>
 				</div>
 			</article>
 		{/each}
 	</div>
 </section>
 
-<section class="shell section" id="tools">
-	<header class="section__head">
+<section class="unigrid section">
+	<div class="overflow-grid">
 		<div>
-			<h2 class="display section__title">{home.toolsTitle}</h2>
-			<p class="section__lede">{home.toolsLede}</p>
+			<div class="overflow__head">
+				<h2 class="section__title">{home.overflowProjectsTitle}</h2>
+				<a class="overflow__link" href="/projetos">{copy.actions.allProjects} →</a>
+			</div>
+			<div class="overflow__list">
+				{#each featuredProjects as project}
+					<a class="proj-preview" href={`/projetos#${project.id}`}>
+						<div class="proj-preview__top">
+							<span class="proj-preview__status mono">{project.status}</span>
+							<span class="proj-preview__sub">{project.subtitle}</span>
+						</div>
+						<h3 class="proj-preview__title">{project.title}</h3>
+						<p class="proj-preview__thesis">{project.thesis}</p>
+					</a>
+				{/each}
+			</div>
 		</div>
-		<a class="section__more" href="/modules">{home.toolsCta} →</a>
-	</header>
 
-	<div class="tools-grid">
-		{#each tools as tool}
-			<a class="tool-item" href={`/modules#${tool.id}`}>
-				<span class="tool-item__meta">{tool.meta}</span>
-				<h3 class="tool-item__title">{tool.label}</h3>
-				<p class="tool-item__body">{tool.body}</p>
-				<span class="tool-item__link">{copy.actions.viewModule} →</span>
-			</a>
-		{/each}
-	</div>
-</section>
-
-<section class="shell section" id="writing">
-	<header class="section__head">
 		<div>
-			<h2 class="display section__title">{home.essaysTitle}</h2>
-			<p class="section__lede">{home.essaysLede}</p>
-		</div>
-		<a class="section__more" href="/writing">{home.essaysCta} →</a>
-	</header>
-
-	<div class="essays-grid">
-		{#each essays as essay}
-			<EssayCard {essay} />
-		{/each}
-	</div>
-</section>
-
-<section class="shell section contact-band">
-	<div class="contact-band__inner">
-		<div class="contact-band__copy">
-			<h2 class="display contact-band__title">{home.contactTitle}</h2>
-			<p class="contact-band__lede">{home.contactLede}</p>
-		</div>
-		<div class="contact-band__actions">
-			<a class="button-forge" data-variant="primary" href="/dossier">{home.contactCta}</a>
-			<a class="button-forge" href="mailto:alexandreconstancio14@gmail.com">alexandreconstancio14@gmail.com</a>
+			<div class="overflow__head">
+				<h2 class="section__title">{home.overflowEssaysTitle}</h2>
+				<a class="overflow__link" href="/ensaios">{copy.actions.allEssays} →</a>
+			</div>
+			<div class="overflow__list">
+				{#each recentEssays as essay}
+					<EssayCard {essay} />
+				{/each}
+			</div>
 		</div>
 	</div>
 </section>
@@ -171,117 +122,48 @@
 	.hero {
 		display: grid;
 		align-items: center;
-		padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(2.5rem, 5vw, 4rem);
-	}
-
-	.hero__copy {
-		max-inline-size: 42rem;
+		gap: 2rem 3rem;
+		padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2.2rem, 4.5vw, 3.5rem);
 	}
 
 	.hero__location {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.9rem;
+		font-size: 0.74rem;
+		letter-spacing: 0.06em;
 	}
 
 	.hero__name {
-		margin: 0.9rem 0 0;
-		font-size: clamp(2.6rem, 5.8vw, 4.75rem);
+		margin: 0.7rem 0 0;
+		font-size: clamp(2.4rem, 5vw, 3.85rem);
+		font-weight: 600;
 		letter-spacing: -0.035em;
+		line-height: 1.04;
 	}
 
-	.hero__headline {
-		margin: 0.7rem 0 0;
-		color: color-mix(in oklch, var(--foreground) 78%, var(--muted-foreground));
-		font-size: clamp(1.35rem, 2.3vw, 1.95rem);
-		font-weight: 400;
-		line-height: 1.24;
-		letter-spacing: -0.02em;
+	.hero__thesis {
+		margin: 0.9rem 0 0;
+		max-inline-size: 46ch;
+		color: var(--foreground);
+		font-size: clamp(1.125rem, 1.5vw, 1.35rem);
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: -0.015em;
 	}
 
 	.hero__lede {
-		margin: 1.5rem 0 0;
+		margin: 1.1rem 0 0;
 		max-inline-size: 56ch;
 		color: var(--muted-foreground);
-		font-size: 1.03rem;
-		line-height: 1.66;
+		font-size: 0.98rem;
+		line-height: 1.62;
 	}
 
 	.hero__actions {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.7rem 1rem;
-		margin-block-start: 2rem;
-	}
-
-	.hero__text-link {
-		color: var(--muted-foreground);
-		font-size: 0.9rem;
-		font-weight: 500;
-		text-decoration: none;
-		transition: color var(--motion-snap) var(--ease-cybernetic);
-	}
-
-	.hero__text-link:hover {
-		color: var(--primary);
-	}
-
-	.hero__stage-spacer {
-		display: none;
-	}
-
-	.focus-bar {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-		padding-block: 1.15rem;
-		border-block-start: 1px solid var(--rule);
-	}
-
-	.focus-bar__controls {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-	}
-
-	.focus-bar__label {
-		margin-inline-end: 0.4rem;
-		color: var(--muted-foreground);
-		font-size: 0.85rem;
-	}
-
-	.focus-tab {
-		padding: 0.3rem 0.7rem;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-xs);
-		background: transparent;
-		color: var(--muted-foreground);
-		font-size: 0.82rem;
-		cursor: pointer;
-		transition:
-			border-color var(--motion-snap) var(--ease-cybernetic),
-			color var(--motion-snap) var(--ease-cybernetic),
-			background-color var(--motion-snap) var(--ease-cybernetic);
-	}
-
-	.focus-tab:hover {
-		border-color: var(--border-strong);
-		color: var(--foreground);
-	}
-
-	.focus-tab--active {
-		border-color: var(--primary);
-		background: color-mix(in oklch, var(--primary) 14%, var(--background));
-		color: var(--foreground);
-	}
-
-	.focus-bar__thesis {
-		margin: 0;
-		color: color-mix(in oklch, var(--foreground) 88%, var(--muted-foreground));
-		font-size: 0.96rem;
-		line-height: 1.5;
+		gap: 0.7rem;
+		margin-block-start: 1.75rem;
 	}
 
 	.metrics {
@@ -292,7 +174,7 @@
 	}
 
 	.metric {
-		padding: 1.3rem 1rem;
+		padding: 1.25rem 1rem;
 		border-block-end: 1px solid var(--rule);
 	}
 
@@ -310,222 +192,212 @@
 
 	.metric__value {
 		margin: 0;
-		color: var(--foreground);
-		font-family: var(--font-display);
-		font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-		font-weight: 500;
+		font-size: clamp(1.3rem, 2vw, 1.75rem);
+		font-weight: 600;
 		letter-spacing: -0.025em;
 	}
 
 	.metric__label {
-		margin: 0.4rem 0 0;
+		margin: 0.35rem 0 0;
 		color: var(--muted-foreground);
 		font-size: 0.84rem;
 		line-height: 1.45;
 	}
 
 	.section {
-		padding-block: clamp(4rem, 7.5vw, 6rem) 0;
+		padding-block: clamp(3.5rem, 6vw, 5rem) 0;
 	}
 
 	.section__head {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: end;
+		align-items: baseline;
 		justify-content: space-between;
-		gap: 1rem 2rem;
-		margin-block-end: 2rem;
+		gap: 0.5rem 2rem;
 	}
 
 	.section__title {
 		margin: 0;
-		font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+		font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+		font-weight: 600;
+		letter-spacing: -0.025em;
 	}
 
-	.section__lede {
-		margin: 0.5rem 0 0;
-		max-inline-size: 54ch;
+	.section__sub {
+		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.98rem;
-		line-height: 1.55;
+		font-size: 0.75rem;
 	}
 
-	.section__more {
-		color: var(--primary);
-		font-size: 0.9rem;
-		font-weight: 500;
-		text-decoration: none;
-		white-space: nowrap;
-	}
-
-	.section__more:hover {
-		text-decoration: underline;
-	}
-
-	.experience-list {
+	.layers {
 		display: grid;
+		margin-block-start: 1.4rem;
+		border-block: 1px solid var(--rule);
+	}
+
+	.layer {
+		padding-block: 1.3rem;
 		border-block-end: 1px solid var(--rule);
 	}
 
-	.exp-row {
-		display: grid;
-		gap: 1.2rem 2.5rem;
-		padding-block: 1.9rem;
-		border-block-start: 1px solid var(--rule);
+	.layer:last-child {
+		border-block-end: 0;
 	}
 
-	.exp-row__company {
+	.layer__num {
 		margin: 0;
-		font-family: var(--font-display);
-		font-size: 1.3rem;
-		font-weight: 500;
-		letter-spacing: -0.02em;
+		color: var(--accent-blue);
+		font-size: 0.72rem;
+		letter-spacing: 0.06em;
 	}
 
-	.exp-row__role {
-		margin: 0.25rem 0 0;
-		color: var(--primary);
-		font-size: 0.92rem;
-		font-weight: 500;
+	.layer__title {
+		margin: 0.45rem 0 0;
+		font-size: 1.08rem;
+		font-weight: 600;
 	}
 
-	.exp-row__when {
+	.layer__body {
 		margin: 0.45rem 0 0;
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
-	}
-
-	.exp-row__summary {
-		margin: 0;
-		color: var(--foreground);
-		font-size: 0.98rem;
-		line-height: 1.6;
-	}
-
-	.exp-row__bullets {
-		display: grid;
-		gap: 0.45rem;
-		margin: 0.85rem 0 0;
-		padding-inline-start: 1.1rem;
-		color: var(--muted-foreground);
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 		line-height: 1.55;
 	}
 
-	.exp-row__tags {
-		margin: 0.95rem 0 0;
-		color: var(--muted-foreground);
-		font-size: 0.78rem;
-	}
-
-	.tools-grid {
+	.timeline {
 		display: grid;
+		margin-block-start: 1.4rem;
 		border-block-end: 1px solid var(--rule);
 	}
 
-	.tool-item {
+	.tl-row {
+		display: grid;
+		gap: 0.6rem 2rem;
+		padding-block: 1.35rem;
+		border-block-start: 1px solid var(--rule);
+	}
+
+	.tl-row__when {
 		display: flex;
 		flex-direction: column;
-		gap: 0.55rem;
-		padding-block: 1.6rem;
-		border-block-start: 1px solid var(--rule);
-		color: inherit;
-		text-decoration: none;
-		transition: border-color var(--motion-snap) var(--ease-cybernetic);
-	}
-
-	.tool-item:hover .tool-item__title,
-	.tool-item:hover .tool-item__link {
-		color: var(--primary);
-	}
-
-	.tool-item__meta {
+		gap: 0.15rem;
 		color: var(--muted-foreground);
-		font-size: 0.8rem;
+		font-size: 0.74rem;
 	}
 
-	.tool-item__title {
+	.tl-row__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.35rem 0.9rem;
+	}
+
+	.tl-row__company {
 		margin: 0;
-		font-family: var(--font-display);
-		font-size: 1.45rem;
+		font-size: 1.12rem;
+		font-weight: 600;
+	}
+
+	.tl-row__role {
+		color: var(--accent-blue);
+		font-size: 0.9rem;
 		font-weight: 500;
-		letter-spacing: -0.025em;
-		transition: color var(--motion-snap) var(--ease-cybernetic);
 	}
 
-	.tool-item__body {
-		margin: 0;
+	.tl-row__summary {
+		margin: 0.45rem 0 0;
 		color: var(--muted-foreground);
 		font-size: 0.94rem;
 		line-height: 1.58;
 	}
 
-	.tool-item__link {
-		margin-block-start: auto;
-		padding-block-start: 0.5rem;
-		color: var(--foreground);
-		font-size: 0.86rem;
-		font-weight: 500;
-		transition: color var(--motion-snap) var(--ease-cybernetic);
-	}
-
-	.essays-grid {
+	.overflow-grid {
 		display: grid;
-		gap: 2rem;
+		gap: 3rem;
 	}
 
-	.contact-band__inner {
+	.overflow__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-block-end: 1.25rem;
+	}
+
+	.overflow__link {
+		color: var(--accent-blue);
+		font-size: 0.88rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.overflow__link:hover {
+		text-decoration: underline;
+	}
+
+	.overflow__list {
+		display: grid;
+		gap: 1.4rem;
+	}
+
+	.proj-preview {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding-block: 1.25rem 0;
+		border-block-start: 1px solid var(--rule);
+		color: inherit;
+		text-decoration: none;
+		transition: border-color var(--motion-snap) var(--ease-technical);
+	}
+
+	.proj-preview:hover {
+		border-block-start-color: var(--accent-blue);
+	}
+
+	.proj-preview__top {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1.6rem 2.5rem;
-		padding-block: 2.4rem 0;
-		border-block-start: 1px solid var(--rule);
+		gap: 0.5rem;
 	}
 
-	.contact-band__copy {
-		max-inline-size: 40rem;
+	.proj-preview__status {
+		padding: 0.1rem 0.4rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
+		color: var(--accent-blue);
+		font-size: 0.6875rem;
 	}
 
-	.contact-band__title {
-		margin: 0;
-		font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-	}
-
-	.contact-band__lede {
-		margin: 0.7rem 0 0;
+	.proj-preview__sub {
 		color: var(--muted-foreground);
-		font-size: 0.96rem;
-		line-height: 1.6;
+		font-size: 0.82rem;
 	}
 
-	.contact-band__actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.65rem;
+	.proj-preview__title {
+		margin: 0;
+		font-size: 1.15rem;
+		font-weight: 600;
+		transition: color var(--motion-snap);
 	}
 
-	@media (min-width: 900px) {
+	.proj-preview:hover .proj-preview__title {
+		color: var(--accent-blue);
+	}
+
+	.proj-preview__thesis {
+		margin: 0;
+		color: var(--muted-foreground);
+		font-size: 0.92rem;
+		line-height: 1.55;
+	}
+
+	@media (min-width: 860px) {
 		.hero {
-			grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.9fr);
-			gap: 3rem;
-		}
-
-		.hero__stage-spacer {
-			display: block;
-			min-block-size: 20rem;
-		}
-
-		.focus-bar {
-			flex-direction: row;
-			align-items: center;
-			justify-content: space-between;
-			gap: 1.5rem;
-		}
-
-		.focus-bar__thesis {
-			text-align: end;
+			grid-template-columns: minmax(0, 1.18fr) minmax(20rem, 0.82fr);
 		}
 
 		.metrics {
@@ -533,7 +405,7 @@
 		}
 
 		.metric {
-			padding: 1.5rem;
+			padding: 1.4rem;
 			border-block-end: 0;
 		}
 
@@ -545,34 +417,34 @@
 			border-inline-start: 1px solid var(--rule);
 		}
 
-		.exp-row {
-			grid-template-columns: minmax(15rem, 0.72fr) minmax(0, 1.28fr);
+		.layers {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 
-		.tools-grid {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-
-		.tool-item {
-			padding: 1.8rem 1.6rem;
+		.layer {
+			padding: 1.4rem;
 			border-block-end: 0;
 		}
 
-		.tool-item:first-child {
+		.layer:first-child {
 			padding-inline-start: 0;
 		}
 
-		.tool-item:last-child {
+		.layer:last-child {
 			padding-inline-end: 0;
 		}
 
-		.tool-item + .tool-item {
+		.layer + .layer {
 			border-inline-start: 1px solid var(--rule);
 		}
 
-		.essays-grid {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 1.8rem;
+		.tl-row {
+			grid-template-columns: minmax(12rem, 0.42fr) minmax(0, 1.58fr);
+		}
+
+		.overflow-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 3rem;
 		}
 	}
 </style>

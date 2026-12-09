@@ -19,8 +19,8 @@ export const GET: RequestHandler = () => {
 		.map(
 			(essay) => `		<item>
 			<title>${escapeXml(essay.title)}</title>
-			<link>https://aleconstancio.github.io/writing/${essay.slug}/</link>
-			<guid isPermaLink="true">https://aleconstancio.github.io/writing/${essay.slug}/</guid>
+			<link>https://aleconstancio.github.io/ensaios/${essay.slug}/</link>
+			<guid isPermaLink="true">https://aleconstancio.github.io/ensaios/${essay.slug}/</guid>
 			<pubDate>${new Date(`${essay.date}T09:00:00-03:00`).toUTCString()}</pubDate>
 			<description>${escapeXml(essay.summary)}</description>
 		</item>`,
@@ -31,7 +31,7 @@ export const GET: RequestHandler = () => {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 	<channel>
 		<title>${escapeXml(site.pt.meta.title)}</title>
-		<link>https://aleconstancio.github.io/writing/</link>
+		<link>https://aleconstancio.github.io/ensaios/</link>
 		<description>${escapeXml(site.pt.meta.description)}</description>
 		<language>pt-BR</language>
 		<atom:link href="https://aleconstancio.github.io/rss.xml" rel="self" type="application/rss+xml" />

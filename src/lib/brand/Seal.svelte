@@ -3,44 +3,45 @@
 		size?: number
 		class?: string
 		title?: string
+		monochrome?: boolean
 	}
 
-	let { size = 32, class: className = '', title = 'Trigonal seal' }: Props = $props()
-	const uid = $props.id()
-	const blade = 'M18 13.5 L50 13.5 L46 22 L14 22 Z'
-	const bevel = 'M21 16.5 L47 16.5 L45.2 19.4 L19.4 19.4 Z'
+	let { size = 24, class: className = '', title = 'Alexandre Constancio', monochrome = false }: Props = $props()
 </script>
 
+<!--
+  Calibrated A-monogram on an exact 24x24 grid:
+  Left leg (theory), right leg (data), open alidade crossbar (software/human pivot).
+  No glow, no gradients, no false perspective; crisp at 16x16 and in monochrome PDF.
+-->
 <svg
 	class={className}
 	width={size}
 	height={size}
-	viewBox="0 0 64 64"
+	viewBox="0 0 24 24"
+	fill="none"
 	role="img"
 	aria-label={title}
 	xmlns="http://www.w3.org/2000/svg"
 >
-	<defs>
-		<linearGradient id="{uid}-blade" x1="0" y1="0" x2="1" y2="1">
-			<stop offset="0" stop-color="var(--primary)" />
-			<stop offset="1" stop-color="var(--accent)" />
-		</linearGradient>
-		<radialGradient id="{uid}-ember" cx="50%" cy="42%" r="65%">
-			<stop offset="0" stop-color="oklch(0.92 0.12 75)" />
-			<stop offset="0.45" stop-color="var(--primary)" />
-			<stop offset="1" stop-color="oklch(0.62 0.19 42)" />
-		</radialGradient>
-	</defs>
-
-	{#each [0, 120, 240] as rotation}
-		<g transform="rotate({rotation} 32 32)">
-			<path d={blade} fill="url(#{uid}-blade)" />
-			<path d={bevel} fill="var(--background)" opacity="0.42" />
-			<path d={blade} fill="none" stroke="var(--background)" stroke-width="0.75" opacity="0.5" />
-		</g>
-	{/each}
-
-	<circle cx="32" cy="32" r="6.2" fill="var(--background)" opacity="0.9" />
-	<circle cx="32" cy="32" r="4.4" fill="url(#{uid}-ember)" />
-	<circle cx="32" cy="32" r="4.4" fill="none" stroke="oklch(0.98 0.02 80)" stroke-width="0.5" opacity="0.45" />
+	<path
+		d="M12 3L4.5 20M12 3L19.5 20M3 20H8.5M15.5 20H21"
+		stroke={monochrome ? 'currentColor' : 'var(--accent-blue)'}
+		stroke-width="1.75"
+		stroke-linecap="square"
+		stroke-linejoin="miter"
+	/>
+	<path
+		d="M7.5 14H10.5M13.5 14H16.5"
+		stroke={monochrome ? 'currentColor' : 'var(--foreground)'}
+		stroke-width="1.75"
+		stroke-linecap="square"
+	/>
+	<rect
+		x="10.75"
+		y="12.75"
+		width="2.5"
+		height="2.5"
+		fill={monochrome ? 'currentColor' : 'var(--primary)'}
+	/>
 </svg>

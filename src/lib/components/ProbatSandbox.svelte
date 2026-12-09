@@ -13,7 +13,7 @@
 	import { forge } from '$lib/state.svelte'
 	import { onMount } from 'svelte'
 
-	const copy = $derived(forge.copy.modules.probat)
+	const copy = $derived(forge.copy.projects.probat)
 	const DEFAULT_ARTIFACT =
 		'NOTICE OF FILING\nTenant: demo\nMatter: demo-001\nThe undersigned requests the court to accept the attached notice.'
 	const EVIDENCE = [
@@ -176,15 +176,10 @@
 </script>
 
 <div class="probat">
-	<header class="probat__head">
-		<div>
-			<p class="probat__tagline">{copy.tagline}</p>
-			<h2 class="display probat__title">{copy.label}</h2>
-		</div>
+	<div class="probat__head">
+		<span class="probat__title mono">{copy.label}</span>
 		<span class="probat__spec mono">Ed25519 · JCS · SHA-256</span>
-	</header>
-
-	<p class="probat__desc">{copy.description}</p>
+	</div>
 
 	<div class="probat__grid">
 		<div class="probat__editor">
@@ -195,16 +190,16 @@
 				bind:value={artifact}
 				placeholder={copy.artifactPlaceholder}
 				spellcheck="false"
-				rows="6"
+				rows="5"
 			></textarea>
 
 			<div class="probat__actions">
-				<button type="button" class="button-forge" onclick={approve}>{copy.stepApprove}</button>
-				<button type="button" class="button-forge" onclick={tamper}>{copy.stepTamper}</button>
-				<button type="button" class="button-forge" onclick={toggleEvidence}>
+				<button type="button" class="btn-secondary" onclick={approve}>{copy.stepApprove}</button>
+				<button type="button" class="btn-secondary" onclick={tamper}>{copy.stepTamper}</button>
+				<button type="button" class="btn-secondary" onclick={toggleEvidence}>
 					{copy.stepRevoke}
 				</button>
-				<button type="button" class="button-forge" data-variant="primary" onclick={signAndVerify}>
+				<button type="button" class="btn-primary" onclick={signAndVerify}>
 					{copy.stepBundle}
 				</button>
 			</div>
@@ -245,13 +240,13 @@
 			{#if bundle}
 				<pre class="probat__json">{bundleJson}</pre>
 				<div class="probat__proof-actions">
-					<button type="button" class="button-forge" onclick={forgeSignature}>{copy.stepForge}</button>
-					<button type="button" class="button-forge" onclick={download}>{copy.download}</button>
+					<button type="button" class="btn-secondary" onclick={forgeSignature}>{copy.stepForge}</button>
+					<button type="button" class="btn-secondary" onclick={download}>{copy.download}</button>
 				</div>
 			{:else}
 				<div class="probat__empty-box">
 					<p class="probat__empty">{copy.statusUnsigned}</p>
-					<ol class="probat__flow">
+					<ol class="probat__flow mono">
 						<li data-done={Boolean(boundHash)}>1. {copy.stepApprove}</li>
 						<li data-done={Boolean(bundle)}>2. {copy.stepBundle}</li>
 						<li data-done={false}>3. {copy.stepTamper} / {copy.stepForge}</li>
@@ -267,40 +262,26 @@
 	.probat {
 		display: flex;
 		flex-direction: column;
-		gap: 1.15rem;
+		gap: 0.95rem;
 	}
 
 	.probat__head {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: end;
+		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-	}
-
-	.probat__tagline {
-		margin: 0;
-		color: var(--primary);
-		font-size: 0.82rem;
-		font-weight: 500;
+		gap: 0.6rem;
 	}
 
 	.probat__title {
-		margin: 0.25rem 0 0;
-		font-size: 2rem;
+		color: var(--accent-blue);
+		font-size: 0.78rem;
+		font-weight: 600;
 	}
 
 	.probat__spec {
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
-	}
-
-	.probat__desc {
-		margin: 0;
-		max-inline-size: 64ch;
-		color: var(--muted-foreground);
-		font-size: 0.98rem;
-		line-height: 1.62;
+		font-size: 0.74rem;
 	}
 
 	.probat__grid {
@@ -312,42 +293,43 @@
 	.probat__proof {
 		display: flex;
 		flex-direction: column;
-		gap: 0.9rem;
-		padding: 1.35rem;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-md);
-		background: var(--surface-1);
+		gap: 0.85rem;
+		padding: 1.15rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-xs);
+		background: var(--background);
 	}
 
 	.probat__label {
 		color: var(--muted-foreground);
-		font-size: 0.84rem;
+		font-size: 0.82rem;
 		font-weight: 500;
 	}
 
 	.probat__textarea {
 		inline-size: 100%;
 		resize: vertical;
-		padding: 0.8rem;
+		padding: 0.75rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		background: var(--background);
+		background: var(--surface-1);
 		color: var(--foreground);
 		font-family: var(--font-mono);
-		font-size: 0.82rem;
-		line-height: 1.55;
+		font-size: 0.8rem;
+		line-height: 1.5;
 	}
 
 	.probat__actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.45rem;
+		gap: 0.4rem;
 	}
 
-	.probat__actions .button-forge {
-		min-block-size: 2.25rem;
-		padding-inline: 0.8rem;
-		font-size: 0.82rem;
+	.probat__actions .btn-secondary,
+	.probat__actions .btn-primary {
+		min-block-size: 2.15rem;
+		padding-inline: 0.75rem;
+		font-size: 0.8rem;
 	}
 
 	.probat__hashes {
@@ -359,11 +341,11 @@
 		display: grid;
 		grid-template-columns: minmax(9.5rem, auto) minmax(0, 1fr);
 		align-items: baseline;
-		gap: 0.7rem;
-		padding: 0.5rem 0.7rem;
-		border: 1px solid var(--border-subtle);
+		gap: 0.65rem;
+		padding: 0.45rem 0.65rem;
+		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		background: var(--background);
+		background: var(--surface-1);
 	}
 
 	.hash[data-state='stale'] {
@@ -372,29 +354,29 @@
 	}
 
 	.hash[data-state='bound'] {
-		border-color: color-mix(in oklch, var(--success) 55%, var(--border-subtle));
+		border-color: var(--success);
 	}
 
 	.hash__label {
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
+		font-size: 0.76rem;
 		overflow-wrap: anywhere;
 	}
 
 	.hash code {
 		color: var(--foreground);
 		font-family: var(--font-mono);
-		font-size: 0.78rem;
+		font-size: 0.76rem;
 		overflow-wrap: anywhere;
 	}
 
 	.probat__status {
 		margin: 0;
-		padding: 0.7rem 0.85rem;
-		border: 1px solid var(--border-subtle);
+		padding: 0.65rem 0.8rem;
+		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
 		font-size: 0.84rem;
-		line-height: 1.5;
+		line-height: 1.45;
 	}
 
 	.probat__status[data-kind='ok'] {
@@ -410,9 +392,9 @@
 	}
 
 	.probat__status[data-kind='info'] {
-		border-color: var(--info);
-		background: var(--info-soft);
-		color: var(--info);
+		border-color: var(--accent-blue);
+		background: var(--accent-blue-soft);
+		color: var(--accent-blue);
 	}
 
 	.probat__proof-head {
@@ -420,15 +402,15 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.6rem;
-		font-size: 0.84rem;
+		font-size: 0.82rem;
 		color: var(--muted-foreground);
 	}
 
 	.probat__state {
-		padding: 0.18rem 0.55rem;
-		border: 1px solid var(--border-subtle);
+		padding: 0.16rem 0.5rem;
+		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		font-size: 0.75rem;
+		font-size: 0.72rem;
 	}
 
 	.probat__state[data-ok='true'] {
@@ -442,16 +424,16 @@
 	}
 
 	.probat__json {
-		max-block-size: 19rem;
+		max-block-size: 18rem;
 		margin: 0;
 		overflow: auto;
-		padding: 0.8rem;
-		border: 1px solid var(--border-subtle);
+		padding: 0.75rem;
+		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		background: var(--background);
-		color: color-mix(in oklch, var(--foreground) 88%, var(--muted-foreground));
+		background: #0F172A;
+		color: #E5ECF6;
 		font-family: var(--font-mono);
-		font-size: 0.74rem;
+		font-size: 0.72rem;
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
@@ -460,43 +442,43 @@
 	.probat__proof-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.45rem;
+		gap: 0.4rem;
 	}
 
-	.probat__proof-actions .button-forge {
-		min-block-size: 2.2rem;
-		padding-inline: 0.8rem;
-		font-size: 0.8rem;
+	.probat__proof-actions .btn-secondary {
+		min-block-size: 2.1rem;
+		padding-inline: 0.75rem;
+		font-size: 0.78rem;
 	}
 
 	.probat__empty-box {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		gap: 1rem;
+		gap: 0.85rem;
 		flex: 1;
-		padding: 1.5rem 1.2rem;
-		border: 1px dashed var(--border-subtle);
+		padding: 1.25rem;
+		border: 1px dashed var(--border);
 		border-radius: var(--radius-xs);
-		background: var(--background);
+		background: var(--surface-1);
 	}
 
 	.probat__empty {
 		margin: 0;
 		color: var(--foreground);
-		font-size: 0.9rem;
+		font-size: 0.88rem;
 		text-align: center;
 	}
 
 	.probat__flow {
 		display: grid;
-		gap: 0.4rem;
+		gap: 0.35rem;
 		max-inline-size: 22rem;
 		margin: 0 auto;
 		padding: 0;
 		list-style: none;
 		color: var(--muted-foreground);
-		font-size: 0.84rem;
+		font-size: 0.78rem;
 	}
 
 	.probat__flow li[data-done='true'] {
@@ -505,11 +487,11 @@
 
 	.probat__explain {
 		margin: auto 0 0;
-		padding-block-start: 0.85rem;
+		padding-block-start: 0.75rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.74rem;
-		line-height: 1.6;
+		font-size: 0.72rem;
+		line-height: 1.55;
 	}
 
 	@media (min-width: 820px) {
