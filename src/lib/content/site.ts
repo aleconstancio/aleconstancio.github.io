@@ -51,6 +51,20 @@ export interface ModuleStep {
 	enforces: string
 }
 
+export interface TrackSpec {
+	id: 'software' | 'data' | 'ai'
+	label: string
+	roleTitle: string
+	scope: string
+	proof: string
+	stack: string[]
+	cvLabel: string
+	cvHref: string
+	altCvLabel: string
+	altCvHref: string
+	projectsHref: string
+}
+
 export interface SiteCopy {
 	meta: { title: string; description: string }
 	nav: { home: string; projects: string; essays: string }
@@ -77,6 +91,11 @@ export interface SiteCopy {
 		name: string
 		thesis: string
 		lede: string
+		matrixTitle: string
+		matrixProofLabel: string
+		matrixStackLabel: string
+		matrixProjectsLink: string
+		tracks: TrackSpec[]
 		stats: Metric[]
 		timelineTitle: string
 		toolboxTitle: string
@@ -86,11 +105,13 @@ export interface SiteCopy {
 		educationLine: string
 		contactTitle: string
 		contactLede: string
+		cvSectionTitle: string
 	}
 	projects: {
 		title: string
 		lede: string
 		filters: Record<ProjectLens, string>
+		statusLabels: Record<MaturityState, string>
 		adrLabels: {
 			constraint: string
 			flow: string
@@ -189,9 +210,9 @@ export interface SiteCopy {
 export const site: Record<Lang, SiteCopy> = {
 	pt: {
 		meta: {
-			title: 'Alexandre Constancio — Engenharia de Dados, Soluções de IA & Interfaces',
+			title: 'Alexandre Constancio — Engenheiro de Software (Backend, Dados & IA)',
 			description:
-				'Perfil técnico, experiência em produção, toolbox, projetos e ensaios de Alexandre Constancio — SQL, dados, sistemas de IA auditáveis e software fullstack.',
+				'Perfil técnico, experiência em produção, stack e projetos de Alexandre Constancio — 5 anos em engenharia de software, Python, Go, TypeScript/Node.js, SQL/PostgreSQL e sistemas de IA.',
 		},
 		nav: {
 			home: 'Perfil',
@@ -217,55 +238,107 @@ export const site: Record<Lang, SiteCopy> = {
 			allEssays: 'Ver todos os ensaios',
 		},
 		home: {
-			location: 'SÃO CARLOS, SP · UTC-3 · REMOTO BR / INTERNACIONAL',
+			location: 'São Carlos, SP · UTC-3 · Remoto Brasil / Internacional',
 			name: 'Alexandre Constancio',
 			thesis:
-				'Engenharia de dados, soluções de IA auditáveis e software fullstack — transformando regras operacionais complexas em sistemas legíveis.',
+				'Engenheiro de Software & Desenvolvedor — Backend, Dados & Sistemas de IA.',
 			lede:
-				'Cinco anos em produção migrando 100+ bases de ERPs SQL Server na EasyDental, estruturando pipelines BigQuery e Airflow na ManejeBem (Prêmio TOP ONE) e arquitetando sistemas PostgreSQL 17, backends Go/Python, interfaces SvelteKit/Three.js e ferramentas open-source.',
+				'Cinco anos em produção construindo sistemas onde schema, API, pipeline e interface compartilham o mesmo contrato. Liderei entregas de produtos web/mobile (Node.js/React/GCP) na ManejeBem (4–8 devs, Prêmio TOP ONE), conduzi a migração íntegra de 100+ ERPs SQL Server na EasyDental e hoje projeto sistemas multi-tenant em PostgreSQL 17, serviços Python/Go/TypeScript e fluxos auditáveis com IA.',
+			matrixTitle: 'Atuação por trilha · selecione para ver prova e CV',
+			matrixProofLabel: 'Entrega em produção',
+			matrixStackLabel: 'Stack principal',
+			matrixProjectsLink: 'Ver arquitetura nos projetos',
+			tracks: [
+				{
+					id: 'software',
+					label: 'Software & APIs',
+					roleTitle: 'Backend, Full-Stack & Sistemas em Nuvem',
+					scope:
+						'Serviços, APIs e interfaces orientadas a estado onde regra de negócio, banco relacional e testes automatizados não se separam.',
+					proof:
+						'Scrum Master de produtos SaaS web/mobile (Node.js, React, React Native) na ManejeBem; sistemas PostgreSQL 17 RLS, Cloud Run, Go/Python e SvelteKit em produção.',
+					stack: ['Python / FastAPI', 'TypeScript / Node.js', 'Go', 'PostgreSQL 17', 'SvelteKit / React', 'Docker / Cloud Run'],
+					cvLabel: 'CV Software · PT (PDF)',
+					cvHref: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
+					altCvLabel: 'Versão EN',
+					altCvHref: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
+					projectsHref: '/projetos',
+				},
+				{
+					id: 'data',
+					label: 'Dados & SQL',
+					roleTitle: 'Engenharia de Dados, Analytics & Migrações',
+					scope:
+						'Pipelines de ingestão, modelagem dimensional, saneamento e reconciliação financeira para dados confiáveis em produção.',
+					proof:
+						'Migração ponta a ponta de 100+ bancos SQL Server legados na EasyDental com 100% de integridade; pipelines BigQuery, Airflow e Power BI na ManejeBem.',
+					stack: ['PostgreSQL / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Python (Pandas)', 'Modelagem Dimensional', 'Power BI / DAX'],
+					cvLabel: 'CV Dados · PT (PDF)',
+					cvHref: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_PT.pdf',
+					altCvLabel: 'Versão EN',
+					altCvHref: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf',
+					projectsHref: '/projetos?lens=data',
+				},
+				{
+					id: 'ai',
+					label: 'IA & Automação',
+					roleTitle: 'Soluções de IA, Workflows & Revisão Humana',
+					scope:
+						'Automação de processos reais com modelos LLM sob fronteiras determinísticas, memória durável, MCP e aprovação humana verificável.',
+					proof:
+						'Autor do Probat (substrato anti-TOCTOU em Go/Ed25519) e MAGI (skills de fluxo para agentes), além de integrações WhatsApp Cloud API + HITL.',
+					stack: ['APIs Gemini / OpenAI', 'MCP & Workflows', 'RAG / Embeddings', 'HITL / Probat', 'Playwright / Pytest', 'WhatsApp Cloud API'],
+					cvLabel: 'CV IA · PT (PDF)',
+					cvHref: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf',
+					altCvLabel: 'Versão EN',
+					altCvHref: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf',
+					projectsHref: '/projetos?lens=ai',
+				},
+			],
 			stats: [
-				{ value: '5 anos', label: 'Em produção (software, dados e SQL)' },
-				{ value: '100+ bases', label: 'ERPs SQL Server migrados com integridade' },
-				{ value: '4–8 devs', label: 'Liderança como Scrum Master (TOP ONE)' },
-				{ value: 'UNIVESP', label: 'Eng. da Computação (2025–2030)' },
+				{ value: '5 anos', label: 'Em produção (software, dados e nuvem)' },
+				{ value: '100+ ERPs', label: 'Bancos SQL Server migrados com integridade' },
+				{ value: '4–8 devs', label: 'Liderança técnica & Scrum Master (TOP ONE)' },
+				{ value: 'PT · EN', label: 'Inglês fluente (EFSET) · Remoto BR / USD' },
 			],
 			timelineTitle: 'Experiência profissional',
-			toolboxTitle: 'Toolbox',
+			toolboxTitle: 'Base técnica',
 			toolbox: [
 				{
-					category: 'Dados & SQL',
-					items: ['PostgreSQL 17 (RLS)', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Modelagem Relacional', 'ETL & Reconciliação'],
+					category: 'Linguagens & Backend',
+					items: ['Python (FastAPI, Pandas, Streamlit)', 'TypeScript / JavaScript', 'Node.js', 'Go (serviços & CLIs)', 'APIs REST / Webhooks / SSE', 'Linux / Bash'],
 				},
 				{
-					category: 'Python, Cloud & Backend',
-					items: ['Python (Pandas, Streamlit)', 'Go', 'Google Cloud Run', 'Docker', 'CI/CD (GitHub Actions)', 'REST / WhatsApp Cloud API'],
+					category: 'Dados, SQL & Pipelines',
+					items: ['PostgreSQL 17 (FORCE RLS, triggers)', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Modelagem Relacional & Dimensional', 'SQLite / JSONB / NoSQL · Power BI'],
 				},
 				{
-					category: 'Frontend & Design',
-					items: ['TypeScript', 'SvelteKit / Svelte 5', 'Tailwind CSS', 'Three.js (WebGL)', 'OKLCH / APCA', 'React / React Native'],
+					category: 'Frontend & Qualidade',
+					items: ['SvelteKit / Svelte 5', 'React / React Native', 'Tailwind CSS', 'Pytest / Playwright / Vitest', 'Interfaces orientadas a estado', 'Acessibilidade & Contraste'],
 				},
 				{
-					category: 'IA & Produto',
-					items: ['Workflows & Agentes LLM', 'MCP (Model Context Protocol)', 'Revisão Humana (HITL)', 'Power BI / DAX', 'Scrum & Backlog'],
+					category: 'Cloud, Infra & IA',
+					items: ['GCP (Cloud Run, Build, Serverless)', 'Docker & GitHub Actions (CI/CD)', 'Workflows & Agentes LLM (Gemini / OpenAI)', 'MCP & Revisão Humana (HITL)', 'Embeddings / RAG', 'WhatsApp Cloud API'],
 				},
 			],
 			overflowProjectsTitle: 'Projetos & ferramentas em destaque',
 			overflowEssaysTitle: 'Ensaios recentes',
 			educationLine:
-				'Bacharelado em Engenharia da Computação — UNIVESP (Ago 2025 – Dez 2030, remoto) · Português Nativo · Inglês Fluente (EFSET Certified)',
-			contactTitle: 'Contato assíncrono',
+				'Engenharia da Computação — UNIVESP (2025–2030, remoto) · Português Nativo · Inglês Fluente (EFSET Certified)',
+			contactTitle: 'Currículos & Contato assíncrono',
 			contactLede:
-				'Disponível para posição fixa remota em Engenharia de Software (Python/Go/TS), Engenharia de Dados / Analytics ou Soluções de IA, e projetos PJ sob escopo.',
+				'Disponível para posição fixa remota (CLT, PJ ou USD) em Engenharia de Software (Python/TypeScript/Go), Engenharia de Dados / Analytics ou Soluções de IA.',
+			cvSectionTitle: 'Baixar currículo por especialidade (PDF)',
 		},
 		timeline: [
 			{
 				id: '2026',
-				company: 'Projetos & Consultoria',
+				company: 'Projetos & Consultoria Independente',
 				role: 'Engenheiro de Software, Dados & IA',
 				period: 'JAN 2026 — ATUAL',
 				location: 'Remoto · São Carlos, SP',
 				summary:
-					'Arquitetura PostgreSQL 17 multi-tenant (FORCE RLS, triggers append-only, PII cifrada), Cloud Run com Docker, integrações REST/WhatsApp Cloud API e ferramentas MIT (MAGI, Probat).',
+					'Arquitetura PostgreSQL 17 multi-tenant (FORCE RLS, triggers append-only, PII cifrada), backends Python/Go/TypeScript em Cloud Run + Docker, integrações REST/WhatsApp Cloud API e ferramentas MIT (Probat, MAGI).',
 			},
 			{
 				id: 'easydental',
@@ -283,7 +356,7 @@ export const site: Record<Lang, SiteCopy> = {
 				period: 'FEV 2023 — MAI 2024',
 				location: 'Remoto · Florianópolis, SC',
 				summary:
-					'Pipelines Apache Airflow na GCP integrados a dashboards Python (Pandas, Streamlit); Scrum Master de 4–8 devs; Prêmio TOP ONE e apresentações internacionais em inglês.',
+					'Scrum Master e liderança técnica de 4–8 devs em produtos SaaS web e mobile (Node.js, React, React Native); pipelines Apache Airflow na GCP com dashboards Python; Prêmio TOP ONE e apresentações internacionais em inglês.',
 			},
 			{
 				id: 'manejebem-data',
@@ -297,12 +370,17 @@ export const site: Record<Lang, SiteCopy> = {
 		],
 		projects: {
 			title: 'Projetos & Ferramentas',
-			lede: 'Software open-source, arquiteturas multi-tenant e experimentos de design engineering com sandboxes interativos e decisões registradas.',
+			lede: 'Software open-source, arquiteturas multi-tenant e experimentos de engenharia com sandboxes interativos e decisões registradas.',
 			filters: {
 				all: 'Todos',
 				data: 'Dados & Infra',
 				ai: 'IA & Agentes',
 				frontend: 'Frontend & Design',
+			},
+			statusLabels: {
+				'OPEN SOURCE': 'OPEN SOURCE',
+				PRODUCAO: 'PRODUÇÃO',
+				CONSTRUCAO: 'EM CONSTRUÇÃO',
 			},
 			adrLabels: {
 				constraint: 'Restrição inicial',
@@ -524,8 +602,18 @@ export const site: Record<Lang, SiteCopy> = {
 			rss: 'Feed RSS',
 		},
 		cv: {
-			primaryHref: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_PT.pdf',
+			primaryHref: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
 			variants: [
+				{
+					label: 'CV Software & Backend · PT (PDF)',
+					hint: 'Python, Go, TypeScript/Node.js, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
+				},
+				{
+					label: 'CV Software & Backend · EN (PDF)',
+					hint: 'Python, Go, TypeScript/Node.js, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
+				},
 				{
 					label: 'CV Dados & Analytics · PT (PDF)',
 					hint: 'SQL, migrações, BigQuery, Airflow, GCP',
@@ -545,16 +633,6 @@ export const site: Record<Lang, SiteCopy> = {
 					label: 'CV Soluções de IA · EN (PDF)',
 					hint: 'AI workflows, MCP/HITL, PostgreSQL 17, Cloud Run',
 					href: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf',
-				},
-				{
-					label: 'CV Software & Backend · PT (PDF)',
-					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
-					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
-				},
-				{
-					label: 'CV Software & Backend · EN (PDF)',
-					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
-					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
 				},
 			],
 		},
@@ -584,9 +662,9 @@ export const site: Record<Lang, SiteCopy> = {
 	},
 	en: {
 		meta: {
-			title: 'Alexandre Constancio — Data Engineering, AI Solutions & Interfaces',
+			title: 'Alexandre Constancio — Software Engineer (Backend, Data & AI)',
 			description:
-				'Technical profile, production experience, toolbox, projects, and essays by Alexandre Constancio — SQL, data pipelines, auditable AI systems, and fullstack software.',
+				'Technical profile, production experience, stack, and projects by Alexandre Constancio — 5 years in software engineering, Python, Go, TypeScript/Node.js, SQL/PostgreSQL, and AI systems.',
 		},
 		nav: {
 			home: 'Profile',
@@ -612,45 +690,97 @@ export const site: Record<Lang, SiteCopy> = {
 			allEssays: 'View all essays',
 		},
 		home: {
-			location: 'SÃO CARLOS, SP · UTC-3 · REMOTE BRAZIL / INTERNATIONAL',
+			location: 'São Carlos, SP · UTC-3 · Remote Brazil / International',
 			name: 'Alexandre Constancio',
 			thesis:
-				'Data engineering, auditable AI solutions, and fullstack software — turning complex operational rules into legible systems.',
+				'Software Engineer & Developer — Backend, Data & AI Systems.',
 			lede:
-				'Five years in production migrating 100+ SQL Server ERP databases at EasyDental, building BigQuery and Airflow pipelines at ManejeBem (TOP ONE award), and architecting PostgreSQL 17 systems, Go/Python backends, SvelteKit/Three.js interfaces, and open-source tools.',
+				'Five years in production building systems where schema, API, pipeline, and interface share one explicit contract. From leading web/mobile product delivery (Node.js/React/GCP) at ManejeBem (4–8 devs, TOP ONE award) to migrating 100+ SQL Server ERPs at EasyDental and architecting multi-tenant PostgreSQL 17 systems, Python/Go/TypeScript services, and auditable AI workflows.',
+			matrixTitle: 'Focus by track · select to inspect proof & CV',
+			matrixProofLabel: 'Production proof',
+			matrixStackLabel: 'Core stack',
+			matrixProjectsLink: 'Inspect architecture in projects',
+			tracks: [
+				{
+					id: 'software',
+					label: 'Software & APIs',
+					roleTitle: 'Backend, Full-Stack & Cloud Systems',
+					scope:
+						'Services, APIs, and state-driven interfaces where business rules, relational schemas, and automated tests stay coupled.',
+					proof:
+						'Scrum Master for web/mobile SaaS products (Node.js, React, React Native) at ManejeBem; multi-tenant PostgreSQL 17 RLS, Cloud Run, Go/Python, and SvelteKit systems in production.',
+					stack: ['Python / FastAPI', 'TypeScript / Node.js', 'Go', 'PostgreSQL 17', 'SvelteKit / React', 'Docker / Cloud Run'],
+					cvLabel: 'CV Software · EN (PDF)',
+					cvHref: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
+					altCvLabel: 'PT version',
+					altCvHref: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
+					projectsHref: '/projetos',
+				},
+				{
+					id: 'data',
+					label: 'Data & SQL',
+					roleTitle: 'Data Engineering, Analytics & Migrations',
+					scope:
+						'Ingestion pipelines, dimensional modeling, cleansing, and financial reconciliation for trustworthy production data.',
+					proof:
+						'End-to-end migration of 100+ legacy SQL Server databases at EasyDental with 100% referential integrity; BigQuery, Airflow, and Power BI pipelines at ManejeBem.',
+					stack: ['PostgreSQL / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Python (Pandas)', 'Dimensional Modeling', 'Power BI / DAX'],
+					cvLabel: 'CV Data · EN (PDF)',
+					cvHref: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf',
+					altCvLabel: 'PT version',
+					altCvHref: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_PT.pdf',
+					projectsHref: '/projetos?lens=data',
+				},
+				{
+					id: 'ai',
+					label: 'AI & Automation',
+					roleTitle: 'AI Solutions, Workflows & Human Oversight',
+					scope:
+						'Automating real operational workflows with LLMs under deterministic boundaries, durable memory, MCP, and verifiable human approval.',
+					proof:
+						'Author of Probat (anti-TOCTOU substrate in Go/Ed25519) and MAGI (agent workflow skills), plus WhatsApp Cloud API + HITL integrations.',
+					stack: ['Gemini / OpenAI APIs', 'MCP & Workflows', 'RAG / Embeddings', 'HITL / Probat', 'Playwright / Pytest', 'WhatsApp Cloud API'],
+					cvLabel: 'CV AI · EN (PDF)',
+					cvHref: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf',
+					altCvLabel: 'PT version',
+					altCvHref: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf',
+					projectsHref: '/projetos?lens=ai',
+				},
+			],
 			stats: [
-				{ value: '5 years', label: 'In production (software, data & SQL)' },
-				{ value: '100+ DBs', label: 'SQL Server ERPs migrated with integrity' },
-				{ value: '4–8 devs', label: 'Led as Scrum Master (TOP ONE)' },
-				{ value: 'UNIVESP', label: 'B.Sc. Computer Engineering (2025–2030)' },
+				{ value: '5 years', label: 'In production (software, data & cloud)' },
+				{ value: '100+ ERPs', label: 'SQL Server DBs migrated with integrity' },
+				{ value: '4–8 devs', label: 'Tech lead & Scrum Master (TOP ONE)' },
+				{ value: 'PT · EN', label: 'Fluent English (EFSET) · Remote BR / USD' },
 			],
 			timelineTitle: 'Professional experience',
-			toolboxTitle: 'Toolbox',
+			toolboxTitle: 'Technical foundation',
 			toolbox: [
 				{
-					category: 'Data & SQL',
-					items: ['PostgreSQL 17 (RLS)', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Relational Modeling', 'ETL & Reconciliation'],
+					category: 'Languages & Backend',
+					items: ['Python (FastAPI, Pandas, Streamlit)', 'TypeScript / JavaScript', 'Node.js', 'Go (services & CLIs)', 'REST APIs / Webhooks / SSE', 'Linux / Bash'],
 				},
 				{
-					category: 'Python, Cloud & Backend',
-					items: ['Python (Pandas, Streamlit)', 'Go', 'Google Cloud Run', 'Docker', 'CI/CD (GitHub Actions)', 'REST / WhatsApp Cloud API'],
+					category: 'Data, SQL & Pipelines',
+					items: ['PostgreSQL 17 (FORCE RLS, triggers)', 'SQL Server / T-SQL', 'Google BigQuery', 'Apache Airflow', 'Relational & Dimensional Modeling', 'SQLite / JSONB / NoSQL · Power BI'],
 				},
 				{
-					category: 'Frontend & Design',
-					items: ['TypeScript', 'SvelteKit / Svelte 5', 'Tailwind CSS', 'Three.js (WebGL)', 'OKLCH / APCA', 'React / React Native'],
+					category: 'Frontend & Quality',
+					items: ['SvelteKit / Svelte 5', 'React / React Native', 'Tailwind CSS', 'Pytest / Playwright / Vitest', 'State-driven interfaces', 'Accessibility & Contrast'],
 				},
 				{
-					category: 'AI & Product',
-					items: ['LLM Workflows & Agents', 'MCP (Model Context Protocol)', 'Human Review (HITL)', 'Power BI / DAX', 'Scrum & Backlog'],
+					category: 'Cloud, Infra & AI',
+					items: ['GCP (Cloud Run, Build, Serverless)', 'Docker & GitHub Actions (CI/CD)', 'LLM Workflows & Agents (Gemini / OpenAI)', 'MCP & Human Review (HITL)', 'Embeddings / RAG', 'WhatsApp Cloud API'],
 				},
 			],
 			overflowProjectsTitle: 'Featured projects & tools',
 			overflowEssaysTitle: 'Recent essays',
 			educationLine:
-				'B.Sc. in Computer Engineering — UNIVESP (Aug 2025 – Dec 2030, remote) · Portuguese Native · English Fluent (EFSET Certified)',
-			contactTitle: 'Asynchronous contact',
+				'B.Sc. Computer Engineering — UNIVESP (2025–2030, remote) · Portuguese Native · English Fluent (EFSET Certified)',
+			contactTitle: 'Resumes & Asynchronous Contact',
 			contactLede:
-				'Available for full-time remote roles in Software Engineering (Python/Go/TS), Data / Analytics Engineering, or AI Solutions, plus scoped PJ engagements.',
+				'Available for full-time remote roles (BR CLT/PJ or international USD) in Software Engineering (Python/TypeScript/Go), Data / Analytics Engineering, or AI Solutions.',
+			cvSectionTitle: 'Download resume by track (PDF)',
 		},
 		timeline: [
 			{
@@ -660,7 +790,7 @@ export const site: Record<Lang, SiteCopy> = {
 				period: 'JAN 2026 — PRESENT',
 				location: 'Remote · São Carlos, SP',
 				summary:
-					'Multi-tenant PostgreSQL 17 architecture (FORCE RLS, append-only audit triggers, encrypted PII), Cloud Run with Docker, REST/WhatsApp Cloud API integrations, and MIT tools (MAGI, Probat).',
+					'Multi-tenant PostgreSQL 17 architecture (FORCE RLS, append-only audit triggers, encrypted PII), Python/Go/TypeScript services on Cloud Run + Docker, REST/WhatsApp Cloud API integrations, and MIT tools (Probat, MAGI).',
 			},
 			{
 				id: 'easydental',
@@ -678,7 +808,7 @@ export const site: Record<Lang, SiteCopy> = {
 				period: 'FEB 2023 — MAY 2024',
 				location: 'Remote · Florianópolis, SC',
 				summary:
-					'Apache Airflow pipelines on GCP feeding Python (Pandas, Streamlit) dashboards; Scrum Master for 4–8 developers; TOP ONE award and international English presentations.',
+					'Scrum Master and tech lead for 4–8 devs across web and mobile SaaS products (Node.js, React, React Native); Apache Airflow pipelines on GCP feeding Python dashboards; TOP ONE award and international English presentations.',
 			},
 			{
 				id: 'manejebem-data',
@@ -692,12 +822,17 @@ export const site: Record<Lang, SiteCopy> = {
 		],
 		projects: {
 			title: 'Projects & Tools',
-			lede: 'Open-source software, multi-tenant architectures, and design engineering experiments with live sandboxes and architecture records.',
+			lede: 'Open-source software, multi-tenant architectures, and engineering experiments with live sandboxes and architecture records.',
 			filters: {
 				all: 'All',
 				data: 'Data & Infra',
 				ai: 'AI & Agents',
 				frontend: 'Frontend & Design',
+			},
+			statusLabels: {
+				'OPEN SOURCE': 'OPEN SOURCE',
+				PRODUCAO: 'PRODUCTION',
+				CONSTRUCAO: 'IN PROGRESS',
 			},
 			adrLabels: {
 				constraint: 'Initial constraint',
@@ -919,8 +1054,18 @@ export const site: Record<Lang, SiteCopy> = {
 			rss: 'RSS feed',
 		},
 		cv: {
-			primaryHref: '/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf',
+			primaryHref: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
 			variants: [
+				{
+					label: 'CV Software & Backend · EN (PDF)',
+					hint: 'Python, Go, TypeScript/Node.js, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
+				},
+				{
+					label: 'CV Software & Backend · PT (PDF)',
+					hint: 'Python, Go, TypeScript/Node.js, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
+				},
 				{
 					label: 'CV Data & Analytics · EN (PDF)',
 					hint: 'SQL migrations, BigQuery, Airflow, GCP',
@@ -940,16 +1085,6 @@ export const site: Record<Lang, SiteCopy> = {
 					label: 'CV AI Solutions · PT (PDF)',
 					hint: 'Agentes, MCP/HITL, PostgreSQL 17, Cloud Run',
 					href: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf',
-				},
-				{
-					label: 'CV Software & Backend · PT (PDF)',
-					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
-					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
-				},
-				{
-					label: 'CV Software & Backend · EN (PDF)',
-					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
-					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
 				},
 			],
 		},

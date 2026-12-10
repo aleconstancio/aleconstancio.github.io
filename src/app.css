@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Unigrid Editorial & Technical Paper System
- * 88% neutral substrate · 9% structural cobalt blue · 3% international signal orange
+ * System Spec & Technical Paper Palette
+ * Neutral slate substrate · crisp cobalt primary · cyan-blue secondary signal
  */
 @theme inline {
 	--color-background: var(--background);
@@ -29,29 +29,29 @@
 [data-theme='light'] {
 	color-scheme: light;
 
-	--background: #F4F3EE;
-	--surface-1: #EBE9E1;
-	--surface-2: #E2DFD5;
-	--foreground: #0F172A;
-	--muted: #EBE9E1;
+	--background: #F8FAFC;
+	--surface-1: #F1F5F9;
+	--surface-2: #E2E8F0;
+	--foreground: #0B1220;
+	--muted: #F1F5F9;
 	--muted-foreground: #475569;
-	--border: #D6D3C9;
+	--border: #CBD5E1;
 	--border-strong: #94A3B8;
-	--rule: #D6D3C9;
+	--rule: #E2E8F0;
 
-	/* 9% structural blue · 3% human/signal orange */
-	--accent-blue: #1546A0;
-	--accent-blue-soft: rgba(21, 70, 160, 0.08);
-	--primary: #E8540D;
+	/* Technical cobalt & structural slate-blue */
+	--accent-blue: #1E40AF;
+	--accent-blue-soft: rgba(30, 64, 175, 0.08);
+	--primary: #1D4ED8;
 	--primary-foreground: #FFFFFF;
-	--primary-soft: rgba(232, 84, 13, 0.09);
+	--primary-soft: rgba(29, 78, 216, 0.09);
 
-	--success: #166534;
-	--success-soft: rgba(22, 101, 52, 0.08);
+	--success: #15803D;
+	--success-soft: rgba(21, 128, 61, 0.08);
 	--destructive: #B91C1C;
 	--destructive-soft: rgba(185, 28, 28, 0.08);
 
-	--overlay: rgba(15, 23, 42, 0.45);
+	--overlay: rgba(11, 18, 32, 0.48);
 	--shell-height: 3.75rem;
 	--page-gutter: clamp(1.25rem, 4vw, 3.5rem);
 	--motion-snap: 140ms;
@@ -61,28 +61,28 @@
 [data-theme='dark'] {
 	color-scheme: dark;
 
-	--background: #0A111F;
-	--surface-1: #111B2E;
-	--surface-2: #17243D;
-	--foreground: #E5ECF6;
-	--muted: #111B2E;
+	--background: #090D16;
+	--surface-1: #111827;
+	--surface-2: #1E293B;
+	--foreground: #F1F5F9;
+	--muted: #111827;
 	--muted-foreground: #94A3B8;
-	--border: #1E2D4A;
+	--border: #1E293B;
 	--border-strong: #334155;
-	--rule: #1E2D4A;
+	--rule: #1E293B;
 
-	--accent-blue: #3B82F6;
-	--accent-blue-soft: rgba(59, 130, 246, 0.14);
-	--primary: #FF5C1A;
-	--primary-foreground: #0A111F;
-	--primary-soft: rgba(255, 92, 26, 0.14);
+	--accent-blue: #60A5FA;
+	--accent-blue-soft: rgba(96, 165, 250, 0.14);
+	--primary: #3B82F6;
+	--primary-foreground: #090D16;
+	--primary-soft: rgba(59, 130, 246, 0.16);
 
 	--success: #4ADE80;
 	--success-soft: rgba(74, 222, 128, 0.12);
 	--destructive: #F87171;
 	--destructive-soft: rgba(248, 113, 113, 0.12);
 
-	--overlay: rgba(4, 8, 16, 0.76);
+	--overlay: rgba(4, 7, 13, 0.78);
 }
 
 @layer base {

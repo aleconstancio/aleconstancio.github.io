@@ -28,15 +28,25 @@ test.beforeEach(async ({ page }) => {
 	await useEnglish(page)
 })
 
-test('@smoke home renders the 3-route Unigrid shell, topography, toolbox, and no-dip transition contract', async ({ page }) => {
+test('@smoke home renders the 3-route Unigrid shell, track matrix, technical foundation, and no-dip transition contract', async ({ page }) => {
 	await page.goto('/')
 	await ready(page)
 
 	await expect(page.locator('h1')).toContainText('Alexandre Constancio')
-	await expect(page.locator('main')).toContainText('Toolbox')
+	await expect(page.locator('main')).toContainText('Software Engineer & Developer')
+	await expect(page.locator('main')).toContainText('Technical foundation')
 	await expect(page.locator('main')).toContainText('Professional experience')
 	await expect(page.locator('header nav a')).toHaveCount(3)
-	await expect(page.locator('[data-forge-core]')).toBeVisible()
+
+	const matrix = page.locator('[data-forge-matrix]')
+	await expect(matrix).toBeVisible()
+	await expect(matrix).toContainText('Backend, Full-Stack & Cloud Systems')
+	await matrix.getByRole('tab', { name: 'Data & SQL' }).click()
+	await expect(matrix).toContainText('Data Engineering, Analytics & Migrations')
+	await matrix.getByRole('tab', { name: 'AI & Automation' }).click()
+	await expect(matrix).toContainText('AI Solutions, Workflows & Human Oversight')
+	await matrix.getByRole('tab', { name: 'Software & APIs' }).click()
+
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
 	const stageName = await page.evaluate(() =>
@@ -52,13 +62,14 @@ test('@smoke home renders the 3-route Unigrid shell, topography, toolbox, and no
 	await page.screenshot({ path: 'test-results/forge-desktop.png', fullPage: true })
 })
 
-test('@smoke theme toggle switches between light paper and dark abyssal mode', async ({ page }) => {
+test('@smoke theme toggle switches between light paper and dark slate mode', async ({ page }) => {
 	await page.goto('/')
 	await ready(page)
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
 	await page.getByRole('button', { name: 'Toggle light/dark theme' }).click()
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+	await page.screenshot({ path: 'test-results/forge-desktop-dark.png', fullPage: true })
 })
 
 test('@smoke command palette navigates to projects and essays with keyboard', async ({ page }) => {
@@ -146,6 +157,8 @@ test('@smoke dossier PDF links exist and routes have zero console errors or forb
 	request,
 }) => {
 	for (const href of [
+		'/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
+		'/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
 		'/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf',
 		'/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf',
 		'/dossier/AlexandreConstancio_DataAnalyticsEngineer_EN.pdf',
@@ -166,7 +179,7 @@ test('@smoke dossier PDF links exist and routes have zero console errors or forb
 		await page.goto(route)
 		await ready(page)
 		const body = await page.locator('body').innerText()
-		expect(body).not.toMatch(/\b(vico|farol|bench|mente-mecanica)\b/i)
+		expect(body).not.toMatch(/\b(vico|farol|bench|mente-mecanica|PRODUCAO)\b/i)
 	}
 
 	await page.goto('/')

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import EssayCard from '$lib/components/EssayCard.svelte'
-	import TopoCore from '$lib/components/TopoCore.svelte'
+	import TrackMatrix from '$lib/components/TrackMatrix.svelte'
 	import { forge } from '$lib/state.svelte'
 
 	let { data } = $props()
@@ -8,7 +8,7 @@
 	const copy = $derived(forge.copy)
 	const home = $derived(copy.home)
 	const featuredProjects = $derived(
-		copy.projects.items.filter((item) => item.id === 'probat' || item.id === 'postgres-rls'),
+		copy.projects.items.filter((item) => item.id === 'postgres-rls' || item.id === 'probat'),
 	)
 	const recentEssays = $derived(data.essays[forge.lang].slice(0, 2))
 </script>
@@ -19,7 +19,7 @@
 
 <section class="hero unigrid">
 	<div class="hero__copy">
-		<p class="hero__location mono">{home.location}</p>
+		<p class="hero__location">{home.location}</p>
 		<h1 class="hero__name">{home.name}</h1>
 		<p class="hero__thesis">{home.thesis}</p>
 		<p class="hero__lede">{home.lede}</p>
@@ -30,7 +30,7 @@
 	</div>
 
 	<div class="hero__instrument">
-		<TopoCore />
+		<TrackMatrix />
 	</div>
 </section>
 
@@ -97,7 +97,7 @@
 				{#each featuredProjects as project}
 					<a class="proj-preview" href={`/projetos#${project.id}`}>
 						<div class="proj-preview__top">
-							<span class="proj-preview__status mono">{project.status}</span>
+							<span class="proj-preview__status mono">{copy.projects.statusLabels[project.status]}</span>
 							<span class="proj-preview__sub">{project.subtitle}</span>
 						</div>
 						<h3 class="proj-preview__title">{project.title}</h3>
@@ -121,6 +121,32 @@
 	</div>
 </section>
 
+<section id="curriculos" class="unigrid section">
+	<div class="contact-band">
+		<div class="contact-band__intro">
+			<h2 class="section__title">{home.contactTitle}</h2>
+			<p class="contact-band__lede">{home.contactLede}</p>
+			<div class="contact-band__links">
+				<a class="btn-primary" href="mailto:alexandreconstancio14@gmail.com">alexandreconstancio14@gmail.com</a>
+				<a class="btn-secondary" href="https://www.linkedin.com/in/alexandreconstancio/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+				<a class="btn-secondary" href="https://github.com/aleconstancio" target="_blank" rel="noreferrer">GitHub ↗</a>
+			</div>
+		</div>
+
+		<div class="contact-band__cvs">
+			<h3 class="toolbox__cat mono">{home.cvSectionTitle}</h3>
+			<div class="cv-grid">
+				{#each copy.cv.variants as cv}
+					<a class="cv-link" href={cv.href} download>
+						<span class="cv-link__label">{cv.label}</span>
+						<span class="cv-link__hint">{cv.hint}</span>
+					</a>
+				{/each}
+			</div>
+		</div>
+	</div>
+</section>
+
 <style>
 	.hero {
 		display: grid;
@@ -132,8 +158,8 @@
 	.hero__location {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.74rem;
-		letter-spacing: 0.06em;
+		font-size: 0.84rem;
+		font-weight: 500;
 	}
 
 	.hero__name {
@@ -397,9 +423,77 @@
 		line-height: 1.55;
 	}
 
+	.contact-band {
+		display: grid;
+		gap: 2rem;
+		padding-block-start: 2rem;
+		border-block-start: 1px solid var(--rule);
+	}
+
+	.contact-band__lede {
+		margin: 0.75rem 0 0;
+		max-inline-size: 54ch;
+		color: var(--muted-foreground);
+		font-size: 0.96rem;
+		line-height: 1.6;
+	}
+
+	.contact-band__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.65rem;
+		margin-block-start: 1.25rem;
+	}
+
+	.cv-grid {
+		display: grid;
+		gap: 0.55rem;
+		margin-block-start: 0.8rem;
+	}
+
+	.cv-link {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		padding: 0.7rem 0.9rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
+		text-decoration: none;
+		transition: border-color var(--motion-snap) var(--ease-technical);
+	}
+
+	.cv-link:hover {
+		border-color: var(--primary);
+	}
+
+	.cv-link__label {
+		color: var(--foreground);
+		font-size: 0.86rem;
+		font-weight: 600;
+	}
+
+	.cv-link:hover .cv-link__label {
+		color: var(--primary);
+	}
+
+	.cv-link__hint {
+		color: var(--muted-foreground);
+		font-size: 0.76rem;
+	}
+
 	@media (min-width: 860px) {
 		.hero {
-			grid-template-columns: minmax(0, 1.18fr) minmax(20rem, 0.82fr);
+			grid-template-columns: minmax(0, 1.08fr) minmax(22rem, 0.92fr);
+		}
+
+		.contact-band {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+			gap: 3rem;
+		}
+
+		.cv-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 
 		.metrics {

@@ -24,6 +24,10 @@
 	}
 
 	$effect(() => {
+		const lensParam = page.url.searchParams.get('lens')
+		if (lensParam === 'data' || lensParam === 'ai' || lensParam === 'frontend' || lensParam === 'all') {
+			activeLens = lensParam
+		}
 		const hash = page.url.hash.replace(/^#/, '')
 		if (hash) {
 			openIds = { ...openIds, [hash]: true }
@@ -62,7 +66,7 @@
 			<article id={item.id} class="adr">
 				<div class="adr__summary">
 					<div class="adr__meta">
-						<span class="status-tag mono" data-status={item.status}>{item.status}</span>
+						<span class="status-tag mono" data-status={item.status}>{proj.statusLabels[item.status]}</span>
 						<span class="adr__subtitle">{item.subtitle}</span>
 						{#if item.repo}
 							<a class="adr__repo mono" href={item.repo} target="_blank" rel="noreferrer">
