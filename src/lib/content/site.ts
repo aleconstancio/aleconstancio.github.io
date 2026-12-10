@@ -222,9 +222,9 @@ export const site: Record<Lang, SiteCopy> = {
 			thesis:
 				'Engenharia de dados, soluções de IA auditáveis e software fullstack — transformando regras operacionais complexas em sistemas legíveis.',
 			lede:
-				'Quatro anos em produção migrando 100+ bases de ERPs SQL Server na EasyDental, estruturando pipelines BigQuery e Airflow na ManejeBem (Prêmio TOP ONE) e arquitetando sistemas PostgreSQL 17, interfaces SvelteKit/Three.js e ferramentas open-source.',
+				'Cinco anos em produção migrando 100+ bases de ERPs SQL Server na EasyDental, estruturando pipelines BigQuery e Airflow na ManejeBem (Prêmio TOP ONE) e arquitetando sistemas PostgreSQL 17, backends Go/Python, interfaces SvelteKit/Three.js e ferramentas open-source.',
 			stats: [
-				{ value: '4+ anos', label: 'Em produção (dados, SQL e software)' },
+				{ value: '5 anos', label: 'Em produção (software, dados e SQL)' },
 				{ value: '100+ bases', label: 'ERPs SQL Server migrados com integridade' },
 				{ value: '4–8 devs', label: 'Liderança como Scrum Master (TOP ONE)' },
 				{ value: 'UNIVESP', label: 'Eng. da Computação (2025–2030)' },
@@ -255,13 +255,13 @@ export const site: Record<Lang, SiteCopy> = {
 				'Bacharelado em Engenharia da Computação — UNIVESP (Ago 2025 – Dez 2030, remoto) · Português Nativo · Inglês Fluente (EFSET Certified)',
 			contactTitle: 'Contato assíncrono',
 			contactLede:
-				'Disponível para posição fixa remota em Engenharia de Dados / Analytics ou Soluções de IA, e consultoria PJ sob escopo.',
+				'Disponível para posição fixa remota em Engenharia de Software (Python/Go/TS), Engenharia de Dados / Analytics ou Soluções de IA, e projetos PJ sob escopo.',
 		},
 		timeline: [
 			{
 				id: '2026',
-				company: 'Consultoria Independente',
-				role: 'Engenheiro de Dados & Soluções de IA',
+				company: 'Projetos & Consultoria',
+				role: 'Engenheiro de Software, Dados & IA',
 				period: 'JAN 2026 — ATUAL',
 				location: 'Remoto · São Carlos, SP',
 				summary:
@@ -546,6 +546,16 @@ export const site: Record<Lang, SiteCopy> = {
 					hint: 'AI workflows, MCP/HITL, PostgreSQL 17, Cloud Run',
 					href: '/dossier/AlexandreConstancio_AISolutionsEngineer_EN.pdf',
 				},
+				{
+					label: 'CV Software & Backend · PT (PDF)',
+					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
+				},
+				{
+					label: 'CV Software & Backend · EN (PDF)',
+					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
+				},
 			],
 		},
 		footer: {
@@ -607,9 +617,9 @@ export const site: Record<Lang, SiteCopy> = {
 			thesis:
 				'Data engineering, auditable AI solutions, and fullstack software — turning complex operational rules into legible systems.',
 			lede:
-				'Four years in production migrating 100+ SQL Server ERP databases at EasyDental, building BigQuery and Airflow pipelines at ManejeBem (TOP ONE award), and architecting PostgreSQL 17 systems, SvelteKit/Three.js interfaces, and open-source tools.',
+				'Five years in production migrating 100+ SQL Server ERP databases at EasyDental, building BigQuery and Airflow pipelines at ManejeBem (TOP ONE award), and architecting PostgreSQL 17 systems, Go/Python backends, SvelteKit/Three.js interfaces, and open-source tools.',
 			stats: [
-				{ value: '4+ years', label: 'In production (data, SQL & software)' },
+				{ value: '5 years', label: 'In production (software, data & SQL)' },
 				{ value: '100+ DBs', label: 'SQL Server ERPs migrated with integrity' },
 				{ value: '4–8 devs', label: 'Led as Scrum Master (TOP ONE)' },
 				{ value: 'UNIVESP', label: 'B.Sc. Computer Engineering (2025–2030)' },
@@ -640,13 +650,13 @@ export const site: Record<Lang, SiteCopy> = {
 				'B.Sc. in Computer Engineering — UNIVESP (Aug 2025 – Dec 2030, remote) · Portuguese Native · English Fluent (EFSET Certified)',
 			contactTitle: 'Asynchronous contact',
 			contactLede:
-				'Available for full-time remote roles in Data / Analytics Engineering or AI Solutions, plus scoped PJ engagements.',
+				'Available for full-time remote roles in Software Engineering (Python/Go/TS), Data / Analytics Engineering, or AI Solutions, plus scoped PJ engagements.',
 		},
 		timeline: [
 			{
 				id: '2026',
-				company: 'Independent Consulting',
-				role: 'Data & AI Solutions Engineer',
+				company: 'Independent Projects & Consulting',
+				role: 'Software, Data & AI Engineer',
 				period: 'JAN 2026 — PRESENT',
 				location: 'Remote · São Carlos, SP',
 				summary:
@@ -930,6 +940,16 @@ export const site: Record<Lang, SiteCopy> = {
 					label: 'CV AI Solutions · PT (PDF)',
 					hint: 'Agentes, MCP/HITL, PostgreSQL 17, Cloud Run',
 					href: '/dossier/AlexandreConstancio_AISolutionsEngineer_PT.pdf',
+				},
+				{
+					label: 'CV Software & Backend · PT (PDF)',
+					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_PT.pdf',
+				},
+				{
+					label: 'CV Software & Backend · EN (PDF)',
+					hint: 'Python, Go, TypeScript/SvelteKit, PostgreSQL 17, Cloud Run',
+					href: '/dossier/AlexandreConstancio_SoftwareBackendEngineer_EN.pdf',
 				},
 			],
 		},
