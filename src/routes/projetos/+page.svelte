@@ -1,17 +1,21 @@
 <script lang="ts">
 	import { page } from '$app/state'
+	import FilterBar from '$lib/components/FilterBar.svelte'
+	import Infobox from '$lib/components/Infobox.svelte'
 	import MagiModule from '$lib/components/MagiModule.svelte'
 	import MyceliumProbe from '$lib/components/MyceliumProbe.svelte'
 	import ProbatSandbox from '$lib/components/ProbatSandbox.svelte'
+	import { essaysFor } from '$lib/content/essays'
 	import type { ProjectLens, ProjectRecord } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
 
-	const lenses: ProjectLens[] = ['all', 'data', 'ai', 'frontend']
+	const lenses: ProjectLens[] = ['all', 'product', 'data', 'ai']
 	const copy = $derived(forge.copy)
 	const proj = $derived(copy.projects)
+	const allEssays = $derived(essaysFor(forge.lang))
 
 	let activeLens = $state<ProjectLens>('all')
-	let openIds = $state<Record<string, boolean>>({})
+	let openIds = $state<Record<string, boolean>>({ probat: true })
 
 	function matchesLens(item: ProjectRecord): boolean {
 		return activeLens === 'all' || item.lenses.includes(activeLens)
@@ -25,7 +29,7 @@
 
 	$effect(() => {
 		const lensParam = page.url.searchParams.get('lens')
-		if (lensParam === 'data' || lensParam === 'ai' || lensParam === 'frontend' || lensParam === 'all') {
+		if (lensParam === 'product' || lensParam === 'data' || lensParam === 'ai' || lensParam === 'all') {
 			activeLens = lensParam
 		}
 		const hash = page.url.hash.replace(/^#/, '')
@@ -37,75 +41,61 @@
 
 <svelte:head>
 	<title>{proj.title} — {copy.meta.title}</title>
-	<meta name="description" content={proj.lede} />
+	<meta name="description" content={proj.subtitle} />
 </svelte:head>
 
 <section class="page unigrid">
-	<header class="page__head">
-		<h1 class="page__title">{proj.title}</h1>
-		<p class="page__lede">{proj.lede}</p>
+	<header class="page__header">
+		<h1 class="page__title serif">{proj.title}</h1>
+		<p class="page__subtitle">{proj.subtitle}</p>
+		<p class="hatnote">{proj.hatnote}</p>
 
-		<div class="lens-bar" role="group" aria-label={forge.lang === 'pt' ? 'Filtro por categoria' : 'Filter by category'}>
-			{#each lenses as lens}
-				<button
-					type="button"
-					class="lens-btn"
-					class:lens-btn--active={activeLens === lens}
-					aria-pressed={activeLens === lens}
-					onclick={() => (activeLens = lens)}
-				>
-					{proj.filters[lens]}
-				</button>
-			{/each}
+		<div class="page__controls">
+			<FilterBar
+				options={lenses}
+				labels={proj.filters}
+				value={activeLens}
+				ariaLabel={forge.lang === 'pt' ? 'Filtro por categoria' : 'Filter by category'}
+				onChange={(next) => (activeLens = next)}
+			/>
+
+			<nav class="jump-bar mono" aria-label={proj.jumpLabel}>
+				<span class="jump-bar__label">{proj.jumpLabel}</span>
+				{#each filteredItems as item, idx}
+					<a class="wikilink" href={`#${item.id}`} onclick={() => (openIds = { ...openIds, [item.id]: true })}>
+						{item.shortName}
+					</a>
+					{#if idx < filteredItems.length - 1}
+						<span aria-hidden="true">·</span>
+					{/if}
+				{/each}
+			</nav>
 		</div>
 	</header>
 
-	<div class="adr-list">
+	<div class="entry-list">
 		{#each filteredItems as item}
 			{@const expanded = Boolean(openIds[item.id])}
-			<article id={item.id} class="adr">
-				<div class="adr__summary">
-					<div class="adr__meta">
-						<span class="status-tag mono" data-status={item.status}>{proj.statusLabels[item.status]}</span>
-						<span class="adr__subtitle">{item.subtitle}</span>
-						{#if item.repo}
-							<a class="adr__repo mono" href={item.repo} target="_blank" rel="noreferrer">
-								{proj.adrLabels.repo} ↗
-							</a>
-						{/if}
-					</div>
-					<div class="adr__title-row">
-						<h2 class="adr__title">{item.title}</h2>
-						<button
-							type="button"
-							class="adr__toggle mono"
-							aria-expanded={expanded}
-							onclick={() => toggleAdr(item.id)}
-						>
-							{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}
-						</button>
-					</div>
-					<p class="adr__thesis">{item.thesis}</p>
-					<p class="adr__stack mono">{item.stack.join(' · ')}</p>
-				</div>
-
-				{#if expanded}
-					<div class="adr__detail">
-						<div class="adr__cols">
-							<div>
-								<h3 class="adr__label mono">{proj.adrLabels.constraint}</h3>
-								<p class="adr__text">{item.constraint}</p>
-							</div>
-							<div>
-								<h3 class="adr__label mono">{proj.adrLabels.outcome}</h3>
-								<p class="adr__text">{item.outcome}</p>
-							</div>
+			<article id={item.id} class="wiki-entry">
+				<div class="wiki-entry__grid">
+					<div class="wiki-entry__main">
+						<div class="wiki-entry__title-row">
+							<h2 class="wiki-entry__title serif">{item.title}</h2>
+							<button
+								type="button"
+								class="wiki-entry__toggle mono"
+								aria-expanded={expanded}
+								onclick={() => toggleAdr(item.id)}
+							>
+								{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}
+							</button>
 						</div>
+						<p class="wiki-entry__thesis">{item.thesis}</p>
 
-						<div class="adr__flow-block">
-							<div class="adr__flow-head">
-								<h3 class="adr__label mono">{proj.adrLabels.flow}</h3>
-								<div class="adr__legend mono">
+						<div class="adr-flow-block">
+							<div class="adr-flow-head">
+								<h3 class="adr-label mono">{proj.adrLabels.flow}</h3>
+								<div class="adr-legend mono">
 									<span class="legend-tech">■ {proj.adrLabels.techNode}</span>
 									<span class="legend-human">■ {proj.adrLabels.humanNode}</span>
 								</div>
@@ -120,27 +110,86 @@
 							</div>
 						</div>
 
-						<div>
-							<h3 class="adr__label mono">{proj.adrLabels.decisions}</h3>
-							<ul class="adr__decisions">
-								{#each item.decisions as dec}
-									<li>{dec}</li>
-								{/each}
-							</ul>
-						</div>
+						{#if expanded}
+							<div class="adr-body">
+								<div>
+									<h3 class="adr-label mono">{proj.adrLabels.constraint}</h3>
+									<p class="adr-text">{item.constraint}</p>
+								</div>
 
+								<div>
+									<h3 class="adr-label mono">{proj.adrLabels.decisions}</h3>
+									<ul class="adr-decisions">
+										{#each item.decisions as dec}
+											<li>{dec}</li>
+										{/each}
+									</ul>
+								</div>
+
+								<div>
+									<h3 class="adr-label mono">{proj.adrLabels.outcome}</h3>
+									<p class="adr-text">{item.outcome}</p>
+								</div>
+							</div>
+						{/if}
+					</div>
+
+					<aside class="wiki-entry__infobox">
+						<Infobox
+							title={item.shortName}
+							badge={proj.statusLabels[item.status]}
+							badgeStatus={item.status}
+						>
+							<dl class="infobox__rows">
+								<div class="infobox__row">
+									<dt>{proj.adrLabels.scope}</dt>
+									<dd>{item.subtitle}</dd>
+								</div>
+								<div class="infobox__row">
+									<dt>{proj.adrLabels.stack}</dt>
+									<dd class="mono infobox__stack">{item.stack.join(' · ')}</dd>
+								</div>
+								{#if item.demoTag}
+									<div class="infobox__row">
+										<dt>{proj.adrLabels.proof}</dt>
+										<dd class="mono infobox__live">● {item.demoTag}</dd>
+									</div>
+								{/if}
+								{#if item.repo}
+									<div class="infobox__row">
+										<dt>{proj.adrLabels.source}</dt>
+										<dd>
+											<a class="wikilink mono" href={item.repo} target="_blank" rel="noreferrer">
+												{proj.adrLabels.repo} ↗
+											</a>
+										</dd>
+									</div>
+								{/if}
+								{#each [allEssays.filter((e) => e.projects.includes(item.id))] as linkedEssays}
+									{#if linkedEssays.length > 0}
+										<div class="infobox__row">
+											<dt>{proj.adrLabels.relatedEssays}</dt>
+											<dd>
+												{#each linkedEssays as essay, eIdx}
+													<a class="wikilink" href={`/ensaios/${essay.slug}`}>{essay.title}</a>{#if eIdx < linkedEssays.length - 1}<br />{/if}
+												{/each}
+											</dd>
+										</div>
+									{/if}
+								{/each}
+							</dl>
+						</Infobox>
+					</aside>
+				</div>
+
+				{#if expanded && item.demo}
+					<div class="wiki-entry__sandbox">
 						{#if item.demo === 'probat'}
-							<div class="adr__demo">
-								<ProbatSandbox />
-							</div>
+							<ProbatSandbox />
 						{:else if item.demo === 'magi'}
-							<div class="adr__demo">
-								<MagiModule />
-							</div>
+							<MagiModule />
 						{:else if item.demo === 'mycelium'}
-							<div class="adr__demo">
-								<MyceliumProbe />
-							</div>
+							<MyceliumProbe />
 						{/if}
 					</div>
 				{/if}
@@ -151,197 +200,152 @@
 
 <style>
 	.page {
-		padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+		padding-block: clamp(2rem, 4.5vw, 3.25rem) 0;
 	}
 
-	.page__head {
-		max-inline-size: 64rem;
+	.page__header {
+		padding-block-end: 1.1rem;
+		border-block-end: 1px solid var(--border);
 	}
 
 	.page__title {
 		margin: 0;
-		font-size: clamp(2.2rem, 4.8vw, 3.4rem);
-		font-weight: 600;
-		letter-spacing: -0.03em;
+		font-size: clamp(2.1rem, 4.2vw, 2.95rem);
+		font-weight: 400;
+		letter-spacing: -0.025em;
+		line-height: 1.08;
 	}
 
-	.page__lede {
-		margin: 0.9rem 0 0;
-		max-inline-size: 58ch;
+	.page__subtitle {
+		margin: 0.3rem 0 0;
 		color: var(--muted-foreground);
-		font-size: 1.02rem;
-		line-height: 1.6;
+		font-size: 0.86rem;
 	}
 
-	.lens-bar {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		margin-block-start: 1.75rem;
-		padding-block: 1rem;
-		border-block: 1px solid var(--rule);
-	}
-
-	.lens-btn {
-		padding: 0.35rem 0.8rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-xs);
-		background: var(--surface-1);
-		color: var(--muted-foreground);
-		font-size: 0.84rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition: border-color var(--motion-snap), color var(--motion-snap), background-color var(--motion-snap);
-	}
-
-	.lens-btn:hover {
-		border-color: var(--accent-blue);
-		color: var(--foreground);
-	}
-
-	.lens-btn--active {
-		border-color: var(--accent-blue);
-		background: var(--accent-blue);
-		color: #FFFFFF;
-	}
-
-	.adr-list {
-		display: grid;
-		border-block-end: 1px solid var(--rule);
-	}
-
-	.adr {
-		padding-block: 1.75rem;
-		border-block-start: 1px solid var(--rule);
-		scroll-margin-block-start: calc(var(--shell-height) + 1rem);
-	}
-
-	.adr__meta {
+	.page__controls {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.6rem;
+		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
+		margin-block-start: 1.25rem;
+		padding-block-start: 0.9rem;
+		border-block-start: 1px solid var(--rule);
 	}
 
-	.status-tag {
-		padding: 0.12rem 0.45rem;
+	.jump-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.72rem;
+		color: var(--muted-foreground);
+	}
+
+	.jump-bar__label {
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.entry-list {
+		display: grid;
+	}
+
+	.wiki-entry {
+		padding-block: 1.9rem;
+		border-block-end: 1px solid var(--rule);
+		scroll-margin-block-start: calc(var(--shell-height) + 1rem);
+	}
+
+	.wiki-entry__grid {
+		display: grid;
+		gap: 1.5rem 2.5rem;
+		align-items: start;
+	}
+
+	.wiki-entry__title-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 0.5rem 1.25rem;
+	}
+
+	.wiki-entry__title {
+		margin: 0;
+		font-size: clamp(1.38rem, 2.2vw, 1.7rem);
+		font-weight: 500;
+		letter-spacing: -0.018em;
+		line-height: 1.2;
+	}
+
+	.wiki-entry__toggle {
+		padding: 0.24rem 0.6rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		background: var(--surface-1);
-		color: var(--accent-blue);
-		font-size: 0.6875rem;
-		letter-spacing: 0.04em;
+		background: transparent;
+		color: var(--foreground);
+		font-size: 0.7rem;
+		cursor: pointer;
+		transition: border-color var(--motion-snap), color var(--motion-snap);
 	}
 
-	.status-tag[data-status='CONSTRUCAO'] {
+	.wiki-entry__toggle:hover {
 		border-color: var(--primary);
 		color: var(--primary);
 	}
 
-	.adr__subtitle {
-		color: var(--muted-foreground);
-		font-size: 0.85rem;
-	}
-
-	.adr__repo {
-		margin-inline-start: auto;
-		color: var(--accent-blue);
-		font-size: 0.78rem;
-		text-decoration: none;
-	}
-
-	.adr__repo:hover {
-		text-decoration: underline;
-	}
-
-	.adr__title-row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 0.75rem 1.5rem;
-		margin-block-start: 0.65rem;
-	}
-
-	.adr__title {
-		margin: 0;
-		font-size: 1.35rem;
-		font-weight: 600;
-		letter-spacing: -0.02em;
-	}
-
-	.adr__toggle {
-		padding: 0.28rem 0.65rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-xs);
-		background: var(--surface-1);
+	.wiki-entry__thesis {
+		margin: 0.55rem 0 0;
+		max-inline-size: 62ch;
 		color: var(--foreground);
-		font-size: 0.74rem;
-		cursor: pointer;
+		font-size: 0.95rem;
+		line-height: 1.64;
 	}
 
-	.adr__toggle:hover {
-		border-color: var(--accent-blue);
-		color: var(--accent-blue);
+	.adr-flow-block {
+		margin-block-start: 1rem;
+		padding-block-start: 0.8rem;
+		border-block-start: 1px solid var(--rule);
+		max-inline-size: 62ch;
 	}
 
-	.adr__thesis {
-		margin: 0.6rem 0 0;
-		max-inline-size: 68ch;
-		color: var(--foreground);
-		font-size: 0.98rem;
-		line-height: 1.58;
-	}
-
-	.adr__stack {
-		margin: 0.65rem 0 0;
-		color: var(--muted-foreground);
-		font-size: 0.76rem;
-	}
-
-	.adr__detail {
+	.adr-body {
 		display: grid;
-		gap: 1.4rem;
-		margin-block-start: 1.4rem;
-		padding: 1.35rem;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-xs);
-		background: var(--surface-1);
+		gap: 1.15rem;
+		margin-block-start: 1.25rem;
+		padding-block-start: 1.1rem;
+		border-block-start: 1px solid var(--rule);
+		max-inline-size: 62ch;
 	}
 
-	.adr__cols {
-		display: grid;
-		gap: 1.2rem 2rem;
-	}
-
-	.adr__label {
-		margin: 0 0 0.45rem;
+	.adr-label {
+		margin: 0 0 0.35rem;
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		letter-spacing: 0.05em;
+		font-size: 0.68rem;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
 
-	.adr__text {
+	.adr-text {
 		margin: 0;
 		color: var(--foreground);
-		font-size: 0.94rem;
-		line-height: 1.58;
+		font-size: 0.91rem;
+		line-height: 1.62;
 	}
 
-	.adr__flow-head {
+	.adr-flow-head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.5rem 1rem;
-		margin-block-end: 0.55rem;
+		gap: 0.4rem 1rem;
+		margin-block-end: 0.45rem;
 	}
 
-	.adr__legend {
+	.adr-legend {
 		display: flex;
-		gap: 0.9rem;
-		font-size: 0.72rem;
+		gap: 0.85rem;
+		font-size: 0.68rem;
 	}
 
 	.legend-tech {
@@ -356,17 +360,17 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.45rem;
+		gap: 0.4rem;
 	}
 
 	.flow-node {
-		padding: 0.4rem 0.7rem;
+		padding: 0.34rem 0.62rem;
 		border: 1px solid var(--accent-blue);
 		border-radius: var(--radius-xs);
 		background: var(--background);
 		color: var(--accent-blue);
 		font-family: var(--font-mono);
-		font-size: 0.76rem;
+		font-size: 0.72rem;
 		font-weight: 500;
 	}
 
@@ -378,27 +382,43 @@
 
 	.flow-arrow {
 		color: var(--muted-foreground);
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 	}
 
-	.adr__decisions {
+	.adr-decisions {
 		display: grid;
-		gap: 0.4rem;
+		gap: 0.35rem;
 		margin: 0;
 		padding-inline-start: 1.15rem;
+		list-style: disc;
 		color: var(--foreground);
-		font-size: 0.92rem;
-		line-height: 1.55;
+		font-size: 0.9rem;
+		line-height: 1.58;
 	}
 
-	.adr__demo {
-		padding-block-start: 1.25rem;
-		border-block-start: 1px solid var(--rule);
+	.infobox__stack {
+		font-size: 0.72rem !important;
+		line-height: 1.5;
 	}
 
-	@media (min-width: 780px) {
-		.adr__cols {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+	.infobox__live {
+		color: var(--primary) !important;
+		font-size: 0.74rem !important;
+		font-weight: 500;
+	}
+
+	.wiki-entry__sandbox {
+		margin-block-start: 1.4rem;
+		padding: 1.25rem;
+		border: 1px solid var(--border);
+		border-inline-start: 2px solid var(--primary);
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
+	}
+
+	@media (min-width: 860px) {
+		.wiki-entry__grid {
+			grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 21rem);
 		}
 	}
 </style>

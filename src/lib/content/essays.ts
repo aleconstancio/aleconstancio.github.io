@@ -1,6 +1,24 @@
 import type { Lang } from './site'
 
-export type EssayAxis = 'data' | 'ai' | 'design'
+export type EssayAxis = 'software' | 'data' | 'ai' | 'systems'
+export type EssayKind = 'essay' | 'note' | 'anatomy'
+export type EssayMaturity = 'stable' | 'maturing'
+export type EssayMocId = 'contracts' | 'ethics' | 'governance'
+
+export const ESSAY_TAGS = [
+	'contracts',
+	'consistency',
+	'ontology',
+	'entropy',
+	'human-agency',
+	'privacy',
+	'cybernetics',
+	'governance',
+	'interfaces',
+	'verifiability',
+] as const
+
+export type EssayTag = (typeof ESSAY_TAGS)[number]
 
 export interface EssayMeta {
 	slug: string
@@ -9,7 +27,10 @@ export interface EssayMeta {
 	summary: string
 	date: string
 	axis: EssayAxis
-	tags: string[]
+	kind: EssayKind
+	maturity: EssayMaturity
+	mocs: EssayMocId[]
+	tags: EssayTag[]
 	linksTo: string[]
 	projects: string[]
 	note: string
@@ -59,17 +80,17 @@ function estimateMinutes(markdown: string): number {
 }
 
 function defaultAxisFor(slug: string): EssayAxis {
-	if (slug.includes('esquema')) return 'data'
-	if (slug.includes('probat') || slug.includes('orcamento')) return 'ai'
-	return 'design'
+	if (slug.includes('esquema') || slug.includes('ontologias')) return 'data'
+	if (slug.includes('probat') || slug.includes('orcamento') || slug.includes('etica')) return 'ai'
+	if (slug.includes('codigo') || slug.includes('isomorfismo')) return 'systems'
+	return 'software'
 }
 
-function defaultProjectsFor(slug: string): string[] {
-	if (slug.includes('esquema')) return ['postgres-rls', 'probat']
-	if (slug.includes('probat')) return ['probat', 'postgres-rls']
-	if (slug.includes('orcamento')) return ['magi']
-	return ['mycelium', 'forge']
-}
+const VALID_TAGS = new Set<string>(ESSAY_TAGS)
+const VALID_AXES = new Set<string>(['software', 'data', 'ai', 'systems'])
+const VALID_KINDS = new Set<string>(['essay', 'note', 'anatomy'])
+const VALID_MATURITY = new Set<string>(['stable', 'maturing'])
+const VALID_MOCS = new Set<string>(['contracts', 'ethics', 'governance'])
 
 function toRecord(path: string, source: string): EssayRecord {
 	const { data, body } = parseFrontmatter(source)
@@ -82,11 +103,17 @@ function toRecord(path: string, source: string): EssayRecord {
 			.replace(/\.md$/, '') ||
 		''
 	const lang: Lang = data.lang === 'en' ? 'en' : 'pt'
-	const rawAxis = data.axis as EssayAxis | undefined
-	const axis: EssayAxis =
-		rawAxis === 'data' || rawAxis === 'ai' || rawAxis === 'design'
-			? rawAxis
-			: defaultAxisFor(slug)
+	const axis: EssayAxis = VALID_AXES.has(data.axis || '')
+		? (data.axis as EssayAxis)
+		: defaultAxisFor(slug)
+	const kind: EssayKind = VALID_KINDS.has(data.kind || '')
+		? (data.kind as EssayKind)
+		: 'essay'
+	const maturity: EssayMaturity = VALID_MATURITY.has(data.maturity || '')
+		? (data.maturity as EssayMaturity)
+		: 'stable'
+	const tags = parseInlineArray(data.tags || '').filter((t): t is EssayTag => VALID_TAGS.has(t))
+	const mocs = parseInlineArray(data.mocs || '').filter((m): m is EssayMocId => VALID_MOCS.has(m))
 	const projects = parseInlineArray(data.projects || '')
 	return {
 		slug,
@@ -95,9 +122,12 @@ function toRecord(path: string, source: string): EssayRecord {
 		summary: data.summary || '',
 		date: data.date || '2026-01-01',
 		axis,
-		tags: parseInlineArray(data.tags || ''),
+		kind,
+		maturity,
+		mocs,
+		tags,
 		linksTo: parseInlineArray(data.linksTo || ''),
-		projects: projects.length > 0 ? projects : defaultProjectsFor(slug),
+		projects,
 		note: data.note || '',
 		minutes: estimateMinutes(body),
 		markdown: body,

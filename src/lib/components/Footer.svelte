@@ -1,92 +1,79 @@
 <script lang="ts">
-	import Seal from '$lib/brand/Seal.svelte'
+	import { CONTACT } from '$lib/content/profile'
 	import { forge } from '$lib/state.svelte'
 
 	const copy = $derived(forge.copy)
 </script>
 
-<footer class="footer">
-	<div class="footer__inner unigrid">
-		<div class="footer__left">
-			<div class="footer__brand">
-				<Seal size={20} monochrome title="Alexandre Constancio" />
-				<span class="footer__name">Alexandre Constancio</span>
-			</div>
-			<p class="footer__meta mono">
-				<span>{copy.footer.location}</span>
-				<span>·</span>
-				<span>{copy.footer.education}</span>
-				<span>·</span>
-				<span>{copy.footer.languages}</span>
-			</p>
-		</div>
-
-		<nav class="footer__links" aria-label={forge.lang === 'pt' ? 'Contato assíncrono' : 'Asynchronous contact'}>
-			<a href="mailto:alexandreconstancio14@gmail.com">alexandreconstancio14@gmail.com</a>
-			<a href="https://github.com/aleconstancio" target="_blank" rel="noreferrer">GitHub ↗</a>
-			<a href="https://www.linkedin.com/in/alexandreconstancio/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-			<a href="/rss.xml" target="_blank" rel="noreferrer">RSS ↗</a>
+<footer class="footer unigrid">
+	<div class="footer__top">
+		<p class="footer__colophon mono">{copy.footer.colophon}</p>
+		<nav class="footer__links mono" aria-label={forge.lang === 'pt' ? 'Links externos' : 'External links'}>
+			<a class="footer__email" href={CONTACT.mailto}>{CONTACT.email}</a>
+			<span aria-hidden="true">·</span>
+			<a class="wikilink" href={CONTACT.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+			<span aria-hidden="true">·</span>
+			<a class="wikilink" href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+			<span aria-hidden="true">·</span>
+			<a class="wikilink" href={CONTACT.rss} target="_blank" rel="noreferrer">RSS ↗</a>
 		</nav>
 	</div>
-	<p class="footer__rights unigrid mono">{copy.footer.rights}</p>
+
+	<div class="footer__bottom mono">
+		<div class="footer__pdfs">
+			<span>{copy.footer.resumesLabel}</span>
+			{#each copy.dossier.tracks as track, idx}
+				<span>
+					{track.title} (<a class="wikilink" href={track.enHref} download>EN</a>/<a class="wikilink" href={track.ptHref} download>PT</a>)
+				</span>
+				{#if idx < copy.dossier.tracks.length - 1}
+					<span aria-hidden="true">·</span>
+				{/if}
+			{/each}
+		</div>
+		<span>{copy.footer.rights}</span>
+	</div>
 </footer>
 
 <style>
 	.footer {
-		margin-block-start: clamp(4rem, 7vw, 6rem);
-		padding-block: 2rem 1.8rem;
+		margin-block-start: clamp(3.5rem, 6vw, 5rem);
+		padding-block: 1.5rem 2.25rem;
 		border-block-start: 1px solid var(--rule);
-		background: var(--surface-1);
+		display: grid;
+		gap: 0.7rem;
 	}
 
-	.footer__inner {
+	.footer__top,
+	.footer__bottom {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: start;
+		align-items: baseline;
 		justify-content: space-between;
-		gap: 1.5rem 2.5rem;
-	}
-
-	.footer__brand {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		color: var(--foreground);
-	}
-
-	.footer__name {
-		font-size: 0.92rem;
-		font-weight: 600;
-	}
-
-	.footer__meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem 0.6rem;
-		margin: 0.55rem 0 0;
-		color: var(--muted-foreground);
-		font-size: 0.74rem;
-	}
-
-	.footer__links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.65rem 1.25rem;
-		font-size: 0.86rem;
-	}
-
-	.footer__links a {
-		color: var(--accent-blue);
-		text-decoration: none;
-	}
-
-	.footer__links a:hover {
-		text-decoration: underline;
-	}
-
-	.footer__rights {
-		margin: 1.4rem auto 0;
+		gap: 0.5rem 1.5rem;
 		color: var(--muted-foreground);
 		font-size: 0.72rem;
+	}
+
+	.footer__colophon {
+		margin: 0;
+	}
+
+	.footer__links,
+	.footer__pdfs {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.55rem;
+	}
+
+	.footer__email {
+		color: var(--primary);
+		text-decoration: none;
+		font-weight: 500;
+	}
+
+	.footer__email:hover {
+		text-decoration: underline;
 	}
 </style>

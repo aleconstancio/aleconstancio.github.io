@@ -5,6 +5,9 @@ default: verify
 install:
     bun install
 
+unit:
+    bun test src/
+
 check:
     bun run check
 
@@ -14,6 +17,6 @@ build:
 test:
     bun run test
 
-verify: check build test
+verify: unit check build test
 
 ci: verify

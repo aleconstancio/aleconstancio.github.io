@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <style>
-    .leg { stroke: #0B1220; }
-    .arc { stroke: #1E40AF; }
-    .pin { fill: #0284C7; }
+    .leg { stroke: #111317; }
+    .arc { stroke: #1B4BD1; }
+    .pin { fill: #C44314; }
     @media (prefers-color-scheme: dark) {
-      .leg { stroke: #F1F5F9; }
-      .arc { stroke: #60A5FA; }
-      .pin { fill: #38BDF8; }
+      .leg { stroke: #F2F1EC; }
+      .arc { stroke: #73A7FF; }
+      .pin { fill: #F27842; }
     }
   </style>
   <path class="leg" d="M10.7 6.7L4.8 19.8" stroke-width="2.4" stroke-linecap="square"/>

@@ -6,9 +6,9 @@
 </script>
 
 <section class="unigrid error">
-	<h1 class="error__title">{err.title}</h1>
+	<h1 class="error__title serif">{err.title}</h1>
 	<p class="error__body"><code>{page.url.pathname}</code> {err.body}</p>
-	<a class="btn-primary" href="/">{err.back}</a>
+	<a class="btn-ink" href="/">{err.back}</a>
 </section>
 
 <style>
@@ -18,9 +18,9 @@
 
 	.error__title {
 		margin: 0;
-		font-size: clamp(2rem, 4.5vw, 3.2rem);
-		font-weight: 600;
-		letter-spacing: -0.03em;
+		font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+		font-weight: 400;
+		letter-spacing: -0.025em;
 	}
 
 	.error__body {

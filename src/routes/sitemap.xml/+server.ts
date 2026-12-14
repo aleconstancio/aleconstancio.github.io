@@ -1,4 +1,5 @@
 import { essaySlugs } from '$lib/content/essays'
+import { SITE_ORIGIN } from '$lib/content/site'
 import type { RequestHandler } from './$types'
 
 export const prerender = true
@@ -7,7 +8,7 @@ export const GET: RequestHandler = () => {
 	const pages = ['/', '/projetos/', '/ensaios/']
 	const essays = essaySlugs.map((slug) => `/ensaios/${slug}/`)
 	const urls = [...pages, ...essays]
-		.map((path) => `	<url><loc>https://aleconstancio.github.io${path}</loc></url>`)
+		.map((path) => `	<url><loc>${SITE_ORIGIN}${path}</loc></url>`)
 		.join('\n')
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>

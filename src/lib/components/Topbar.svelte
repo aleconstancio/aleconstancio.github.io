@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { page } from '$app/state'
 	import Seal from '$lib/brand/Seal.svelte'
 	import { forge } from '$lib/state.svelte'
-	import { page } from '$app/state'
 
 	const copy = $derived(forge.copy)
 	const isPt = $derived(forge.lang === 'pt')
@@ -36,8 +36,8 @@
 <header class="topbar">
 	<div class="topbar__inner unigrid">
 		<a class="brand" href="/" aria-label="Alexandre Constancio">
-			<Seal size={22} title="Alexandre Constancio" />
-			<span class="brand__name">Alexandre Constancio</span>
+			<Seal size={20} title="Alexandre Constancio" />
+			<span class="brand__name serif">Alexandre Constancio</span>
 		</a>
 
 		<nav class="nav" aria-label={isPt ? 'Navegação principal' : 'Primary navigation'}>
@@ -99,10 +99,6 @@
 				<kbd>⌘K</kbd>
 			</button>
 
-			<a class="tool-cv" href={copy.cv.primaryHref} download>
-				{copy.actions.downloadCv}
-			</a>
-
 			<button
 				type="button"
 				class="tool tool--menu"
@@ -124,14 +120,18 @@
 					href={link.href}
 					onclick={() => (menuOpen = false)}
 				>
-					<span>{link.label}</span>
-					<span aria-hidden="true">→</span>
+					<span class="serif">{link.label}</span>
+					<span class="mono" aria-hidden="true">→</span>
 				</a>
 			{/each}
-			<a class="mobile-nav__link mobile-nav__cv" href={copy.cv.primaryHref} download>
-				<span>{copy.actions.downloadCv} (PDF)</span>
-				<span aria-hidden="true">↓</span>
-			</a>
+			<div class="mobile-nav__pdfs mono">
+				<span>{copy.footer.resumesLabel}</span>
+				{#each copy.dossier.tracks as track}
+					<span>
+						{track.shortTitle} (<a class="wikilink" href={track.enHref} download>EN</a>/<a class="wikilink" href={track.ptHref} download>PT</a>)
+					</span>
+				{/each}
+			</div>
 		</nav>
 	{/if}
 </header>
@@ -142,7 +142,8 @@
 		top: 0;
 		z-index: 40;
 		border-block-end: 1px solid var(--rule);
-		background: var(--background);
+		background: color-mix(in srgb, var(--background) 94%, transparent);
+		backdrop-filter: blur(8px);
 	}
 
 	.topbar__inner {
@@ -155,15 +156,15 @@
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.55rem;
 		text-decoration: none;
 		flex: none;
 	}
 
 	.brand__name {
 		color: var(--foreground);
-		font-size: 0.92rem;
-		font-weight: 600;
+		font-size: 1rem;
+		font-weight: 500;
 		letter-spacing: -0.015em;
 	}
 
@@ -176,10 +177,10 @@
 
 	.nav__link {
 		position: relative;
-		padding: 0.45rem 0.65rem;
+		padding: 0.35rem 0.6rem;
 		color: var(--muted-foreground);
-		font-size: 0.875rem;
-		font-weight: 500;
+		font-size: 0.84rem;
+		font-weight: 450;
 		text-decoration: none;
 		transition: color var(--motion-snap) var(--ease-technical);
 	}
@@ -190,46 +191,53 @@
 
 	.nav__link--active {
 		color: var(--foreground);
+		font-weight: 500;
 	}
 
 	.nav__link--active::after {
 		content: '';
 		position: absolute;
-		inset-inline: 0.65rem;
-		inset-block-end: 0.1rem;
-		block-size: 2px;
+		inset-inline: 0.6rem;
+		inset-block-end: 0;
+		block-size: 1.5px;
 		background: var(--primary);
 	}
 
 	.tools {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.25rem;
 		margin-inline-start: auto;
 	}
 
 	.nav + .tools {
-		margin-inline-start: 0;
+		margin-inline-start: 0.5rem;
+		padding-inline-start: 0.75rem;
+		border-inline-start: 1px solid var(--rule);
 	}
 
 	.tool {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.3rem;
-		min-block-size: 2rem;
-		padding-inline: 0.55rem;
-		border: 1px solid var(--border);
+		gap: 0.28rem;
+		min-block-size: 1.85rem;
+		padding-inline: 0.48rem;
+		border: 1px solid transparent;
 		border-radius: var(--radius-xs);
-		background: var(--surface-1);
+		background: transparent;
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
+		font-size: 0.7rem;
 		cursor: pointer;
-		transition: border-color var(--motion-snap), color var(--motion-snap);
+		transition:
+			border-color var(--motion-snap) var(--ease-technical),
+			background-color var(--motion-snap) var(--ease-technical),
+			color var(--motion-snap) var(--ease-technical);
 	}
 
 	.tool:hover {
-		border-color: var(--accent-blue);
+		border-color: var(--border);
+		background: var(--surface-1);
 		color: var(--foreground);
 	}
 
@@ -239,49 +247,35 @@
 	}
 
 	.tool__slash {
-		opacity: 0.45;
+		opacity: 0.4;
 	}
 
 	.tool svg {
-		inline-size: 0.85rem;
-		block-size: 0.85rem;
+		inline-size: 0.84rem;
+		block-size: 0.84rem;
+	}
+
+	.tool--palette {
+		border-color: var(--rule);
+		background: var(--surface-1);
 	}
 
 	.tool--palette kbd {
 		font-family: inherit;
 	}
 
-	.tool-cv {
-		display: none;
-		align-items: center;
-		min-block-size: 2rem;
-		padding-inline: 0.7rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius-xs);
-		background: var(--background);
-		color: var(--foreground);
-		font-size: 0.78rem;
-		font-weight: 500;
-		text-decoration: none;
-		transition: border-color var(--motion-snap), color var(--motion-snap);
-	}
-
-	.tool-cv:hover {
-		border-color: var(--primary);
-		color: var(--primary);
-	}
-
 	.tool--menu {
 		display: inline-flex;
-		min-inline-size: 2.15rem;
+		min-inline-size: 2rem;
+		border-color: var(--border);
 	}
 
 	.menu-glyph,
 	.menu-glyph::before,
 	.menu-glyph::after {
 		display: block;
-		inline-size: 1rem;
-		block-size: 1.5px;
+		inline-size: 0.9rem;
+		block-size: 1.4px;
 		background: currentColor;
 		transition: transform var(--motion-snap) var(--ease-technical), opacity var(--motion-snap);
 	}
@@ -319,37 +313,37 @@
 
 	.mobile-nav {
 		display: grid;
-		padding-block: 0.25rem 0.75rem;
+		padding-block: 0.2rem 0.9rem;
 	}
 
 	.mobile-nav__link {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding-block: 0.8rem;
+		padding-block: 0.72rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.94rem;
+		font-size: 1.05rem;
 		text-decoration: none;
 	}
 
 	.mobile-nav__link--active {
 		color: var(--primary);
-		font-weight: 500;
 	}
 
-	.mobile-nav__cv {
-		color: var(--accent-blue);
-		font-weight: 500;
+	.mobile-nav__pdfs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem 0.85rem;
+		padding-block-start: 0.75rem;
+		border-block-start: 1px solid var(--rule);
+		color: var(--muted-foreground);
+		font-size: 0.72rem;
 	}
 
-	@media (min-width: 780px) {
+	@media (min-width: 740px) {
 		.nav {
 			display: flex;
-		}
-
-		.tool-cv {
-			display: inline-flex;
 		}
 
 		.tool--menu {
@@ -367,15 +361,7 @@
 		}
 
 		.brand__name {
-			font-size: 0.82rem;
-		}
-
-		.tools {
-			gap: 0.3rem;
-		}
-
-		.tool {
-			padding-inline: 0.42rem;
+			font-size: 0.94rem;
 		}
 
 		.tool--palette kbd {

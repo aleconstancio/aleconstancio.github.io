@@ -28,25 +28,27 @@ test.beforeEach(async ({ page }) => {
 	await useEnglish(page)
 })
 
-test('@smoke home renders the 3-route Unigrid shell, track matrix, technical foundation, and no-dip transition contract', async ({ page }) => {
+test('@smoke home renders the encyclopedic article, structured infobox, TOC, and no-dip transition contract', async ({ page }) => {
 	await page.goto('/')
 	await ready(page)
 
-	await expect(page.locator('h1')).toContainText('Alexandre Constancio')
-	await expect(page.locator('main')).toContainText('Software Engineer & Developer')
-	await expect(page.locator('main')).toContainText('Technical foundation')
-	await expect(page.locator('main')).toContainText('Professional experience')
+	await expect(page.locator('h1')).toHaveText('Alexandre Constancio')
+	await expect(page.locator('main')).toContainText('Software Engineer')
+	await expect(page.locator('main')).toContainText('Capabilities & scope')
+	await expect(page.locator('main')).toContainText('Career')
 	await expect(page.locator('header nav a')).toHaveCount(3)
 
-	const matrix = page.locator('[data-forge-matrix]')
-	await expect(matrix).toBeVisible()
-	await expect(matrix).toContainText('Backend, Full-Stack & Cloud Systems')
-	await matrix.getByRole('tab', { name: 'Data & SQL' }).click()
-	await expect(matrix).toContainText('Data Engineering, Analytics & Migrations')
-	await matrix.getByRole('tab', { name: 'AI & Automation' }).click()
-	await expect(matrix).toContainText('AI Solutions, Workflows & Human Oversight')
-	await matrix.getByRole('tab', { name: 'Software & APIs' }).click()
+	const infobox = page.locator('[data-forge-infobox]')
+	await expect(infobox).toBeVisible()
+	await expect(infobox).toContainText('Software Engineer (Data & Product)')
+	await expect(infobox).toContainText('UNIVESP')
+	await expect(infobox).toContainText('Software & Backend')
+	await expect(infobox).toContainText('Data & Migrations')
+	await expect(infobox).toContainText('AI Systems')
 
+	await expect(page.locator('.toc a')).toHaveCount(6)
+	await expect(page.locator('#essays .dir-row')).toHaveCount(5)
+	await expect(page.locator('#references .ref-list li')).toHaveCount(4)
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
 	const stageName = await page.evaluate(() =>
@@ -62,7 +64,7 @@ test('@smoke home renders the 3-route Unigrid shell, track matrix, technical fou
 	await page.screenshot({ path: 'test-results/forge-desktop.png', fullPage: true })
 })
 
-test('@smoke theme toggle switches between light paper and dark slate mode', async ({ page }) => {
+test('@smoke theme toggle switches between archival paper and deep obsidian mode', async ({ page }) => {
 	await page.goto('/')
 	await ready(page)
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -70,6 +72,9 @@ test('@smoke theme toggle switches between light paper and dark slate mode', asy
 	await page.getByRole('button', { name: 'Toggle light/dark theme' }).click()
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 	await page.screenshot({ path: 'test-results/forge-desktop-dark.png', fullPage: true })
+
+	await page.reload()
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
 test('@smoke command palette navigates to projects and essays with keyboard', async ({ page }) => {
@@ -84,6 +89,12 @@ test('@smoke command palette navigates to projects and essays with keyboard', as
 
 	await expect(page).toHaveURL(/\/projetos\/?#probat$/)
 	await expect(page.locator('#probat')).toBeVisible()
+
+	await page.keyboard.press('Control+k')
+	await page.getByRole('dialog').getByRole('textbox').fill('#contracts')
+	await page.keyboard.press('Enter')
+	await expect(page).toHaveURL(/\/ensaios\/?\?tag=contracts$/)
+	await expect(page.locator('.directory .entry-row')).toHaveCount(6)
 })
 
 test('@smoke Probat sandbox fails stale approvals and verifies a signed bundle on /projetos', async ({ page }) => {
@@ -118,21 +129,32 @@ test('@smoke Mycelium probe computes APCA from OKLCH on /projetos', async ({ pag
 test('@smoke projects lens filters artifacts in place', async ({ page }) => {
 	await page.goto('/projetos/')
 	await ready(page)
-	await page.getByRole('button', { name: 'Data & Infra' }).click()
+	await page.screenshot({ path: 'test-results/forge-projects.png', fullPage: true })
+	await page.getByRole('button', { name: 'Data & Migrations' }).click()
 	await expect(page.locator('#postgres-rls')).toBeVisible()
+	await expect(page.locator('#erp-migration')).toBeVisible()
 	await expect(page.locator('#magi')).toHaveCount(0)
 })
 
-test('@smoke Tufte essay navigation and language toggle swap the body', async ({ page }) => {
+test('@smoke essay directory, MoCs, tags, article mini-TOC, and language toggle work cleanly', async ({ page }) => {
 	await page.goto('/ensaios/')
 	await ready(page)
-	await page.getByRole('link', { name: /Modern Fire and the Interface as Contract/ }).first().click()
+	await expect(page.locator('.directory .entry-row')).toHaveCount(10)
+	await page.screenshot({ path: 'test-results/forge-essays.png', fullPage: true })
+
+	await page.getByRole('button', { name: /AI, Human Agency & Limits/ }).click()
+	await expect(page.locator('.directory .entry-row')).toHaveCount(3)
+	await page.getByRole('button', { name: /clear trail/i }).click()
+	await expect(page.locator('.directory .entry-row')).toHaveCount(10)
+
+	await page.getByRole('link', { name: /The Interface as Cybernetic Contract/ }).first().click()
 	await expect(page).toHaveURL(/\/ensaios\/fogo-moderno-interface-contrato\/?$/)
-	await expect(page.locator('h1')).toHaveText('Modern Fire and the Interface as Contract')
-	await expect(page.locator('.tufte__margin')).toBeVisible()
+	await expect(page.locator('h1')).toHaveText('The Interface as Cybernetic Contract')
+	await expect(page.locator('.tufte__margin .infobox')).toBeVisible()
+	await expect(page.locator('.margin-toc a').first()).toBeVisible()
 
 	await page.getByRole('button', { name: 'Language' }).click()
-	await expect(page.locator('h1')).toHaveText('O Fogo Moderno e a Interface como Contrato')
+	await expect(page.locator('h1')).toHaveText('A Interface como Contrato Cibernético')
 })
 
 test('@smoke mobile shell has no horizontal overflow and opens the menu', async ({ page }) => {
@@ -145,11 +167,11 @@ test('@smoke mobile shell has no horizontal overflow and opens the menu', async 
 	)
 	expect(overflow).toBeLessThanOrEqual(1)
 
+	await page.screenshot({ path: 'test-results/forge-mobile.png', fullPage: true })
+
 	await page.getByRole('button', { name: 'Menu' }).click()
 	await expect(page.locator('.mobile-nav')).toBeVisible()
 	await expect(page.locator('.mobile-nav a', { hasText: 'Essays' })).toBeVisible()
-
-	await page.screenshot({ path: 'test-results/forge-mobile.png', fullPage: true })
 })
 
 test('@smoke dossier PDF links exist and routes have zero console errors or forbidden terms', async ({

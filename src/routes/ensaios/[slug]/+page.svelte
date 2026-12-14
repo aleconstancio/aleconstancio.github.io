@@ -1,5 +1,7 @@
 <script lang="ts">
 	import EssayCard from '$lib/components/EssayCard.svelte'
+	import Infobox from '$lib/components/Infobox.svelte'
+	import { SITE_ORIGIN } from '$lib/content/profile'
 	import { forge } from '$lib/state.svelte'
 
 	let { data } = $props()
@@ -8,11 +10,40 @@
 	const writing = $derived(copy.essays)
 	const meta = $derived(data.essay.meta[forge.lang])
 	const html = $derived(data.essay.html[forge.lang])
+	const headings = $derived(data.essay.headings[forge.lang])
 	const related = $derived(data.related[forge.lang])
 	const linkedProjects = $derived(
 		copy.projects.items.filter((p) => meta.projects.includes(p.id)),
 	)
 	const isPt = $derived(forge.lang === 'pt')
+	const badgeLabel = $derived(
+		`${writing.kinds[meta.kind]} · ${writing.maturity[meta.maturity]}`.toUpperCase(),
+	)
+
+	let activeHeadingId = $state<string>('')
+
+	$effect(() => {
+		const list = headings
+		if (typeof window === 'undefined' || list.length === 0) return
+		activeHeadingId = list[0]?.id ?? ''
+		const elements = list
+			.map((h) => document.getElementById(h.id))
+			.filter((el): el is HTMLElement => Boolean(el))
+		if (elements.length === 0) return
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						activeHeadingId = entry.target.id
+					}
+				}
+			},
+			{ rootMargin: '-18% 0px -70% 0px', threshold: 0 },
+		)
+		for (const el of elements) observer.observe(el)
+		return () => observer.disconnect()
+	})
 </script>
 
 <svelte:head>
@@ -22,23 +53,23 @@
 	<meta property="og:description" content={meta.summary} />
 	<meta property="og:type" content="article" />
 	<meta property="article:published_time" content={meta.date} />
-	<link rel="canonical" href={`https://aleconstancio.github.io/ensaios/${data.essay.slug}/`} />
+	<link rel="canonical" href={`${SITE_ORIGIN}/ensaios/${data.essay.slug}/`} />
 </svelte:head>
 
 <article class="tufte unigrid">
 	<header class="tufte__head">
-		<a class="tufte__back" href="/ensaios">← {copy.actions.backToEssays}</a>
-		<div class="tufte__meta mono">
-			<time datetime={meta.date}>{meta.date}</time>
-			<span>·</span>
-			<span>{meta.minutes} {writing.minRead}</span>
-			<span>·</span>
-			<span class="tufte__axis">{writing.axes[meta.axis]}</span>
-			<span>·</span>
-			<span>{isPt ? 'Português' : 'English'}</span>
+		<div class="tufte__nav-row">
+			<a class="wikilink mono tufte__back" href="/ensaios">← {copy.actions.backToEssays}</a>
+			<button
+				type="button"
+				class="tufte__lang mono"
+				onclick={() => forge.toggleLang()}
+			>
+				{isPt ? 'Read in EN' : 'Ler em PT'}
+			</button>
 		</div>
-		<h1 class="tufte__title">{meta.title}</h1>
-		<p class="tufte__summary">{meta.summary}</p>
+		<h1 class="tufte__title serif">{meta.title}</h1>
+		<p class="hatnote">{meta.summary}</p>
 	</header>
 
 	<div class="tufte__grid">
@@ -47,213 +78,244 @@
 		</div>
 
 		<aside class="tufte__margin" aria-label={writing.sidenoteTitle}>
-			{#if meta.note}
-				<div class="margin-block">
-					<h2 class="margin-block__title mono">{writing.sidenoteTitle}</h2>
-					<p class="margin-block__text">{meta.note}</p>
-				</div>
-			{/if}
+			<Infobox title={writing.axes[meta.axis]} badge={badgeLabel} badgeDot>
+				<dl class="infobox__rows">
+					<div class="infobox__row">
+						<dt>{writing.metaLabels.published}</dt>
+						<dd class="mono"><time datetime={meta.date}>{meta.date}</time></dd>
+					</div>
+					<div class="infobox__row">
+						<dt>{writing.metaLabels.length}</dt>
+						<dd class="mono">{meta.minutes} {writing.minRead}</dd>
+					</div>
+					<div class="infobox__row">
+						<dt>{writing.metaLabels.language}</dt>
+						<dd>{isPt ? 'Português' : 'English'}</dd>
+					</div>
+				</dl>
 
-			{#if linkedProjects.length > 0}
-				<div class="margin-block">
-					<h2 class="margin-block__title mono">{writing.linkedSystemsTitle}</h2>
-					<ul class="margin-links">
-						{#each linkedProjects as project}
-							<li>
-								<a href={`/projetos#${project.id}`}>
-									<span class="margin-links__name">{project.title}</span>
-									<span class="margin-links__status mono">{project.status}</span>
+				{#if meta.note}
+					<div class="infobox__section">
+						<h2 class="infobox__section-title">{writing.sidenoteTitle}</h2>
+						<p class="margin-note">{meta.note}</p>
+					</div>
+				{/if}
+
+				{#if headings.length > 0}
+					<div class="infobox__section">
+						<h2 class="infobox__section-title">{writing.tocTitle}</h2>
+						<ol class="margin-toc">
+							{#each headings as heading}
+								<li>
+									<a
+										class="wikilink"
+										class:margin-toc__active={activeHeadingId === heading.id}
+										href={`#${heading.id}`}
+									>
+										{heading.text}
+									</a>
+								</li>
+							{/each}
+						</ol>
+					</div>
+				{/if}
+
+				{#if meta.tags.length > 0}
+					<div class="infobox__section">
+						<h2 class="infobox__section-title">{writing.conceptsTitle}</h2>
+						<div class="margin-tags">
+							{#each meta.tags as tag}
+								<a class="margin-tag mono" href={`/ensaios?tag=${tag}`}>
+									#{writing.tags[tag]}
 								</a>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			{/if}
+							{/each}
+						</div>
+					</div>
+				{/if}
 
-			<div class="margin-block">
-				<h2 class="margin-block__title mono">Tags</h2>
-				<p class="margin-tags mono">{meta.tags.join(' · ')}</p>
-			</div>
+				{#if linkedProjects.length > 0}
+					<div class="infobox__section">
+						<h2 class="infobox__section-title">{writing.linkedSystemsTitle}</h2>
+						<ul class="margin-links">
+							{#each linkedProjects as project}
+								<li>
+									<a class="wikilink" href={`/projetos#${project.id}`}>{project.shortName}</a>
+									<span class="margin-links__status mono">{copy.projects.statusLabels[project.status].toLowerCase()}</span>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{/if}
+			</Infobox>
 		</aside>
 	</div>
 
-	<footer class="tufte__foot">
-		<a class="btn-secondary" href="/ensaios">← {copy.actions.allEssays}</a>
-		<a class="btn-secondary" href="/projetos">{copy.actions.exploreSystems} →</a>
-	</footer>
+	{#if related.length > 0}
+		<section class="related">
+			<h2 class="related__title serif">{writing.related}</h2>
+			<div class="related__list">
+				{#each related as essay}
+					<EssayCard {essay} />
+				{/each}
+			</div>
+		</section>
+	{/if}
 </article>
-
-{#if related.length > 0}
-	<section class="related unigrid">
-		<h2 class="related__title">{writing.related}</h2>
-		<div class="related__grid">
-			{#each related as essay}
-				<EssayCard {essay} />
-			{/each}
-		</div>
-	</section>
-{/if}
 
 <style>
 	.tufte {
-		padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+		padding-block: clamp(2rem, 4.5vw, 3.25rem) 0;
 	}
 
 	.tufte__head {
-		max-inline-size: 46rem;
-		padding-block-end: 2rem;
-		border-block-end: 1px solid var(--rule);
+		padding-block-end: 1.15rem;
+		border-block-end: 1px solid var(--border);
+	}
+
+	.tufte__nav-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
 	}
 
 	.tufte__back {
-		color: var(--accent-blue);
-		font-size: 0.88rem;
-		font-weight: 500;
-		text-decoration: none;
-	}
-
-	.tufte__back:hover {
-		text-decoration: underline;
-	}
-
-	.tufte__meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem;
-		margin-block-start: 1.25rem;
-		color: var(--muted-foreground);
 		font-size: 0.74rem;
 	}
 
-	.tufte__axis {
-		color: var(--accent-blue);
+	.tufte__lang {
+		appearance: none;
+		padding: 0.18rem 0.5rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-xs);
+		background: transparent;
+		color: var(--muted-foreground);
+		font-size: 0.7rem;
+		cursor: pointer;
+	}
+
+	.tufte__lang:hover {
+		border-color: var(--foreground);
+		color: var(--foreground);
 	}
 
 	.tufte__title {
-		margin: 0.65rem 0 0;
-		font-size: clamp(2rem, 4.4vw, 3rem);
-		font-weight: 600;
-		letter-spacing: -0.03em;
-		line-height: 1.1;
-	}
-
-	.tufte__summary {
-		margin: 1rem 0 0;
-		color: var(--muted-foreground);
-		font-size: 1.125rem;
-		line-height: 1.55;
+		margin: 0.75rem 0 0;
+		max-inline-size: 28ch;
+		font-size: clamp(2rem, 4.2vw, 3rem);
+		font-weight: 400;
+		letter-spacing: -0.025em;
+		line-height: 1.08;
 	}
 
 	.tufte__grid {
 		display: grid;
-		gap: 2.5rem 4rem;
-		margin-block-start: 2.4rem;
+		gap: 2rem 2.75rem;
+		margin-block-start: 1.75rem;
+		align-items: start;
 	}
 
 	.tufte__main {
-		max-inline-size: 68ch;
+		max-inline-size: 64ch;
 	}
 
-	.tufte__margin {
-		display: flex;
-		flex-direction: column;
-		gap: 1.5rem;
-	}
-
-	.margin-block {
-		padding-block-start: 0.85rem;
-		border-block-start: 1px solid var(--rule);
-	}
-
-	.margin-block__title {
-		margin: 0 0 0.5rem;
-		color: var(--muted-foreground);
-		font-size: 0.72rem;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-	}
-
-	.margin-block__text {
+	.margin-note {
 		margin: 0;
 		color: var(--muted-foreground);
-		font-size: 0.86rem;
+		font-size: 0.82rem;
 		line-height: 1.55;
+	}
+
+	.margin-toc {
+		margin: 0;
+		padding-inline-start: 1.1rem;
+		list-style: decimal;
+		display: grid;
+		gap: 0.22rem;
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: var(--muted-foreground);
+	}
+
+	.margin-toc li::marker {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		color: var(--muted-foreground);
+	}
+
+	.margin-toc__active {
+		color: var(--primary);
+		font-weight: 600;
 	}
 
 	.margin-links {
 		display: grid;
-		gap: 0.65rem;
+		gap: 0.35rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.margin-links a {
+	.margin-links li {
 		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		text-decoration: none;
-	}
-
-	.margin-links__name {
-		color: var(--accent-blue);
-		font-size: 0.88rem;
-		font-weight: 500;
-	}
-
-	.margin-links a:hover .margin-links__name {
-		text-decoration: underline;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.65rem;
+		font-size: 0.82rem;
 	}
 
 	.margin-links__status {
 		color: var(--muted-foreground);
-		font-size: 0.7rem;
+		font-size: 0.68rem;
 	}
 
 	.margin-tags {
-		margin: 0;
-		color: var(--muted-foreground);
-		font-size: 0.76rem;
-	}
-
-	.tufte__foot {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem;
-		max-inline-size: 68ch;
-		margin-block-start: 3rem;
-		padding-block-start: 1.5rem;
-		border-block-start: 1px solid var(--rule);
+		gap: 0.35rem;
+	}
+
+	.margin-tag {
+		padding: 0.14rem 0.45rem;
+		border-radius: var(--radius-xs);
+		background: var(--background);
+		border: 1px solid var(--rule);
+		color: var(--accent-blue);
+		font-size: 0.7rem;
+		text-decoration: none;
+	}
+
+	.margin-tag:hover {
+		border-color: var(--primary);
+		color: var(--primary);
 	}
 
 	.related {
-		margin-block-start: 4rem;
+		margin-block-start: 3rem;
+		padding-block-start: 1.25rem;
+		border-block-start: 1px solid var(--border);
 	}
 
 	.related__title {
-		margin: 0 0 1.25rem;
-		font-size: 1.35rem;
-		font-weight: 600;
+		margin: 0 0 0.5rem;
+		font-size: 1.45rem;
+		font-weight: 400;
+		letter-spacing: -0.02em;
 	}
 
-	.related__grid {
+	.related__list {
 		display: grid;
-		gap: 1.8rem;
 	}
 
-	@media (min-width: 960px) {
+	@media (min-width: 880px) {
 		.tufte__grid {
-			grid-template-columns: minmax(0, 68ch) minmax(16rem, 1fr);
-			align-items: start;
+			grid-template-columns: minmax(0, 1fr) minmax(17.5rem, 21rem);
 		}
 
 		.tufte__margin {
 			position: sticky;
 			top: calc(var(--shell-height) + 1.5rem);
-		}
-
-		.related__grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

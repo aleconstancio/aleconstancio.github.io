@@ -11,8 +11,8 @@
 
 	const copy = $derived(forge.copy.projects.mycelium)
 
-	const DEFAULT_FG: Oklch = { l: 0.16, c: 0.03, h: 255 }
-	const DEFAULT_BG: Oklch = { l: 0.96, c: 0.01, h: 90 }
+	const DEFAULT_FG: Oklch = { l: 0.18, c: 0.015, h: 260 }
+	const DEFAULT_BG: Oklch = { l: 0.98, c: 0.005, h: 95 }
 
 	let fg = $state<Oklch>({ ...DEFAULT_FG })
 	let bg = $state<Oklch>({ ...DEFAULT_BG })
@@ -24,10 +24,10 @@
 	const ratio = $derived(wcagRatio(fg, bg))
 
 	const presets: { name: string; color: Oklch }[] = [
-		{ name: 'slate ink', color: { l: 0.16, c: 0.03, h: 255 } },
-		{ name: 'cobalt blue', color: { l: 0.42, c: 0.15, h: 260 } },
-		{ name: 'signal orange', color: { l: 0.62, c: 0.2, h: 38 } },
-		{ name: 'graphite', color: { l: 0.44, c: 0.025, h: 255 } },
+		{ name: 'obsidian ink', color: { l: 0.18, c: 0.015, h: 260 } },
+		{ name: 'blueprint cobalt', color: { l: 0.44, c: 0.19, h: 262 } },
+		{ name: 'signal orange', color: { l: 0.56, c: 0.18, h: 36 } },
+		{ name: 'graphite', color: { l: 0.46, c: 0.018, h: 265 } },
 	]
 
 	function setForeground(color: Oklch): void {

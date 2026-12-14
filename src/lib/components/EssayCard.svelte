@@ -10,73 +10,111 @@
 	const copy = $derived(forge.copy)
 </script>
 
-<a class="essay" href={`/ensaios/${essay.slug}`}>
-	<div class="essay__meta mono">
-		<time datetime={essay.date}>{essay.date}</time>
-		<span>·</span>
-		<span>{essay.minutes} {copy.essays.minRead}</span>
-		<span>·</span>
-		<span class="essay__axis">{copy.essays.axes[essay.axis]}</span>
-	</div>
-	<h3 class="essay__title">{essay.title}</h3>
-	<p class="essay__summary">{essay.summary}</p>
-	<span class="essay__read">{copy.actions.readEssay} →</span>
+<a class="entry-row" href={`/ensaios/${essay.slug}`}>
+	<span class="entry-row__date mono">{essay.date}</span>
+	<span class="entry-row__body">
+		<span class="entry-row__title serif">{essay.title}</span>
+		<span class="entry-row__summary">{essay.summary}</span>
+		{#if essay.tags.length > 0}
+			<span class="entry-row__tags mono">
+				{#each essay.tags as tag}
+					<span class="entry-row__tag">#{copy.essays.tags[tag]}</span>
+				{/each}
+			</span>
+		{/if}
+	</span>
+	<span class="entry-row__meta mono">
+		<span class="entry-row__axis">{copy.essays.axes[essay.axis]}</span>
+		<span class="entry-row__kind">{copy.essays.kinds[essay.kind]} · {essay.minutes} {copy.essays.minRead}</span>
+	</span>
 </a>
 
 <style>
-	.essay {
-		display: flex;
-		flex-direction: column;
-		gap: 0.55rem;
-		padding-block: 1.25rem 0;
-		border-block-start: 1px solid var(--rule);
+	.entry-row {
+		display: grid;
+		gap: 0.35rem 1.25rem;
+		padding-block: 0.95rem;
+		border-block-end: 1px solid var(--rule);
 		color: inherit;
 		text-decoration: none;
-		transition: border-color var(--motion-snap) var(--ease-technical);
+		transition: background-color var(--motion-snap) var(--ease-technical);
 	}
 
-	.essay:hover {
-		border-block-start-color: var(--accent-blue);
+	.entry-row:hover .entry-row__title {
+		color: var(--primary);
+		text-decoration: underline;
 	}
 
-	.essay__meta {
+	.entry-row__date {
+		color: var(--muted-foreground);
+		font-size: 0.74rem;
+		padding-block-start: 0.22rem;
+	}
+
+	.entry-row__body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.entry-row__title {
+		color: var(--accent-blue);
+		font-size: 1.18rem;
+		font-weight: 500;
+		letter-spacing: -0.015em;
+		line-height: 1.25;
+	}
+
+	.entry-row__summary {
+		color: var(--muted-foreground);
+		font-size: 0.88rem;
+		line-height: 1.52;
+	}
+
+	.entry-row__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-block-start: 0.15rem;
+	}
+
+	.entry-row__tag {
+		padding: 0.08rem 0.38rem;
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
+		color: var(--muted-foreground);
+		font-size: 0.67rem;
+	}
+
+	.entry-row__meta {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.45rem;
+		gap: 0.25rem 0.65rem;
 		color: var(--muted-foreground);
-		font-size: 0.74rem;
+		font-size: 0.72rem;
+		padding-block-start: 0.22rem;
 	}
 
-	.essay__axis {
-		color: var(--accent-blue);
+	.entry-row__axis {
+		color: var(--foreground);
 	}
 
-	.essay__title {
-		margin: 0;
-		font-size: 1.2rem;
-		font-weight: 600;
-		letter-spacing: -0.02em;
-		line-height: 1.25;
-		transition: color var(--motion-snap) var(--ease-technical);
+	.entry-row__kind {
+		color: var(--primary);
+		font-size: 0.68rem;
 	}
 
-	.essay:hover .essay__title {
-		color: var(--accent-blue);
-	}
+	@media (min-width: 720px) {
+		.entry-row {
+			grid-template-columns: 6.2rem minmax(0, 1fr) 11.5rem;
+			align-items: baseline;
+		}
 
-	.essay__summary {
-		margin: 0;
-		color: var(--muted-foreground);
-		font-size: 0.94rem;
-		line-height: 1.56;
-	}
-
-	.essay__read {
-		margin-block-start: auto;
-		padding-block-start: 0.4rem;
-		color: var(--accent-blue);
-		font-size: 0.86rem;
-		font-weight: 500;
+		.entry-row__meta {
+			flex-direction: column;
+			align-items: flex-end;
+			text-align: right;
+		}
 	}
 </style>

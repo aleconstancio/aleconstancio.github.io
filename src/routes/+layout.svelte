@@ -1,11 +1,15 @@
 <script lang="ts">
 	import '@fontsource-variable/inter'
 	import '@fontsource-variable/jetbrains-mono'
+	import '@fontsource-variable/newsreader/opsz.css'
+	import '@fontsource-variable/newsreader/opsz-italic.css'
 	import '../app.css'
 
 	import CommandPalette from '$lib/components/CommandPalette.svelte'
 	import Footer from '$lib/components/Footer.svelte'
 	import Topbar from '$lib/components/Topbar.svelte'
+	import WikilinkPreview from '$lib/components/WikilinkPreview.svelte'
+	import { SITE_ORIGIN } from '$lib/content/profile'
 	import { forge } from '$lib/state.svelte'
 	import { installViewTransitions } from '$lib/transitions'
 	import { onMount, type Snippet } from 'svelte'
@@ -38,8 +42,8 @@
 	<meta property="og:title" content={copy.meta.title} />
 	<meta property="og:description" content={copy.meta.description} />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content="https://aleconstancio.github.io/" />
-	<link rel="canonical" href="https://aleconstancio.github.io/" />
+	<meta property="og:url" content={`${SITE_ORIGIN}/`} />
+	<link rel="canonical" href={`${SITE_ORIGIN}/`} />
 </svelte:head>
 
 <a class="skip" href="#forge-stage">{forge.lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}</a>
@@ -52,6 +56,7 @@
 
 <Footer />
 <CommandPalette essays={data.essays} />
+<WikilinkPreview essays={data.essays} />
 
 <style>
 	.forge-stage {
@@ -61,7 +66,7 @@
 
 	.skip {
 		position: fixed;
-		inset-block-start: 0.75rem;
+		inset-block-start: -4rem;
 		inset-inline-start: 0.75rem;
 		z-index: 120;
 		padding: 0.5rem 0.8rem;
@@ -71,11 +76,16 @@
 		color: var(--foreground);
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		transform: translateY(-200%);
-		transition: transform var(--motion-snap) var(--ease-technical);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			inset-block-start var(--motion-snap) var(--ease-technical),
+			opacity var(--motion-snap) var(--ease-technical);
 	}
 
 	.skip:focus-visible {
-		transform: translateY(0);
+		inset-block-start: 0.75rem;
+		opacity: 1;
+		pointer-events: auto;
 	}
 </style>

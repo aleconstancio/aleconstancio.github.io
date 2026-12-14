@@ -1,71 +1,51 @@
 ---
 slug: orcamento-atencao-agentes
 lang: en
-title: Attention Budgets and Timeless Execution in Agents
-summary: Agents rarely fail for lack of intelligence. They fail for lack of an attention budget and because humans invented schedules for work that is abundant.
+title: Bandwidth Is Not Attention: Cognitive Economics in LLMs
+summary: Long context windows measure input capacity, not useful allocation; predictable agentic systems require explicit budgets, halting criteria, and epistemic abstention.
 date: 2026-11-25
 axis: ai
+kind: note
+maturity: stable
+mocs: [ethics]
+tags: [cybernetics, human-agency, entropy]
 projects: [magi]
-note: Context windows measure bandwidth; attention measures allocation. Long prompts dilute signal and trigger partial execution.
-tags: [agents, context, magi, execution]
-linksTo: [fogo-moderno-interface-contrato, confianca-deterministica-probat]
+note: Context measures bandwidth; attention is the scarce resource. Without scope budgets and finite halting conditions, agents dilute signal and multiply silent failures.
+linksTo: [confianca-deterministica-probat, homem-como-computador-etica-ia, isomorfismo-algoritmo-cognicao]
 ---
 
-Most agent playbooks start from a wrong premise: that the problem is making the model "understand better". In practice the problem is usually cheaper and harder: the agent does not know where to spend attention, and the human who designed it invented a calendar for work that has no calendar cost.
+Many language-model architectures start from a flawed premise: that reliability rises linearly as context windows expand and system prompts grow more detailed. In production, the opposite often holds. The more irrelevant context enters a call, the lower the effective precision where the actual constraint lives.
 
-## Attention is the scarce resource
+Context measures bandwidth; **attention measures allocation**. A model handed fifty pages of mixed documentation and competing rules does not become better informed — it becomes slower, costlier, and more likely to stitch noise into plausible-sounding fabrications.
 
-A model with a large context window is not a model with infinite attention. Context is bandwidth; attention is allocation. An agent that reads ten irrelevant files before touching the right one is not better informed. It is slower, more expensive and more likely to confuse signal with noise.
+## The hidden cost of signal dilution
 
-So the first artifact of a serious agent is not a giant prompt. It is a **budget**: what to read first, what can be ignored, when to stop researching and start acting, and what evidence is enough to declare a task done.
+In production software backed by LLMs, squandering attention causes four concrete failure modes:
 
-In the `magi` suite that budget is material: every `SKILL.md` stays under 40 lines, and CI rejects the rest. This is not minimalism as aesthetics. It is an engineering bet: long instructions dilute attention, and diluted attention produces agents that narrate instead of execute.
+1. **Goal drift:** buried inside sprawling instructions, critical invariants (such as never leaking PII or never mutating state without validation) lose relative weight to recent conversational turns.
+2. **Completion pressure hallucinations:** without an explicit abstention contract, models prefer filling missing facts with fluent guesses over admitting insufficient evidence.
+3. **Unnecessary data exposure:** stuffing full records "just in case" widens the blast radius of personal data sent across external inference boundaries.
+4. **Unpredictable latency and cost:** open-ended loops without strict halting conditions multiply redundant tool calls.
 
-## The classic failure: narrating the work
+## Finiteness, preconditions, and halting criteria
 
-Agents trained on text learn to produce text about work. It is a sophisticated form of procrastination. The symptoms are recognizable:
+In classical algorithm design, a well-formed procedure requires typed inputs, explicit preconditions, preserved invariants, and a **finite halting condition**. Reliable agentic architectures follow the exact same discipline: instead of an open loop driven by an encyclopedic prompt, each stage operates under an explicit budget.
 
-- the agent describes what it "intends" to do instead of opening the file;
-- it proposes an architecture before reading the existing code;
-- it summarizes a handoff instead of quoting the raw cursor;
-- it invents a sequence of sprints for a refactor that could be done whole right now.
+| Architecture | Open Monolithic Loop | Budgeted Containment Pipeline |
+| :--- | :--- | :--- |
+| **Input** | Full accumulated history | Minimum context retrieved on demand |
+| **Roles** | Plan, execute, and verify in one pass | Separation between synthesis, execution, and verification |
+| **Exit criterion** | Textual self-assessment by the model | Objective predicate (valid schema, test, or hash) |
+| **Missing evidence** | Improvises plausible output | Explicit abstention (`unknowns`) and escalation |
 
-The antidote is not "be more direct". It is to invert the order: **primary reality before synthesis**. Read the file, run the test, inspect the runtime, reproduce the error. Only then name the problem.
+## Retrieval on demand over lossy pre-compression
 
-## Timeless execution
+Rolling summaries are lossy compression. When a workflow compresses technical state into vague prose before handing it to the next stage, the decisive details — exact record IDs, error codes, violated invariants — are usually what gets discarded first.
 
-Human agents work under calendar constraints. Software agents do not. A refactor that would take two weeks of typing can be executed in one session, provided verification is real. Inventing "Phase 2 next sprint" for work the machine can finish now is a form of anaemia, not prudence.
+Across multi-step pipelines, passing **verifiable pointers** (keys, filtered slices, structured outputs) and querying exact records only when needed is both cheaper and far less error-prone.
 
-This does not mean ignoring costs. Real costs exist: tokens, money, external dependencies, irreversible decisions, human judgement. What does not exist is the cost of "waiting until Monday" to write code nobody needs to review before it exists.
+## Protecting the human reviewer
 
-Timeless execution has its own discipline: **finish the whole seam**. Do not leave a partial patch with a `TODO` that only makes sense in the author's head. Do not trade technical quality for a smaller delivery just to fit an invented rhythm.
+Budgeting attention also protects human oversight. No operator can meaningfully audit a twenty-page trace produced by an unfocused agent; an operator can, however, verify a compact artifact paired with attached evidence, explicit assumptions, and declared gaps.
 
-## The cycle as contract
-
-The `magi` suite organizes work into five roles, not five phases:
-
-1. **Synthesis:** zoom out across the field, elevate the prompt, ground it in material reality.
-2. **Construction:** public seams first, tests that hurt when the code is deleted.
-3. **Proof:** runtime before editing, a short red repro, a fresh gate afterwards.
-4. **Audit:** cold diff, concrete failure scenarios, deletable complexity.
-5. **Memory:** minimal docs and a handoff without summary.
-
-The cycle is not linear because reality is not linear. You audit, find a flaw, go back to proof, adjust construction. What matters is that every role has a verifiable exit criterion. Without that, "done" becomes an opinion.
-
-## Search instead of pre-compression
-
-Another attention economy: do not summarize what can be searched. A handoff that says "I adjusted the auth module" is almost useless. A handoff that says "the cursor is at `src/auth/session.ts:142`, the gate is `bun run check`, and the failing test is `session expires after refresh`" is operable.
-
-Summaries are lossy compression. In technical work the loss is usually the exact detail that solves the problem. Agent docs should therefore keep what is not inferable — paths, commands, constraints, decisions — and leave the rest to search.
-
-## The human inside the budget
-
-None of this removes the human. The opposite: the more execution the machine absorbs, the more the human concentrates on what is expensive — taste, money, irreversibility. Human approval should not be a stamp at the end; it should be an explicit boundary with evidence attached.
-
-That is where the attention budget meets deterministic trust. It is not enough for the agent to "think" it is done. The system must be able to prove what was done, with what evidence, under which policy, and who authorized it.
-
-## Conclusion
-
-A good agent is not the one that speaks best. It is the one that spends attention where the problem is, executes to the end what is executable, and knows exactly when to stop and ask for judgement.
-
-The rest is text about text.
+Constraining unnecessary machine autonomy is not underusing the technology — it is keeping the system inside the envelope where both deterministic code and human judgment can still verify what happened.

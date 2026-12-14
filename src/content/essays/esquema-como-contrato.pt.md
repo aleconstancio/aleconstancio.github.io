@@ -1,17 +1,20 @@
 ---
 slug: esquema-como-contrato
 lang: pt
-title: O Esquema como Contrato em Migrações e Dados de Campo
-summary: Migrar mais de cem bases legadas revela que inconsistência de dados raramente é erro de sintaxe: é ambiguidade institucional sem fronteira no banco.
+title: O Esquema como Contrato Institucional
+summary: Antes de existir um problema de ETL ou query lenta, todo banco de dados codifica disputas operacionais não resolvidas em tabelas permissivas demais.
 date: 2026-12-06
 axis: data
-projects: [postgres-rls, probat]
+kind: note
+maturity: stable
+mocs: [contracts]
+tags: [contracts, consistency, verifiability]
+projects: [erp-migration, postgres-rls]
 note: Toda tabela sem restrição explícita delega integridade para a memória humana — e sistemas reais falham exatamente onde a exceção vira rotina.
-tags: [sql, migração, dados, rls, modelagem]
-linksTo: [fogo-moderno-interface-contrato, confianca-deterministica-probat]
+linksTo: [tempo-logico-falhas-parciais, fogo-moderno-interface-contrato, ontologias-grafos-significado]
 ---
 
-Quando alguém pensa em migração de dados ou pipelines analíticos, costuma imaginar um trabalho mecânico: ler de uma origem, converter tipos e gravar em outro esquema. Na prática, esse é o último passo — e quase nunca o mais difícil.
+Quando alguém pensa em migração de dados ou pipelines analíticos, costuma imaginar um trabalho mecânico: ler de uma origem, converter tipos e gravar em outro esquema. Na prática, esse é o último passo — e raramente o mais difícil.
 
 Em bases reais acumuladas por anos, o esquema do banco conta a história política da operação. Campos opcionais que viraram obrigatórios por costume, códigos reaproveitados para exceções contábeis, títulos cancelados tratados como estorno em uma unidade e como exclusão lógica em outra. Antes de existir um problema de ETL, existe um problema de significado.
 
@@ -21,25 +24,62 @@ Nenhuma tabela é neutra. Toda coluna decide o que a organização aceita distin
 
 Ao migrar mais de cem bases legadas de SQL Server clínico e fiscal, o padrão se repetia com regularidade quase clínica: o sistema antigo aceitava quase qualquer combinação de estado para não travar o atendimento de balcão, e o custo dessa flexibilidade aparecia anos depois na conciliação financeira. Quando uma migração tenta apenas copiar linhas sem explicitar regras de saneamento, ela transporta o conflito antigo para dentro da arquitetura nova.
 
-A única saída confiável é transformar a etapa de T-SQL e reconciliação em um contrato legível antes do cutover:
+A saída confiável é transformar a etapa de T-SQL e reconciliação em um contrato determinístico que falha fechado antes da virada:
 
-- **O que é erro bloqueante:** divergência de saldo, chave órfã em documento fiscal ou duplicidade sem critério de desempate.
-- **O que é normalização determinística:** formatos, enumerações herdadas e estados equivalentes mapeados por tabela explícita.
-- **O que exige validação humana:** registros ambíguos onde apenas quem opera o negócio sabe qual fato prevalece.
+```sql
+-- Invariante pré-cutover: nenhum título liquidado pode existir
+-- sem lastro financeiro ou com saldo divergente.
+WITH ledger_check AS (
+  SELECT
+    i.invoice_id,
+    i.net_amount,
+    COALESCE(SUM(p.paid_amount), 0) AS total_paid
+  FROM legacy.invoices AS i
+  LEFT JOIN legacy.payments AS p
+    ON p.invoice_id = i.invoice_id
+   AND p.voided_at IS NULL
+  WHERE i.status = 'SETTLED'
+  GROUP BY i.invoice_id, i.net_amount
+)
+SELECT invoice_id, net_amount, total_paid
+FROM ledger_check
+WHERE ABS(net_amount - total_paid) > 0.01;
+```
 
-## Validação na origem vs. limpeza no destino
+Se essa consulta retornar uma única linha, o processo para antes de escrever no destino. O erro deixa de ser silencioso.
 
-O mesmo princípio vale para coleta de dados em campo e pipelines analíticos em nuvem. Quando um dado chega incompleto ou contraditório no BigQuery ou no dashboard operacional, a equipe de BI costuma criar remendos na camada de visualização para que o número "feche" na reunião.
+## Triagem entre código, norma e operador
 
-Esse atalho destrói confiança aos poucos. Cada filtro improvisado em relatório cria duas verdades: o dado bruto que entrou e o dado maquiado que sobe para a diretoria.
+Nem toda inconsistência pode ser corrigida por script. Forçar uma heurística automática sobre um dado contábil ambíguo não limpa a base — apenas fabrica um erro novo com aparência de limpeza. Por isso, todo pipeline de saneamento precisa classificar cada anomalia em uma de três filas:
 
-Resolver na entrada — com protocolos claros de coleta, DAGs determinísticas no Airflow e falhas ruidosas quando um invariante quebra — custa desconforto imediato, mas preserva o ativo mais caro de qualquer área de dados: saber exatamente de onde veio cada número exibido.
+| Classe da anomalia | Exemplo real | Tratamento contratual |
+| :--- | :--- | :--- |
+| **Erro bloqueante** | Divergência de saldo, chave órfã em documento fiscal, duplicidade sem critério de desempate | Falha fechada pré-cutover; exige correção ou aceite explícito |
+| **Normalização determinística** | Formatos heterogêneos, códigos legados mapeáveis 1:1 | Tabela explícita de mapeamento com trilha de linhagem |
+| **Ambiguidade de domínio** | Mesmo CPF com dois históricos incompatíveis ou estorno parcial sem motivo | Fila de resolução humana antes da carga final |
+
+## Validação na origem vs. maquiagem no destino
+
+O mesmo princípio vale para coleta de dados em campo e pipelines analíticos em nuvem. Quando um dado chega incompleto ou contraditório no Data Warehouse ou no painel operacional, é comum criar remendos na camada de visualização para que o número "feche" na reunião.
+
+Esse atalho destrói confiança aos poucos. Cada filtro improvisado em relatório cria duas verdades: o dado bruto que entrou e o dado maquiado que sobe para decisão.
+
+Resolver na entrada — com protocolos claros de validação, DAGs idempotentes e falhas ruidosas quando um invariante quebra — custa desconforto imediato, mas preserva a linhagem do dado: saber exatamente de onde veio cada número exibido e qual regra o transformou.
 
 ## Isolamento não pode depender de disciplina
 
-Em sistemas multi-tenant modernos em PostgreSQL, a mesma lição aparece na camada de segurança. Confiar que todo desenvolvedor lembrará de escrever `WHERE tenant_id = $1` em toda query nova não é arquitetura — é otimismo.
+Em sistemas multi-tenant modernos em PostgreSQL, a mesma lição reaparece na fronteira entre clientes. Confiar que todo desenvolvedor lembrará de escrever `WHERE tenant_id = $1` em toda consulta nova não é arquitetura — é otimismo.
 
-Usar `FORCE ROW LEVEL SECURITY` diretamente no motor do banco desloca a regra da intenção do código para o contrato do esquema. Mesmo que uma rota ou serviço falhe no filtro da aplicação, o banco recusa atravessar a fronteira do tenant. Somado a trilhas append-only por trigger e cifragem seletiva de PII, o esquema deixa de ser depósito passivo e passa a responder pelas garantias do sistema.
+```sql
+ALTER TABLE operational.records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE operational.records FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY tenant_isolation ON operational.records
+  USING (tenant_id = current_setting('app.current_tenant', true)::uuid)
+  WITH CHECK (tenant_id = current_setting('app.current_tenant', true)::uuid);
+```
+
+Com `FORCE ROW LEVEL SECURITY`, a regra sai da intenção do código de aplicação e entra no contrato do motor do banco. Somado a triggers de auditoria append-only e cifragem seletiva de PII, o esquema deixa de ser depósito passivo e passa a responder pelas garantias do sistema.
 
 ## Conclusão
 
