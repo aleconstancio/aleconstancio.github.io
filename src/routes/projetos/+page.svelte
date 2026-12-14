@@ -15,7 +15,7 @@
 	const allEssays = $derived(essaysFor(forge.lang))
 
 	let activeLens = $state<ProjectLens>('all')
-	let openIds = $state<Record<string, boolean>>({ probat: true })
+	let openIds = $state<Record<string, boolean>>({})
 
 	function matchesLens(item: ProjectRecord): boolean {
 		return activeLens === 'all' || item.lenses.includes(activeLens)
@@ -47,7 +47,6 @@
 <section class="page unigrid">
 	<header class="page__header">
 		<h1 class="page__title serif">{proj.title}</h1>
-		<p class="page__subtitle">{proj.subtitle}</p>
 		<p class="hatnote">{proj.hatnote}</p>
 
 		<div class="page__controls">
@@ -58,18 +57,6 @@
 				ariaLabel={forge.lang === 'pt' ? 'Filtro por categoria' : 'Filter by category'}
 				onChange={(next) => (activeLens = next)}
 			/>
-
-			<nav class="jump-bar mono" aria-label={proj.jumpLabel}>
-				<span class="jump-bar__label">{proj.jumpLabel}</span>
-				{#each filteredItems as item, idx}
-					<a class="wikilink" href={`#${item.id}`} onclick={() => (openIds = { ...openIds, [item.id]: true })}>
-						{item.shortName}
-					</a>
-					{#if idx < filteredItems.length - 1}
-						<span aria-hidden="true">·</span>
-					{/if}
-				{/each}
-			</nav>
 		</div>
 	</header>
 
@@ -92,46 +79,14 @@
 						</div>
 						<p class="wiki-entry__thesis">{item.thesis}</p>
 
-						<div class="adr-flow-block">
-							<div class="adr-flow-head">
-								<h3 class="adr-label mono">{proj.adrLabels.flow}</h3>
-								<div class="adr-legend mono">
-									<span class="legend-tech">■ {proj.adrLabels.techNode}</span>
-									<span class="legend-human">■ {proj.adrLabels.humanNode}</span>
-								</div>
-							</div>
-							<div class="flow-diagram">
-								{#each item.flow as node, idx}
-									<span class="flow-node" data-kind={node.kind}>{node.label}</span>
-									{#if idx < item.flow.length - 1}
-										<span class="flow-arrow mono" aria-hidden="true">→</span>
-									{/if}
-								{/each}
-							</div>
-						</div>
-
-						{#if expanded}
-							<div class="adr-body">
-								<div>
-									<h3 class="adr-label mono">{proj.adrLabels.constraint}</h3>
-									<p class="adr-text">{item.constraint}</p>
-								</div>
-
-								<div>
-									<h3 class="adr-label mono">{proj.adrLabels.decisions}</h3>
-									<ul class="adr-decisions">
-										{#each item.decisions as dec}
-											<li>{dec}</li>
-										{/each}
-									</ul>
-								</div>
-
-								<div>
-									<h3 class="adr-label mono">{proj.adrLabels.outcome}</h3>
-									<p class="adr-text">{item.outcome}</p>
-								</div>
-							</div>
-						{/if}
+						<p class="inline-flow mono" aria-label={proj.adrLabels.flow}>
+							{#each item.flow as node, idx}
+								<span class="inline-flow__node" data-kind={node.kind}>{node.label}</span>
+								{#if idx < item.flow.length - 1}
+									<span class="inline-flow__sep" aria-hidden="true">→</span>
+								{/if}
+							{/each}
+						</p>
 					</div>
 
 					<aside class="wiki-entry__infobox">
@@ -147,49 +102,62 @@
 								</div>
 								<div class="infobox__row">
 									<dt>{proj.adrLabels.stack}</dt>
-									<dd class="mono infobox__stack">{item.stack.join(' · ')}</dd>
+									<dd class="mono infobox__stack">{item.stack.slice(0, 4).join(' · ')}</dd>
 								</div>
-								{#if item.demoTag}
+								{#if item.demoTag || item.repo}
 									<div class="infobox__row">
-										<dt>{proj.adrLabels.proof}</dt>
-										<dd class="mono infobox__live">● {item.demoTag}</dd>
-									</div>
-								{/if}
-								{#if item.repo}
-									<div class="infobox__row">
-										<dt>{proj.adrLabels.source}</dt>
-										<dd>
-											<a class="wikilink mono" href={item.repo} target="_blank" rel="noreferrer">
-												{proj.adrLabels.repo} ↗
-											</a>
+										<dt>{item.demoTag ? proj.adrLabels.proof : proj.adrLabels.source}</dt>
+										<dd class="mono infobox__links">
+											{#if item.demoTag}
+												<span class="infobox__live">● {item.demoTag}</span>
+											{/if}
+											{#if item.demoTag && item.repo}
+												<span aria-hidden="true"> · </span>
+											{/if}
+											{#if item.repo}
+												<a class="wikilink" href={item.repo} target="_blank" rel="noreferrer">
+													{proj.adrLabels.repo} ↗
+												</a>
+											{/if}
 										</dd>
 									</div>
 								{/if}
-								{#each [allEssays.filter((e) => e.projects.includes(item.id))] as linkedEssays}
-									{#if linkedEssays.length > 0}
-										<div class="infobox__row">
-											<dt>{proj.adrLabels.relatedEssays}</dt>
-											<dd>
-												{#each linkedEssays as essay, eIdx}
-													<a class="wikilink" href={`/ensaios/${essay.slug}`}>{essay.title}</a>{#if eIdx < linkedEssays.length - 1}<br />{/if}
-												{/each}
-											</dd>
-										</div>
-									{/if}
-								{/each}
 							</dl>
 						</Infobox>
 					</aside>
 				</div>
 
-				{#if expanded && item.demo}
-					<div class="wiki-entry__sandbox">
-						{#if item.demo === 'probat'}
-							<ProbatSandbox />
-						{:else if item.demo === 'magi'}
-							<MagiModule />
-						{:else if item.demo === 'mycelium'}
-							<MyceliumProbe />
+				{#if expanded}
+					<div class="entry-detail">
+						<div class="entry-detail__notes">
+							<p class="entry-detail__lead">{item.constraint}</p>
+							<ul class="entry-detail__list">
+								{#each item.decisions as dec}
+									<li>{dec}</li>
+								{/each}
+							</ul>
+							{#each [allEssays.filter((e) => e.projects.includes(item.id))] as linkedEssays}
+								{#if linkedEssays.length > 0}
+									<p class="entry-detail__essays">
+										<span class="mono">{proj.adrLabels.relatedEssays}:</span>
+										{#each linkedEssays as essay, eIdx}
+											<a class="wikilink" href={`/ensaios/${essay.slug}`}>{essay.title}</a>{#if eIdx < linkedEssays.length - 1}<span aria-hidden="true"> · </span>{/if}
+										{/each}
+									</p>
+								{/if}
+							{/each}
+						</div>
+
+						{#if item.demo}
+							<div class="entry-detail__sandbox">
+								{#if item.demo === 'probat'}
+									<ProbatSandbox />
+								{:else if item.demo === 'magi'}
+									<MagiModule />
+								{:else if item.demo === 'mycelium'}
+									<MyceliumProbe />
+								{/if}
+							</div>
 						{/if}
 					</div>
 				{/if}
@@ -216,12 +184,6 @@
 		line-height: 1.08;
 	}
 
-	.page__subtitle {
-		margin: 0.3rem 0 0;
-		color: var(--muted-foreground);
-		font-size: 0.86rem;
-	}
-
 	.page__controls {
 		display: flex;
 		flex-wrap: wrap;
@@ -231,20 +193,6 @@
 		margin-block-start: 1.25rem;
 		padding-block-start: 0.9rem;
 		border-block-start: 1px solid var(--rule);
-	}
-
-	.jump-bar {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-		font-size: 0.72rem;
-		color: var(--muted-foreground);
-	}
-
-	.jump-bar__label {
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
 	}
 
 	.entry-list {
@@ -302,98 +250,30 @@
 		line-height: 1.64;
 	}
 
-	.adr-flow-block {
-		margin-block-start: 1rem;
-		padding-block-start: 0.8rem;
-		border-block-start: 1px solid var(--rule);
-		max-inline-size: 62ch;
-	}
-
-	.adr-body {
-		display: grid;
-		gap: 1.15rem;
-		margin-block-start: 1.25rem;
-		padding-block-start: 1.1rem;
-		border-block-start: 1px solid var(--rule);
-		max-inline-size: 62ch;
-	}
-
-	.adr-label {
-		margin: 0 0 0.35rem;
+	.inline-flow {
+		margin: 0.7rem 0 0;
+		font-size: 0.74rem;
+		line-height: 1.65;
 		color: var(--muted-foreground);
-		font-size: 0.68rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
+		max-inline-size: 62ch;
 	}
 
-	.adr-text {
-		margin: 0;
-		color: var(--foreground);
-		font-size: 0.91rem;
-		line-height: 1.62;
+	.infobox__links a {
+		white-space: nowrap;
 	}
 
-	.adr-flow-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.4rem 1rem;
-		margin-block-end: 0.45rem;
-	}
-
-	.adr-legend {
-		display: flex;
-		gap: 0.85rem;
-		font-size: 0.68rem;
-	}
-
-	.legend-tech {
+	.inline-flow__node[data-kind='tech'] {
 		color: var(--accent-blue);
 	}
 
-	.legend-human {
+	.inline-flow__node[data-kind='human'] {
 		color: var(--primary);
-	}
-
-	.flow-diagram {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem;
-	}
-
-	.flow-node {
-		padding: 0.34rem 0.62rem;
-		border: 1px solid var(--accent-blue);
-		border-radius: var(--radius-xs);
-		background: var(--background);
-		color: var(--accent-blue);
-		font-family: var(--font-mono);
-		font-size: 0.72rem;
 		font-weight: 500;
 	}
 
-	.flow-node[data-kind='human'] {
-		border-color: var(--primary);
-		background: var(--primary-soft);
-		color: var(--primary);
-	}
-
-	.flow-arrow {
+	.inline-flow__sep {
+		margin-inline: 0.35rem;
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
-	}
-
-	.adr-decisions {
-		display: grid;
-		gap: 0.35rem;
-		margin: 0;
-		padding-inline-start: 1.15rem;
-		list-style: disc;
-		color: var(--foreground);
-		font-size: 0.9rem;
-		line-height: 1.58;
 	}
 
 	.infobox__stack {
@@ -407,9 +287,54 @@
 		font-weight: 500;
 	}
 
-	.wiki-entry__sandbox {
-		margin-block-start: 1.4rem;
-		padding: 1.25rem;
+	.entry-detail {
+		display: grid;
+		gap: 1.25rem;
+		margin-block-start: 1.2rem;
+		padding-block-start: 1.1rem;
+		border-block-start: 1px solid var(--rule);
+	}
+
+	.entry-detail__notes {
+		display: grid;
+		gap: 0.75rem;
+		max-inline-size: 64ch;
+	}
+
+	.entry-detail__lead {
+		margin: 0;
+		color: var(--foreground);
+		font-size: 0.91rem;
+		line-height: 1.62;
+	}
+
+	.entry-detail__list {
+		display: grid;
+		gap: 0.35rem;
+		margin: 0;
+		padding-inline-start: 1.15rem;
+		list-style: disc;
+		color: var(--muted-foreground);
+		font-size: 0.89rem;
+		line-height: 1.58;
+	}
+
+	.entry-detail__essays {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.5;
+	}
+
+	.entry-detail__essays .mono {
+		color: var(--muted-foreground);
+		font-size: 0.68rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		margin-inline-end: 0.4rem;
+	}
+
+	.entry-detail__sandbox {
+		padding: 1.2rem;
 		border: 1px solid var(--border);
 		border-inline-start: 2px solid var(--primary);
 		border-radius: var(--radius-xs);

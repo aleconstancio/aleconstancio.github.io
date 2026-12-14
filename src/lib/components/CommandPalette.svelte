@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation'
-	import { ESSAY_TAGS, type EssayMeta } from '$lib/content/essays'
+	import type { EssayMeta } from '$lib/content/essays'
 	import type { Lang } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
 	import { tick } from 'svelte'
@@ -16,7 +16,7 @@
 		label: string
 		hint: string
 		search?: string
-		group: 'pages' | 'projects' | 'essays' | 'concepts' | 'cvs' | 'actions'
+		group: 'pages' | 'projects' | 'essays' | 'cvs' | 'actions'
 		href?: string
 		download?: boolean
 		run?: () => void
@@ -52,23 +52,6 @@
 			href: `/ensaios/${essay.slug}`,
 			group: 'essays',
 		}))
-		const conceptItems: Item[] = [
-			...copy.essays.mocs.map((moc) => ({
-				id: `moc-${moc.id}`,
-				label: moc.title,
-				hint: `/ensaios?moc=${moc.id}`,
-				search: moc.description,
-				href: `/ensaios?moc=${moc.id}`,
-				group: 'concepts' as const,
-			})),
-			...ESSAY_TAGS.map((tag) => ({
-				id: `tag-${tag}`,
-				label: `#${copy.essays.tags[tag]}`,
-				hint: `/ensaios?tag=${tag}`,
-				href: `/ensaios?tag=${tag}`,
-				group: 'concepts' as const,
-			})),
-		]
 		const cvItems: Item[] = copy.cv.variants.map((cv, idx) => ({
 			id: `cv-${idx}`,
 			label: cv.label,
@@ -93,7 +76,7 @@
 				run: () => forge.toggleLang(),
 			},
 		]
-		return [...pages, ...projectItems, ...essayItems, ...conceptItems, ...cvItems, ...actionItems]
+		return [...pages, ...projectItems, ...essayItems, ...cvItems, ...actionItems]
 	})
 
 	function normalize(value: string): string {
@@ -114,7 +97,6 @@
 		if (group === 'pages') return copy.palette.pages
 		if (group === 'projects') return copy.palette.projects
 		if (group === 'essays') return copy.palette.essays
-		if (group === 'concepts') return copy.essays.conceptsTitle
 		if (group === 'cvs') return copy.palette.cvs
 		return copy.palette.actions
 	}

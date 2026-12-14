@@ -15,13 +15,6 @@
 	<span class="entry-row__body">
 		<span class="entry-row__title serif">{essay.title}</span>
 		<span class="entry-row__summary">{essay.summary}</span>
-		{#if essay.tags.length > 0}
-			<span class="entry-row__tags mono">
-				{#each essay.tags as tag}
-					<span class="entry-row__tag">#{copy.essays.tags[tag]}</span>
-				{/each}
-			</span>
-		{/if}
 	</span>
 	<span class="entry-row__meta mono">
 		<span class="entry-row__axis">{copy.essays.axes[essay.axis]}</span>
@@ -67,23 +60,8 @@
 
 	.entry-row__summary {
 		color: var(--muted-foreground);
-		font-size: 0.88rem;
-		line-height: 1.52;
-	}
-
-	.entry-row__tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-		margin-block-start: 0.15rem;
-	}
-
-	.entry-row__tag {
-		padding: 0.08rem 0.38rem;
-		border-radius: var(--radius-xs);
-		background: var(--surface-1);
-		color: var(--muted-foreground);
-		font-size: 0.67rem;
+		font-size: 0.87rem;
+		line-height: 1.5;
 	}
 
 	.entry-row__meta {

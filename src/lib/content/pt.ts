@@ -50,7 +50,7 @@ export const pt: SiteCopy = {
 		reset: 'Redefinir',
 		backToEssays: 'Voltar ao índice de ensaios',
 		readEssay: 'Ler ensaio',
-		inspectAdr: 'Expandir especificação',
+		inspectAdr: 'Expandir',
 		collapseAdr: 'Recolher',
 		allProjects: 'Índice completo',
 		allEssays: 'Todos os 10 ensaios',
@@ -211,8 +211,8 @@ export const pt: SiteCopy = {
 	dossier: { tracks },
 	projects: {
 		title: 'Sistemas & Artefatos',
-		subtitle: 'Índice técnico de arquiteturas em produção, substratos MIT e instrumentos verificáveis',
-		hatnote: 'Cada verbete registra a restrição operacional, o fluxo entre camada técnica (cobalto) e fronteira humana (laranja), e inclui sandbox executável quando aplicável.',
+		subtitle: 'Arquiteturas em produção, substratos MIT e instrumentos verificáveis',
+		hatnote: 'Arquiteturas em produção, substratos MIT e provas executáveis — fluxo entre camada técnica (cobalto) e fronteira humana (laranja).',
 		jumpLabel: 'Ir para:',
 		filters: {
 			all: 'Todos',
@@ -368,31 +368,6 @@ export const pt: SiteCopy = {
 				stack: ['OKLCH', 'APCA 0.1.9', 'TypeScript', 'Design Tokens'],
 				demo: 'mycelium',
 				demoTag: 'sonda',
-			},
-			{
-				id: 'forge',
-				shortName: 'Forge',
-				lenses: ['product', 'ai'],
-				status: 'PRODUCAO',
-				title: 'Forge — Wiki Editorial & Índice de Produto',
-				subtitle: 'SvelteKit 2, Svelte 5, Newsreader & View Transitions',
-				summary: 'Esta referência pessoal bilíngue estática, sem WebGL ou APIs externas, validada por testes Playwright',
-				thesis: 'Tratar o próprio índice profissional como produto editorial calmo, denso e verificado por testes E2E.',
-				constraint:
-					'Portfólios cheios de banners, métricas infladas e cards repetitivos escondem a substância real de produto e engenharia.',
-				flow: [
-					{ label: 'SvelteKit Static + Tokens', kind: 'tech' },
-					{ label: 'Artigo + Infobox', kind: 'human' },
-					{ label: 'Sandboxes WebCrypto/APCA', kind: 'tech' },
-					{ label: 'Ensaios Tufte + PDFs', kind: 'tech' },
-				],
-				decisions: [
-					'Arquitetura de verbete + Infobox em papel arquival/obsidiana com azul cobalto (wikilinks/sistema) e laranja (fronteira humana/provas).',
-					'Transições sem queda de opacidade (#forge-stage), zero APIs externas em runtime e validação Playwright.',
-				],
-				outcome: 'Publicado no GitHub Pages com checagem TypeScript e auditoria visual desktop/mobile.',
-				stack: ['Svelte 5', 'SvelteKit', 'TypeScript', 'Playwright'],
-				repo: `${CONTACT.github}/aleconstancio.github.io`,
 			},
 		],
 		magi: {

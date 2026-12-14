@@ -120,19 +120,6 @@
 					</div>
 				{/if}
 
-				{#if meta.tags.length > 0}
-					<div class="infobox__section">
-						<h2 class="infobox__section-title">{writing.conceptsTitle}</h2>
-						<div class="margin-tags">
-							{#each meta.tags as tag}
-								<a class="margin-tag mono" href={`/ensaios?tag=${tag}`}>
-									#{writing.tags[tag]}
-								</a>
-							{/each}
-						</div>
-					</div>
-				{/if}
-
 				{#if linkedProjects.length > 0}
 					<div class="infobox__section">
 						<h2 class="infobox__section-title">{writing.linkedSystemsTitle}</h2>
@@ -268,27 +255,6 @@
 	.margin-links__status {
 		color: var(--muted-foreground);
 		font-size: 0.68rem;
-	}
-
-	.margin-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem;
-	}
-
-	.margin-tag {
-		padding: 0.14rem 0.45rem;
-		border-radius: var(--radius-xs);
-		background: var(--background);
-		border: 1px solid var(--rule);
-		color: var(--accent-blue);
-		font-size: 0.7rem;
-		text-decoration: none;
-	}
-
-	.margin-tag:hover {
-		border-color: var(--primary);
-		color: var(--primary);
 	}
 
 	.related {

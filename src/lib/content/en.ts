@@ -50,7 +50,7 @@ export const en: SiteCopy = {
 		reset: 'Reset',
 		backToEssays: 'Back to essays index',
 		readEssay: 'Read essay',
-		inspectAdr: 'Expand specification',
+		inspectAdr: 'Expand',
 		collapseAdr: 'Collapse',
 		allProjects: 'Full index',
 		allEssays: 'All 10 essays',
@@ -211,8 +211,8 @@ export const en: SiteCopy = {
 	dossier: { tracks },
 	projects: {
 		title: 'Systems & Artifacts',
-		subtitle: 'Technical index of production architectures, MIT substrates, and verifiable instruments',
-		hatnote: 'Each entry documents the operational constraint, the structural boundary between system layer (cobalt) and human oversight (orange), and embeds an executable sandbox where applicable.',
+		subtitle: 'Production architectures, MIT substrates, and verifiable instruments',
+		hatnote: 'Production architectures, MIT substrates, and live proofs — flow between system layer (cobalt) and human boundary (orange).',
 		jumpLabel: 'Jump to:',
 		filters: {
 			all: 'All',
@@ -368,31 +368,6 @@ export const en: SiteCopy = {
 				stack: ['OKLCH', 'APCA 0.1.9', 'TypeScript', 'Design Tokens'],
 				demo: 'mycelium',
 				demoTag: 'probe',
-			},
-			{
-				id: 'forge',
-				shortName: 'Forge',
-				lenses: ['product', 'ai'],
-				status: 'PRODUCAO',
-				title: 'Forge — Editorial Wiki & Product Index',
-				subtitle: 'SvelteKit 2, Svelte 5, Newsreader & View Transitions',
-				summary: 'This bilingual static reference index, zero WebGL or runtime APIs, verified by Playwright tests',
-				thesis: 'Treat the engineering index itself as a calm, dense editorial product backed by E2E verification.',
-				constraint:
-					'Portfolios built around hero banners, boast metrics, and repetitive cards obscure actual product and engineering substance.',
-				flow: [
-					{ label: 'SvelteKit Static + Tokens', kind: 'tech' },
-					{ label: 'Article + Infobox', kind: 'human' },
-					{ label: 'WebCrypto/APCA Sandboxes', kind: 'tech' },
-					{ label: 'Tufte Essays + PDFs', kind: 'tech' },
-				],
-				decisions: [
-					'Reference article + structured Infobox grammar on archival paper/obsidian with cobalt (wikilinks/system) and orange (human/proofs).',
-					'No-dip route transitions (#forge-stage), zero external runtime APIs, and Playwright visual verification.',
-				],
-				outcome: 'Published on GitHub Pages with strict TypeScript checking and desktop/mobile visual audits.',
-				stack: ['Svelte 5', 'SvelteKit', 'TypeScript', 'Playwright'],
-				repo: `${CONTACT.github}/aleconstancio.github.io`,
 			},
 		],
 		magi: {

@@ -91,10 +91,9 @@ test('@smoke command palette navigates to projects and essays with keyboard', as
 	await expect(page.locator('#probat')).toBeVisible()
 
 	await page.keyboard.press('Control+k')
-	await page.getByRole('dialog').getByRole('textbox').fill('#contracts')
+	await page.getByRole('dialog').getByRole('textbox').fill('Product Debt')
 	await page.keyboard.press('Enter')
-	await expect(page).toHaveURL(/\/ensaios\/?\?tag=contracts$/)
-	await expect(page.locator('.directory .entry-row')).toHaveCount(6)
+	await expect(page).toHaveURL(/\/ensaios\/product-debt-entropia\/?$/)
 })
 
 test('@smoke Probat sandbox fails stale approvals and verifies a signed bundle on /projetos', async ({ page }) => {
@@ -136,15 +135,15 @@ test('@smoke projects lens filters artifacts in place', async ({ page }) => {
 	await expect(page.locator('#magi')).toHaveCount(0)
 })
 
-test('@smoke essay directory, MoCs, tags, article mini-TOC, and language toggle work cleanly', async ({ page }) => {
+test('@smoke essay directory, axis filter, article mini-TOC, and language toggle work cleanly', async ({ page }) => {
 	await page.goto('/ensaios/')
 	await ready(page)
 	await expect(page.locator('.directory .entry-row')).toHaveCount(10)
 	await page.screenshot({ path: 'test-results/forge-essays.png', fullPage: true })
 
-	await page.getByRole('button', { name: /AI, Human Agency & Limits/ }).click()
+	await page.getByRole('button', { name: 'AI & Ethics' }).click()
 	await expect(page.locator('.directory .entry-row')).toHaveCount(3)
-	await page.getByRole('button', { name: /clear trail/i }).click()
+	await page.getByRole('button', { name: 'All' }).click()
 	await expect(page.locator('.directory .entry-row')).toHaveCount(10)
 
 	await page.getByRole('link', { name: /The Interface as Cybernetic Contract/ }).first().click()
