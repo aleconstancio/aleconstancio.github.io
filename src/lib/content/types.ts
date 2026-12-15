@@ -22,6 +22,13 @@ export interface ScopeRow {
 	tools: string
 }
 
+export interface ServiceItem {
+	id: string
+	title: string
+	context: string
+	delivery: string
+}
+
 export interface InfoboxRow {
 	label: string
 	value: string
@@ -101,6 +108,7 @@ export interface SiteCopy {
 		tocTitle: string
 		sections: {
 			career: string
+			services: string
 			scope: string
 			systems: string
 			essays: string
@@ -109,6 +117,9 @@ export interface SiteCopy {
 		}
 		scopeHeaders: { domain: string; tools: string }
 		scopeRows: ScopeRow[]
+		tooling: { label: string; value: string }
+		servicesNote: string
+		services: ServiceItem[]
 		career: CareerEntry[]
 		featuredEssaySlugs: string[]
 		references: { id: string; text: string; href?: string; external?: boolean }[]

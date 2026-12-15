@@ -43,7 +43,7 @@
 	<div class="wiki__grid">
 		<div class="wiki__lead">
 			<p class="lead-copy">
-				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">PostgreSQL 17 &amp; Cloud Run</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a> &amp; <a class="wikilink" href="/projetos#magi">MAGI</a>{art.leadEnd}
+				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{forge.lang === 'pt' ? 'plataformas multi-tenant e automação operacional' : 'multi-tenant platforms and operational automation'}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a> &amp; <a class="wikilink" href="/projetos#magi">MAGI</a>{art.leadEnd}
 			</p>
 
 			<nav class="toc" aria-label={art.tocTitle}>
@@ -52,6 +52,7 @@
 					<li><a class="wikilink" href="#scope">{art.sections.scope}</a></li>
 					<li><a class="wikilink" href="#career">{art.sections.career}</a></li>
 					<li><a class="wikilink" href="#systems">{art.sections.systems}</a></li>
+					<li><a class="wikilink" href="#services">{art.sections.services}</a></li>
 					<li><a class="wikilink" href="#essays">{art.sections.essays}</a></li>
 					<li><a class="wikilink" href="#references">{art.sections.references}</a></li>
 					<li><a class="wikilink" href="#see-also">{art.sections.seeAlso}</a></li>
@@ -130,6 +131,10 @@
 						{/each}
 					</tbody>
 				</table>
+				<p class="tooling-line">
+					<span class="tooling-line__label mono">{art.tooling.label}:</span>{' '}
+					{art.tooling.value}
+				</p>
 			</section>
 
 			<section id="career" class="wiki-section">
@@ -185,6 +190,23 @@
 						</li>
 					{/each}
 				</ul>
+			</section>
+
+			<section id="services" class="wiki-section">
+				<h2 class="wiki-h2 serif">{art.sections.services}</h2>
+				<div class="career-list">
+					{#each art.services as service}
+						<section class="career-entry" id={service.id}>
+							<h3 class="career-entry__title serif">{service.title}</h3>
+							<p class="career-entry__body">{service.context}</p>
+							<p class="service-delivery">{service.delivery}</p>
+						</section>
+					{/each}
+				</div>
+				<p class="services-note">
+					{art.servicesNote}{' '}
+					<a class="wikilink mono" href={CONTACT.mailto}>{CONTACT.email}</a>
+				</p>
 			</section>
 
 			<section id="essays" class="wiki-section">
@@ -530,6 +552,36 @@
 		margin: 0.4rem 0 0;
 		font-style: italic;
 		font-size: 0.9rem;
+	}
+
+	.service-delivery {
+		margin: 0.3rem 0 0;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		line-height: 1.58;
+	}
+
+	.services-note {
+		margin: 1.15rem 0 0;
+		padding-block-start: 0.75rem;
+		border-block-start: 1px solid var(--rule);
+		color: var(--muted-foreground);
+		font-size: 0.85rem;
+		line-height: 1.55;
+	}
+
+	.tooling-line {
+		margin: 0.9rem 0 0;
+		color: var(--muted-foreground);
+		font-size: 0.84rem;
+		line-height: 1.62;
+	}
+
+	.tooling-line__label {
+		color: var(--foreground);
+		font-size: 0.74rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
 	}
 
 	.wiki-table {

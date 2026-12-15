@@ -85,7 +85,7 @@
 
 	@media (min-width: 720px) {
 		.entry-row {
-			grid-template-columns: 6.2rem minmax(0, 1fr) 11.5rem;
+			grid-template-columns: 6.2rem minmax(0, 1fr) 12.5rem;
 			align-items: baseline;
 		}
 
