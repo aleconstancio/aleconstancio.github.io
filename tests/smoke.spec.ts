@@ -38,6 +38,7 @@ test('@smoke home renders the encyclopedic article, structured infobox, TOC, and
 	await expect(page.locator('main')).toContainText('Career')
 	await expect(page.locator('main')).toContainText('Services & Consulting')
 	await expect(page.locator('header nav a')).toHaveCount(3)
+	await expect(page.locator('.lead-copy a[href="/projetos#coach"]')).toHaveText('COACH')
 
 	const infobox = page.locator('[data-forge-infobox]')
 	await expect(infobox).toBeVisible()
@@ -95,6 +96,12 @@ test('@smoke command palette navigates to projects and essays with keyboard', as
 	await page.getByRole('dialog').getByRole('textbox').fill('Product Debt')
 	await page.keyboard.press('Enter')
 	await expect(page).toHaveURL(/\/ensaios\/product-debt-entropia\/?$/)
+
+	await page.keyboard.press('Control+k')
+	await page.getByRole('dialog').getByRole('textbox').fill('COACH')
+	await page.keyboard.press('Enter')
+	await expect(page).toHaveURL(/\/projetos\/?#coach$/)
+	await expect(page.locator('#coach')).toBeVisible()
 })
 
 test('@smoke Probat sandbox fails stale approvals and verifies a signed bundle on /projetos', async ({ page }) => {
@@ -130,10 +137,15 @@ test('@smoke projects lens filters artifacts in place', async ({ page }) => {
 	await page.goto('/projetos/')
 	await ready(page)
 	await page.screenshot({ path: 'test-results/forge-projects.png', fullPage: true })
+	const coach = page.locator('#coach')
+	await expect(coach).toContainText('COACH')
+	await expect(coach).toContainText('v0.1.0')
+	await expect(coach.locator('a[href="https://github.com/aleconstancio/coach"]')).toBeVisible()
 	await page.getByRole('button', { name: 'Data & Migrations' }).click()
 	await expect(page.locator('#postgres-rls')).toBeVisible()
 	await expect(page.locator('#erp-migration')).toBeVisible()
 	await expect(page.locator('#magi')).toHaveCount(0)
+	await expect(page.locator('#coach')).toHaveCount(0)
 })
 
 test('@smoke essay directory, axis filter, article mini-TOC, and language toggle work cleanly', async ({ page }) => {
@@ -202,9 +214,48 @@ test('@smoke dossier PDF links exist and routes have zero console errors or forb
 		await ready(page)
 		const body = await page.locator('body').innerText()
 		expect(body).not.toMatch(/\b(vico|farol|bench|mente-mecanica|PRODUCAO)\b/i)
+		expect(body).not.toContain('Three.js')
 	}
 
 	await page.goto('/')
 	await expect(page.locator('main')).toContainText('UNIVESP')
 	expect(errors).toEqual([])
+})
+
+test('@smoke legacy routes expose canonical, noindex, refresh, and fallback links', async ({ request }) => {
+	const redirects = [
+		['/work/', '/projetos/', 'Sistemas & Artefatos'],
+		['/modules/', '/projetos/', 'Módulos'],
+		['/writing/', '/ensaios/', 'Ensaios & Notas Técnicas'],
+		['/writing/fogo-moderno-interface-contrato/', '/ensaios/fogo-moderno-interface-contrato/', 'A Interface como Contrato Cibernético'],
+		['/dossier/', '/', 'Dossiê — Alexandre Constancio'],
+	] as const
+
+	for (const [route, destination, title] of redirects) {
+		const response = await request.get(route)
+		expect(response.status()).toBe(200)
+		const html = await response.text()
+		expect(html).toMatch(
+			new RegExp(`<title>[^<]*${title.replace(/&/g, '&amp;').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^<]*</title>`),
+		)
+		expect(html).toContain('name="robots" content="noindex, follow"')
+		expect(html).toContain(`rel="canonical" href="https://aleconstancio.github.io${destination}"`)
+		expect(html).toContain(`http-equiv="refresh" content="0;url=${destination}"`)
+		expect(html).toContain(`<a href="${destination}">`)
+		expect((html.match(/rel="canonical"/g) ?? []).length).toBe(1)
+	}
+})
+
+test('@smoke sitemap keeps canonical pages and all ten essays without legacy routes', async ({ request }) => {
+	const sitemap = await (await request.get('/sitemap.xml')).text()
+	expect((sitemap.match(/<url>/g) ?? []).length).toBe(13)
+	for (const path of ['/', '/projetos/', '/ensaios/']) {
+		expect(sitemap).toContain(`<loc>https://aleconstancio.github.io${path}</loc>`)
+	}
+	expect(sitemap).not.toMatch(/\/(work|modules|writing|dossier)\//)
+
+	const rss = await request.get('/rss.xml')
+	expect(rss.status()).toBe(200)
+	const rssBody = await rss.text()
+	expect((rssBody.match(/<item>/g) ?? []).length).toBe(10)
 })

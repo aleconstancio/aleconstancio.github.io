@@ -65,7 +65,7 @@ export const en: SiteCopy = {
 		hatnoteAfter: '.',
 		leadBefore:
 			'is a Brazil-based Software and Data Engineer with 4+ years of production experience building reliable end-to-end systems, from relational modeling and data integrity to product delivery and human-supervised automation. At ManejeBem, he built cloud analytics pipelines and served as Technical Project Lead (Scrum Master) for a 4–8 developer web/mobile squad (TOP ONE award). At EasyDental, he led cloud migrations of 100+ legacy ERPs with zero operational downtime, and currently designs ',
-		leadMiddle: ', open-source verification tooling such as ',
+		leadMiddle: ', open-source tooling for agents and verification such as ',
 		leadEnd: ', and applied research bridging Computer Engineering (UNIVESP), political economy, and metabolic transition theory.',
 		tocTitle: 'Contents',
 		sections: {
@@ -134,7 +134,7 @@ export const en: SiteCopy = {
 				period: '2026 — present',
 				location: 'Remote · São Carlos, BR',
 				role: 'Software & Data Engineer · Systems, Data & Auditable AI',
-				body: 'End-to-end architecture and development of multi-tenant SaaS platforms and conversational operational workflows (WhatsApp Cloud API), from relational modeling and Python, Go, and TypeScript services on Google Cloud Run to explicit human approval interfaces. Database-enforced isolation in PostgreSQL 17 (FORCE RLS, append-only audit logs, encrypted PII). Author of MIT-licensed Probat and MAGI.',
+				body: 'End-to-end architecture and development of multi-tenant SaaS platforms and conversational operational workflows (WhatsApp Cloud API), from relational modeling and Python, Go, and TypeScript services on Google Cloud Run to explicit human approval interfaces. Database-enforced isolation in PostgreSQL 17 (FORCE RLS, append-only audit logs, encrypted PII). Author of MIT-licensed Probat, MAGI, and COACH.',
 				current: true,
 				seeHref: '/projetos#postgres-rls',
 				seeLabel: 'Inspect multi-tenant spec and Probat sandbox',
@@ -171,7 +171,7 @@ export const en: SiteCopy = {
 		references: [
 			{
 				id: '1',
-				text: 'Probat (anti-TOCTOU human approval in Go/Ed25519) and MAGI (CI agent skills), published under MIT.',
+				text: 'Probat (anti-TOCTOU human approval in Go/Ed25519), MAGI (CI agent skills), and COACH (evidence-first agentic career engine with human gates), published under MIT.',
 				href: `${CONTACT.github}/probat`,
 				external: true,
 			},
@@ -194,7 +194,7 @@ export const en: SiteCopy = {
 		seeAlsoItems: [
 			{
 				label: 'Systems & Artifacts (/projetos)',
-				note: 'Architectural specifications and executable sandboxes (Probat Ed25519, MAGI, Mycelium APCA)',
+				note: 'Architectural specifications and executable sandboxes (Probat Ed25519, MAGI, COACH, Mycelium APCA)',
 				href: '/projetos',
 			},
 			{
@@ -371,6 +371,33 @@ export const en: SiteCopy = {
 				demo: 'magi',
 				demoTag: 'interactive',
 				repo: `${CONTACT.github}/magi`,
+			},
+			{
+				id: 'coach',
+				shortName: 'COACH',
+				lenses: ['ai', 'product'],
+				status: 'OPEN SOURCE',
+				title: 'COACH — Evidence-First Agentic Career Engine',
+				subtitle: 'MIT · v0.1.0 · Node.js, Playwright CDP & 12 portable skills',
+				summary: 'Local job-application engine with a candidate ledger, 1-page CV compiler, honest scoring, and a semantic CDP browser that stops at human gates',
+				thesis: 'Agent-assisted job applications only scale with operational honesty: CV and score derive from verifiable evidence, and automation stops where humans are irreplaceable.',
+				constraint:
+					'Real ATS portals combine dynamic forms, human gates (CAPTCHA, 2FA, assessments), and sensitive data; blind automation produces false applications or irreversible actions.',
+				flow: [
+					{ label: 'Candidate Ledger', kind: 'tech' },
+					{ label: '1-Page CV + Score', kind: 'tech' },
+					{ label: 'Semantic CDP Browser', kind: 'tech' },
+					{ label: 'Human Gates (CAPTCHA/2FA/Submit/PII)', kind: 'human' },
+				],
+				decisions: [
+					'Local Candidate Ledger as single source of truth: `Applied` requires confirmation evidence, `neverClaim` blocks leaks into rendered CV text, and debrief only suggests ledger edits.',
+					'Semantic CDP protocol over the accessibility tree (`Accessibility.getFullAXTree`) with 7 ATS playbooks (Greenhouse, Gupy, InHire, Jobbol, Quickin, SmartApply, Teamtailor), blocking submit and sensitive PII — CPF, ID, address, and passwords are never auto-filled.',
+					'0–5 score with hard blockers and anti-fraud gate (`scamSignals` forces `Skip`), strict 1-page CV compiler in headless Chromium with full HTML escaping, and 12 MIT skills with green CI (27 tests).',
+				],
+				outcome:
+					'Released as v0.1.0 under MIT with 12 portable skills, 7 supported ATS platforms, and 27 tests; synthetic examples with zero real PII.',
+				stack: ['Node.js', 'Playwright CDP', 'Agent Skills', 'Chromium', 'MIT'],
+				repo: `${CONTACT.github}/coach`,
 			},
 			{
 				id: 'mycelium',

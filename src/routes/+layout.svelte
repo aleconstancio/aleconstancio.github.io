@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state'
 	import '@fontsource-variable/inter'
 	import '@fontsource-variable/jetbrains-mono'
 	import '@fontsource-variable/newsreader/opsz.css'
@@ -15,6 +16,20 @@
 	import { onMount, type Snippet } from 'svelte'
 
 	let { children, data }: { children: Snippet; data: import('./$types').LayoutData } = $props()
+
+	const canonicalHref = $derived.by(() => {
+		const normalized = page.url.pathname.replace(/\/$/, '') || '/'
+		if (
+			normalized === '/work' ||
+			normalized === '/modules' ||
+			normalized === '/writing' ||
+			normalized.startsWith('/writing/') ||
+			normalized === '/dossier'
+		) {
+			return null
+		}
+		return `${SITE_ORIGIN}${page.url.pathname}`
+	})
 
 	installViewTransitions()
 
@@ -42,8 +57,10 @@
 	<meta property="og:title" content={copy.meta.title} />
 	<meta property="og:description" content={copy.meta.description} />
 	<meta property="og:type" content="website" />
-	<meta property="og:url" content={`${SITE_ORIGIN}/`} />
-	<link rel="canonical" href={`${SITE_ORIGIN}/`} />
+	<meta property="og:url" content={canonicalHref ?? `${SITE_ORIGIN}/`} />
+	{#if canonicalHref}
+		<link rel="canonical" href={canonicalHref} />
+	{/if}
 </svelte:head>
 
 <a class="skip" href="#forge-stage">{forge.lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}</a>

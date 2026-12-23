@@ -43,7 +43,7 @@
 	<div class="wiki__grid">
 		<div class="wiki__lead">
 			<p class="lead-copy">
-				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{forge.lang === 'pt' ? 'plataformas multi-tenant e automação operacional' : 'multi-tenant platforms and operational automation'}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a> &amp; <a class="wikilink" href="/projetos#magi">MAGI</a>{art.leadEnd}
+				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{forge.lang === 'pt' ? 'plataformas multi-tenant e automação operacional' : 'multi-tenant platforms and operational automation'}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a>, <a class="wikilink" href="/projetos#magi">MAGI</a> &amp; <a class="wikilink" href="/projetos#coach">COACH</a>{art.leadEnd}
 			</p>
 
 			<nav class="toc" aria-label={art.tocTitle}>
