@@ -23,7 +23,7 @@
 	}
 
 	const copy = $derived(forge.copy)
-	let panel = $state<HTMLDivElement | null>(null)
+	let dialogEl = $state<HTMLDialogElement | null>(null)
 	let input = $state<HTMLInputElement | null>(null)
 	let listEl = $state<HTMLDivElement | null>(null)
 	let query = $state('')
@@ -101,15 +101,19 @@
 		return copy.palette.actions
 	}
 
-	function open(): void {
-		opener = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null
-		query = ''
-		active = 0
-		void tick().then(() => input?.focus())
-	}
-
 	$effect(() => {
-		if (forge.paletteOpen) open()
+		if (!dialogEl) return
+		if (forge.paletteOpen) {
+			if (!dialogEl.open) {
+				opener = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null
+				query = ''
+				active = 0
+				dialogEl.showModal()
+				void tick().then(() => input?.focus())
+			}
+		} else if (dialogEl.open) {
+			dialogEl.close()
+		}
 	})
 
 	$effect(() => {
@@ -132,6 +136,15 @@
 	function close(): void {
 		forge.closePalette()
 		void tick().then(() => opener?.focus?.())
+	}
+
+	function onDialogCancel(event: Event): void {
+		event.preventDefault()
+		close()
+	}
+
+	function onDialogClick(event: MouseEvent): void {
+		if (event.target === dialogEl) close()
 	}
 
 	function choose(item: Item | undefined): void {
@@ -160,9 +173,9 @@
 			close()
 			return
 		}
-		if (event.key === 'Tab' && panel) {
+		if (event.key === 'Tab' && dialogEl) {
 			const focusable = Array.from(
-				panel.querySelectorAll<HTMLElement>('input, button, [href], [tabindex]:not([tabindex="-1"])'),
+				dialogEl.querySelectorAll<HTMLElement>('input, button, [href], [tabindex]:not([tabindex="-1"])'),
 			).filter((el) => !el.hasAttribute('disabled'))
 			if (focusable.length === 0) return
 			const first = focusable[0]!
@@ -204,103 +217,125 @@
 	}}
 />
 
-{#if forge.paletteOpen}
-	<div class="palette">
-		<button
-			type="button"
-			class="palette__backdrop"
-			aria-label={copy.actions.close}
-			onclick={close}
-		></button>
-		<div
-			bind:this={panel}
-			class="palette__panel"
-			role="dialog"
-			aria-modal="true"
-			tabindex="-1"
-			aria-label={copy.actions.openPalette}
-		>
-			<div class="palette__search">
-				<svg viewBox="0 0 16 16" aria-hidden="true">
-					<circle cx="7" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.3" />
-					<path d="M10 10l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" />
-				</svg>
-				<input
-					bind:this={input}
-					class="palette__input"
-					type="text"
-					value={query}
-					oninput={onQueryInput}
-					placeholder={copy.palette.placeholder}
-					aria-label={copy.palette.placeholder}
-					autocomplete="off"
-					spellcheck="false"
-				/>
-				<button type="button" class="palette__esc mono" onclick={close}>esc</button>
-			</div>
-
-			<div bind:this={listEl} class="palette__list" role="listbox" aria-label={copy.palette.pages}>
-				{#if filtered.length === 0}
-					<p class="palette__empty">{copy.palette.noResults}</p>
-				{:else}
-					{#each filtered as item, index (item.id)}
-						{#if index === 0 || filtered[index - 1]?.group !== item.group}
-							<p class="palette__group mono">{groupLabel(item.group)}</p>
-						{/if}
-						<button
-							type="button"
-							role="option"
-							data-palette-index={index}
-							aria-selected={index === active}
-							class="palette__item"
-							class:palette__item--active={index === active}
-							onmouseenter={() => (active = index)}
-							onclick={() => choose(item)}
-						>
-							<span class="palette__label">{item.label}</span>
-							<span class="palette__hint mono">{item.hint}</span>
-						</button>
-					{/each}
-				{/if}
-			</div>
-
-			<footer class="palette__footer mono">
-				<span>{copy.palette.hint}</span>
-				<span>⌘K</span>
-			</footer>
+<dialog
+	bind:this={dialogEl}
+	class="palette-dialog"
+	aria-label={copy.actions.openPalette}
+	oncancel={onDialogCancel}
+	onclick={onDialogClick}
+>
+	<div class="palette__panel">
+		<div class="palette__search">
+			<svg viewBox="0 0 16 16" aria-hidden="true">
+				<circle cx="7" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.3" />
+				<path d="M10 10l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" />
+			</svg>
+			<input
+				bind:this={input}
+				class="palette__input"
+				type="text"
+				value={query}
+				oninput={onQueryInput}
+				placeholder={copy.palette.placeholder}
+				aria-label={copy.palette.placeholder}
+				autocomplete="off"
+				spellcheck="false"
+			/>
+			<button type="button" class="palette__esc mono" onclick={close}>esc</button>
 		</div>
+
+		<div bind:this={listEl} class="palette__list" role="listbox" aria-label={copy.palette.pages}>
+			{#if filtered.length === 0}
+				<p class="palette__empty">{copy.palette.noResults}</p>
+			{:else}
+				{#each filtered as item, index (item.id)}
+					{#if index === 0 || filtered[index - 1]?.group !== item.group}
+						<p class="palette__group mono">{groupLabel(item.group)}</p>
+					{/if}
+					<button
+						type="button"
+						role="option"
+						data-palette-index={index}
+						aria-selected={index === active}
+						class="palette__item"
+						class:palette__item--active={index === active}
+						onmouseenter={() => (active = index)}
+						onclick={() => choose(item)}
+					>
+						<span class="palette__label">{item.label}</span>
+						<span class="palette__hint mono">{item.hint}</span>
+					</button>
+				{/each}
+			{/if}
+		</div>
+
+		<footer class="palette__footer mono">
+			<span>{copy.palette.hint}</span>
+			<span>⌘K</span>
+		</footer>
 	</div>
-{/if}
+</dialog>
 
 <style>
-	.palette {
-		position: fixed;
-		inset: 0;
-		z-index: 90;
-		display: grid;
-		align-items: start;
-		justify-items: center;
-		padding: 12vh 1rem 1rem;
-		background: var(--overlay);
+	.palette-dialog {
+		margin: 12vh auto auto;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		inline-size: min(44rem, calc(100vw - 2rem));
+		overflow: visible;
+		opacity: 0;
+		transform: translateY(-6px) scale(0.985);
+		transition:
+			opacity 180ms var(--ease-technical),
+			transform 180ms var(--ease-technical),
+			display 180ms allow-discrete,
+			overlay 180ms allow-discrete;
 	}
 
-	.palette__backdrop {
-		position: absolute;
-		inset: 0;
-		border: 0;
-		padding: 0;
-		background: transparent;
-		cursor: default;
+	.palette-dialog[open] {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+
+	@starting-style {
+		.palette-dialog[open] {
+			opacity: 0;
+			transform: translateY(-6px) scale(0.985);
+		}
+	}
+
+	.palette-dialog::backdrop {
+		background: rgb(10 12 16 / 0);
+		backdrop-filter: blur(0px);
+		transition:
+			background-color 180ms var(--ease-technical),
+			backdrop-filter 180ms var(--ease-technical),
+			display 180ms allow-discrete,
+			overlay 180ms allow-discrete;
+	}
+
+	.palette-dialog[open]::backdrop {
+		background: var(--overlay);
+		backdrop-filter: blur(2px);
+	}
+
+	@starting-style {
+		.palette-dialog[open]::backdrop {
+			background: rgb(10 12 16 / 0);
+			backdrop-filter: blur(0px);
+		}
 	}
 
 	.palette__panel {
 		position: relative;
-		inline-size: min(44rem, 100%);
+		inline-size: 100%;
 		overflow: hidden;
 		border: 1px solid var(--border-strong);
 		border-radius: var(--radius-xs);
 		background: var(--background);
 		color: var(--foreground);
+		box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45);
 	}
 
 	.palette__search {

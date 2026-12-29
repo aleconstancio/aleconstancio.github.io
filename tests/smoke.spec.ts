@@ -58,6 +58,13 @@ test('@smoke home renders the encyclopedic article, structured infobox, TOC, and
 	)
 	expect(stageName).toBe('forge-stage')
 
+	const namedElements = await page.evaluate(() =>
+		Array.from(document.querySelectorAll('*'))
+			.filter((el) => el !== document.documentElement && getComputedStyle(el).viewTransitionName !== 'none')
+			.map((el) => el.id || el.tagName),
+	)
+	expect(namedElements).toEqual(['forge-stage'])
+
 	const css = await transitionCss(page)
 	expect(css).toMatch(/::view-transition-old\(forge-stage\)[^{]*\{[^}]*opacity:\s*1/)
 	expect(css).toMatch(/::view-transition-old\(root\)[^{]*\{[^}]*opacity:\s*1/)
@@ -146,6 +153,20 @@ test('@smoke projects lens filters artifacts in place', async ({ page }) => {
 	await expect(page.locator('#erp-migration')).toBeVisible()
 	await expect(page.locator('#magi')).toHaveCount(0)
 	await expect(page.locator('#coach')).toHaveCount(0)
+
+	await expect
+		.poll(async () =>
+			page.evaluate(() =>
+				Array.from(document.querySelectorAll('article[data-vt-id]')).every(
+					(el) => (el as HTMLElement).style.viewTransitionName === '',
+				),
+			),
+		)
+		.toBe(true)
+
+	await page.locator('#postgres-rls summary').click()
+	await expect(page.locator('#postgres-rls details')).toHaveAttribute('open', '')
+	await expect(page).toHaveURL(/#postgres-rls$/)
 })
 
 test('@smoke essay directory, axis filter, article mini-TOC, and language toggle work cleanly', async ({ page }) => {

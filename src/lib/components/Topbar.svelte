@@ -6,6 +6,8 @@
 	const copy = $derived(forge.copy)
 	const isPt = $derived(forge.lang === 'pt')
 	let menuOpen = $state(false)
+	let navEl = $state<HTMLElement | null>(null)
+	let inkStyle = $state('')
 
 	const links = $derived([
 		{ href: '/', label: copy.nav.home },
@@ -16,6 +18,13 @@
 	$effect(() => {
 		page.url.pathname
 		menuOpen = false
+		if (!navEl) return
+		const active = navEl.querySelector<HTMLAnchorElement>('.nav__link--active')
+		if (!active) {
+			inkStyle = 'opacity:0'
+			return
+		}
+		inkStyle = `width:${Math.max(0, active.offsetWidth - 16)}px;transform:translateX(${active.offsetLeft + 8}px);opacity:1`
 	})
 
 	function isActive(href: string): boolean {
@@ -40,7 +49,7 @@
 			<span class="brand__name serif">Alexandre Constancio</span>
 		</a>
 
-		<nav class="nav" aria-label={isPt ? 'Navegação principal' : 'Primary navigation'}>
+		<nav bind:this={navEl} class="nav" aria-label={isPt ? 'Navegação principal' : 'Primary navigation'}>
 			{#each links as link}
 				<a
 					class="nav__link"
@@ -51,6 +60,7 @@
 					{link.label}
 				</a>
 			{/each}
+			<span class="nav__ink" style={inkStyle} aria-hidden="true"></span>
 		</nav>
 
 		<div class="tools">
@@ -156,19 +166,20 @@
 	.brand {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.55rem;
+		gap: 0.62rem;
 		text-decoration: none;
 		flex: none;
 	}
 
 	.brand__name {
 		color: var(--foreground);
-		font-size: 1rem;
+		font-size: var(--t-base);
 		font-weight: 500;
 		letter-spacing: -0.015em;
 	}
 
 	.nav {
+		position: relative;
 		display: none;
 		align-items: center;
 		gap: 0.35rem;
@@ -179,7 +190,7 @@
 		position: relative;
 		padding: 0.35rem 0.6rem;
 		color: var(--muted-foreground);
-		font-size: 0.84rem;
+		font-size: var(--t-sm);
 		font-weight: 450;
 		text-decoration: none;
 		transition: color var(--motion-snap) var(--ease-technical);
@@ -194,13 +205,17 @@
 		font-weight: 500;
 	}
 
-	.nav__link--active::after {
-		content: '';
+	.nav__ink {
 		position: absolute;
-		inset-inline: 0.6rem;
+		inset-inline-start: 0;
 		inset-block-end: 0;
 		block-size: 1.5px;
-		background: var(--primary);
+		background: var(--foreground);
+		pointer-events: none;
+		transition:
+			transform var(--motion-reveal) var(--ease-detent),
+			width var(--motion-reveal) var(--ease-detent),
+			opacity var(--motion-snap) var(--ease-technical);
 	}
 
 	.tools {
@@ -208,12 +223,6 @@
 		align-items: center;
 		gap: 0.25rem;
 		margin-inline-start: auto;
-	}
-
-	.nav + .tools {
-		margin-inline-start: 0.5rem;
-		padding-inline-start: 0.75rem;
-		border-inline-start: 1px solid var(--rule);
 	}
 
 	.tool {
@@ -328,7 +337,8 @@
 	}
 
 	.mobile-nav__link--active {
-		color: var(--primary);
+		color: var(--foreground);
+		font-weight: 500;
 	}
 
 	.mobile-nav__pdfs {
@@ -344,6 +354,12 @@
 	@media (min-width: 740px) {
 		.nav {
 			display: flex;
+		}
+
+		.nav + .tools {
+			margin-inline-start: 0.5rem;
+			padding-inline-start: 0.75rem;
+			border-inline-start: 1px solid var(--rule);
 		}
 
 		.tool--menu {

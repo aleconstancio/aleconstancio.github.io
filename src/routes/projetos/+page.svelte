@@ -8,6 +8,7 @@
 	import { essaysFor } from '$lib/content/essays'
 	import type { ProjectLens, ProjectRecord } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
+	import { tick } from 'svelte'
 
 	const lenses: ProjectLens[] = ['all', 'product', 'data', 'ai']
 	const copy = $derived(forge.copy)
@@ -16,6 +17,7 @@
 
 	let activeLens = $state<ProjectLens>('all')
 	let openIds = $state<Record<string, boolean>>({})
+	let listEl = $state<HTMLDivElement | null>(null)
 
 	function matchesLens(item: ProjectRecord): boolean {
 		return activeLens === 'all' || item.lenses.includes(activeLens)
@@ -23,8 +25,40 @@
 
 	const filteredItems = $derived(proj.items.filter(matchesLens))
 
-	function toggleAdr(id: string): void {
-		openIds = { ...openIds, [id]: !openIds[id] }
+	function setRowTransitionNames(enabled: boolean): void {
+		if (!listEl) return
+		for (const el of listEl.querySelectorAll<HTMLElement>('article[data-vt-id]')) {
+			el.style.viewTransitionName = enabled ? `proj-${el.dataset.vtId}` : ''
+			el.style.viewTransitionClass = enabled ? 'filter-item' : ''
+		}
+	}
+
+	function setLens(next: ProjectLens): void {
+		if (next === activeLens) return
+		const reduce =
+			typeof window !== 'undefined' &&
+			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+		if (typeof document === 'undefined' || !document.startViewTransition || reduce) {
+			activeLens = next
+			return
+		}
+		setRowTransitionNames(true)
+		const vt = document.startViewTransition(async () => {
+			activeLens = next
+			await tick()
+			setRowTransitionNames(true)
+		})
+		void vt.finished.finally(() => setRowTransitionNames(false)).catch(() => undefined)
+	}
+
+	function onToggle(id: string, event: Event): void {
+		const isOpen = (event.currentTarget as HTMLDetailsElement).open
+		if (Boolean(openIds[id]) === isOpen) return
+		openIds = { ...openIds, [id]: isOpen }
+		if (typeof history !== 'undefined') {
+			const nextUrl = isOpen ? `#${id}` : window.location.pathname + window.location.search
+			history.replaceState(null, '', nextUrl)
+		}
 	}
 
 	$effect(() => {
@@ -55,79 +89,81 @@
 				labels={proj.filters}
 				value={activeLens}
 				ariaLabel={forge.lang === 'pt' ? 'Filtro por categoria' : 'Filter by category'}
-				onChange={(next) => (activeLens = next)}
+				onChange={setLens}
 			/>
 		</div>
 	</header>
 
-	<div class="entry-list">
-		{#each filteredItems as item}
+	<div bind:this={listEl} class="entry-list">
+		{#each filteredItems as item (item.id)}
 			{@const expanded = Boolean(openIds[item.id])}
-			<article id={item.id} class="wiki-entry">
-				<div class="wiki-entry__grid">
-					<div class="wiki-entry__main">
-						<div class="wiki-entry__title-row">
-							<h2 class="wiki-entry__title serif">{item.title}</h2>
-							<button
-								type="button"
-								class="wiki-entry__toggle mono"
-								aria-expanded={expanded}
-								onclick={() => toggleAdr(item.id)}
-							>
-								{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}
-							</button>
+			<article id={item.id} data-vt-id={item.id} class="wiki-entry">
+				<details
+					class="entry-disclosure"
+					open={expanded}
+					ontoggle={(event) => onToggle(item.id, event)}
+				>
+					<summary class="entry-summary">
+						<div class="wiki-entry__grid">
+							<div class="wiki-entry__main">
+								<div class="wiki-entry__title-row">
+									<h2 class="wiki-entry__title serif">{item.title}</h2>
+									<span class="wiki-entry__toggle mono">
+										<span>{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}</span>
+										<span class="entry-chev" aria-hidden="true">›</span>
+									</span>
+								</div>
+								<p class="wiki-entry__thesis">{item.thesis}</p>
+
+								<p class="inline-flow mono" aria-label={proj.adrLabels.flow}>
+									{#each item.flow as node, idx}
+										<span class="inline-flow__node" data-kind={node.kind}>{node.label}</span>
+										{#if idx < item.flow.length - 1}
+											<span class="inline-flow__sep" aria-hidden="true">→</span>
+										{/if}
+									{/each}
+								</p>
+							</div>
+
+							<aside class="wiki-entry__infobox">
+								<Infobox
+									title={forge.lang === 'pt' ? 'Ficha técnica' : 'Spec sheet'}
+									badge={proj.statusLabels[item.status]}
+									badgeStatus={item.status}
+								>
+									<dl class="infobox__rows">
+										<div class="infobox__row">
+											<dt>{proj.adrLabels.scope}</dt>
+											<dd>{item.subtitle}</dd>
+										</div>
+										<div class="infobox__row">
+											<dt>{proj.adrLabels.stack}</dt>
+											<dd class="mono infobox__stack">{item.stack.slice(0, 4).join(' · ')}</dd>
+										</div>
+										{#if item.demoTag || item.repo}
+											<div class="infobox__row">
+												<dt>{item.demoTag ? proj.adrLabels.proof : proj.adrLabels.source}</dt>
+												<dd class="mono infobox__links">
+													{#if item.demoTag}
+														<span class="infobox__live">● {item.demoTag}</span>
+													{/if}
+													{#if item.demoTag && item.repo}
+														<span aria-hidden="true"> · </span>
+													{/if}
+													{#if item.repo}
+														<a class="wikilink" href={item.repo} target="_blank" rel="noreferrer">
+															{proj.adrLabels.repo} ↗
+														</a>
+													{/if}
+												</dd>
+											</div>
+										{/if}
+									</dl>
+								</Infobox>
+							</aside>
 						</div>
-						<p class="wiki-entry__thesis">{item.thesis}</p>
+					</summary>
 
-						<p class="inline-flow mono" aria-label={proj.adrLabels.flow}>
-							{#each item.flow as node, idx}
-								<span class="inline-flow__node" data-kind={node.kind}>{node.label}</span>
-								{#if idx < item.flow.length - 1}
-									<span class="inline-flow__sep" aria-hidden="true">→</span>
-								{/if}
-							{/each}
-						</p>
-					</div>
-
-					<aside class="wiki-entry__infobox">
-						<Infobox
-							title={item.shortName}
-							badge={proj.statusLabels[item.status]}
-							badgeStatus={item.status}
-						>
-							<dl class="infobox__rows">
-								<div class="infobox__row">
-									<dt>{proj.adrLabels.scope}</dt>
-									<dd>{item.subtitle}</dd>
-								</div>
-								<div class="infobox__row">
-									<dt>{proj.adrLabels.stack}</dt>
-									<dd class="mono infobox__stack">{item.stack.slice(0, 4).join(' · ')}</dd>
-								</div>
-								{#if item.demoTag || item.repo}
-									<div class="infobox__row">
-										<dt>{item.demoTag ? proj.adrLabels.proof : proj.adrLabels.source}</dt>
-										<dd class="mono infobox__links">
-											{#if item.demoTag}
-												<span class="infobox__live">● {item.demoTag}</span>
-											{/if}
-											{#if item.demoTag && item.repo}
-												<span aria-hidden="true"> · </span>
-											{/if}
-											{#if item.repo}
-												<a class="wikilink" href={item.repo} target="_blank" rel="noreferrer">
-													{proj.adrLabels.repo} ↗
-												</a>
-											{/if}
-										</dd>
-									</div>
-								{/if}
-							</dl>
-						</Infobox>
-					</aside>
-				</div>
-
-				{#if expanded}
 					<div class="entry-detail">
 						<div class="entry-detail__notes">
 							<p class="entry-detail__lead">{item.constraint}</p>
@@ -160,7 +196,7 @@
 							</div>
 						{/if}
 					</div>
-				{/if}
+				</details>
 			</article>
 		{/each}
 	</div>
@@ -178,7 +214,7 @@
 
 	.page__title {
 		margin: 0;
-		font-size: clamp(2.1rem, 4.2vw, 2.95rem);
+		font-size: var(--t-xl);
 		font-weight: 400;
 		letter-spacing: -0.025em;
 		line-height: 1.08;
@@ -200,9 +236,46 @@
 	}
 
 	.wiki-entry {
-		padding-block: 1.9rem;
+		padding-block: 1.8rem;
 		border-block-end: 1px solid var(--rule);
 		scroll-margin-block-start: calc(var(--shell-height) + 1rem);
+	}
+
+	.entry-summary {
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.entry-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.entry-disclosure::details-content {
+		block-size: 0;
+		overflow: clip;
+		opacity: 0;
+		transform: translateY(-4px);
+		transition:
+			block-size var(--motion-reveal) var(--ease-technical),
+			opacity var(--motion-reveal) var(--ease-technical),
+			transform var(--motion-reveal) var(--ease-technical),
+			content-visibility var(--motion-reveal) allow-discrete;
+	}
+
+	.entry-disclosure[open]::details-content {
+		block-size: auto;
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	.entry-chev {
+		display: inline-block;
+		margin-inline-start: 0.28rem;
+		transition: rotate var(--motion-reveal) var(--ease-technical);
+	}
+
+	.entry-disclosure[open] .entry-chev {
+		rotate: 90deg;
 	}
 
 	.wiki-entry__grid {
@@ -212,10 +285,10 @@
 	}
 
 	.wiki-entry__title-row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: baseline;
-		gap: 0.5rem 1.25rem;
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.5rem 1.15rem;
 	}
 
 	.wiki-entry__title {
@@ -227,32 +300,36 @@
 	}
 
 	.wiki-entry__toggle {
-		padding: 0.24rem 0.6rem;
+		display: inline-flex;
+		align-items: center;
+		padding: 0.2rem 0.56rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
 		background: transparent;
 		color: var(--foreground);
-		font-size: 0.7rem;
-		cursor: pointer;
-		transition: border-color var(--motion-snap), color var(--motion-snap);
+		font-size: var(--t-2xs);
+		white-space: nowrap;
+		transition:
+			border-color var(--motion-snap) var(--ease-technical),
+			color var(--motion-snap) var(--ease-technical);
 	}
 
-	.wiki-entry__toggle:hover {
-		border-color: var(--primary);
-		color: var(--primary);
+	.entry-summary:hover .wiki-entry__toggle {
+		border-color: var(--accent-blue);
+		color: var(--accent-blue);
 	}
 
 	.wiki-entry__thesis {
 		margin: 0.55rem 0 0;
 		max-inline-size: 62ch;
 		color: var(--foreground);
-		font-size: 0.95rem;
+		font-size: var(--t-base);
 		line-height: 1.64;
 	}
 
 	.inline-flow {
 		margin: 0.7rem 0 0;
-		font-size: 0.74rem;
+		font-size: var(--t-xs);
 		line-height: 1.65;
 		color: var(--muted-foreground);
 		max-inline-size: 62ch;
@@ -277,13 +354,13 @@
 	}
 
 	.infobox__stack {
-		font-size: 0.72rem !important;
+		font-size: var(--t-xs) !important;
 		line-height: 1.5;
 	}
 
 	.infobox__live {
 		color: var(--primary) !important;
-		font-size: 0.74rem !important;
+		font-size: var(--t-xs) !important;
 		font-weight: 500;
 	}
 
@@ -304,7 +381,7 @@
 	.entry-detail__lead {
 		margin: 0;
 		color: var(--foreground);
-		font-size: 0.91rem;
+		font-size: var(--t-sm);
 		line-height: 1.62;
 	}
 
@@ -315,19 +392,19 @@
 		padding-inline-start: 1.15rem;
 		list-style: disc;
 		color: var(--muted-foreground);
-		font-size: 0.89rem;
+		font-size: var(--t-sm);
 		line-height: 1.58;
 	}
 
 	.entry-detail__essays {
 		margin: 0;
-		font-size: 0.84rem;
+		font-size: var(--t-sm);
 		line-height: 1.5;
 	}
 
 	.entry-detail__essays .mono {
 		color: var(--muted-foreground);
-		font-size: 0.68rem;
+		font-size: var(--t-2xs);
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
 		margin-inline-end: 0.4rem;

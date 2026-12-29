@@ -19,7 +19,7 @@ let highlighterPromise: Promise<Highlighter> | null = null
 
 function highlighter(): Promise<Highlighter> {
 	highlighterPromise ??= createHighlighter({
-		themes: ['github-dark-default'],
+		themes: ['github-light-default', 'github-dark-default'],
 		langs: ['bash', 'json', 'sql', 'ts', 'typescript', 'go', 'markdown', 'python'],
 	})
 	return highlighterPromise
@@ -63,7 +63,14 @@ function renderer(instance: Highlighter, headings: EssayHeading[]) {
 		if (language === 'text') {
 			return `<pre class="shiki"><code>${escapeHtml(text)}</code></pre>`
 		}
-		return instance.codeToHtml(text, { lang: language, theme: 'github-dark-default' })
+		return instance.codeToHtml(text, {
+			lang: language,
+			themes: {
+				light: 'github-light-default',
+				dark: 'github-dark-default',
+			},
+			defaultColor: 'light',
+		})
 	}
 	render.link = ({ href, title, text }: { href: string; title?: string | null; text: string }) => {
 		const target = href.startsWith('http') ? ' target="_blank" rel="noreferrer"' : ''

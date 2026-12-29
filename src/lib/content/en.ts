@@ -241,7 +241,7 @@ export const en: SiteCopy = {
 	projects: {
 		title: 'Systems & Artifacts',
 		subtitle: 'Production architectures, open-source tools, and verifiable instruments',
-		hatnote: 'Production architectures, open-source tools, and live proofs: flow between system layer (cobalt) and human boundary (orange).',
+		hatnote: 'Production architectures, open-source tools, and live proofs — from system layer to human review.',
 		jumpLabel: 'Jump to:',
 		filters: {
 			all: 'All',

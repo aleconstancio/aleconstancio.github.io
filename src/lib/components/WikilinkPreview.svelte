@@ -19,8 +19,11 @@
 	let { essays }: Props = $props()
 
 	let activeCard = $state<PreviewCard | null>(null)
+	let visible = $state(false)
 	let pos = $state({ x: 0, y: 0 })
+	let cardEl = $state<HTMLElement | null>(null)
 	let timer: ReturnType<typeof setTimeout> | null = null
+	let hideTimer: ReturnType<typeof setTimeout> | null = null
 	let currentAnchor: HTMLAnchorElement | null = null
 
 	const copy = $derived(forge.copy)
@@ -57,19 +60,73 @@
 		return null
 	}
 
-	function hide(): void {
+	function hideImmediate(): void {
+		if (timer) {
+			clearTimeout(timer)
+			timer = null
+		}
+		if (hideTimer) {
+			clearTimeout(hideTimer)
+			hideTimer = null
+		}
+		currentAnchor = null
+		visible = false
+		activeCard = null
+	}
+
+	function hideSmooth(): void {
 		if (timer) {
 			clearTimeout(timer)
 			timer = null
 		}
 		currentAnchor = null
-		activeCard = null
+		visible = false
+		if (hideTimer) clearTimeout(hideTimer)
+		hideTimer = setTimeout(() => {
+			if (!visible) activeCard = null
+		}, 160)
+	}
+
+	function placeRelative(anchor: HTMLAnchorElement): void {
+		const rect = anchor.getBoundingClientRect()
+		const width = Math.min(336, window.innerWidth - 24)
+		const cardHeight = cardEl?.offsetHeight || 136
+		const x = Math.min(Math.max(12, rect.left), window.innerWidth - width - 12)
+		const showAbove = rect.bottom + cardHeight + 16 > window.innerHeight && rect.top > cardHeight + 16
+		const y = showAbove ? rect.top - cardHeight - 8 : rect.bottom + 8
+		pos = { x, y }
+	}
+
+	function showFor(anchor: HTMLAnchorElement, delay: number): void {
+		const href = anchor.getAttribute('href')
+		if (!href) return
+		const card = resolveTarget(href)
+		if (!card) return
+		if (hideTimer) {
+			clearTimeout(hideTimer)
+			hideTimer = null
+		}
+		if (timer) {
+			clearTimeout(timer)
+			timer = null
+		}
+		currentAnchor = anchor
+		placeRelative(anchor)
+		timer = setTimeout(() => {
+			activeCard = card
+			requestAnimationFrame(() => {
+				if (currentAnchor === anchor) {
+					placeRelative(anchor)
+					visible = true
+				}
+			})
+		}, delay)
 	}
 
 	$effect(() => {
 		page.url.pathname
 		page.url.hash
-		hide()
+		hideImmediate()
 	})
 
 	onMount(() => {
@@ -83,50 +140,49 @@
 
 		function onOver(event: MouseEvent): void {
 			const anchor = (event.target as HTMLElement | null)?.closest('a.wikilink') as HTMLAnchorElement | null
-			if (!anchor || anchor === currentAnchor) return
-			if (anchor.closest('.wiki-preview')) return
-			const href = anchor.getAttribute('href')
-			if (!href) return
-			const card = resolveTarget(href)
-			if (!card) return
-
-			hide()
-			currentAnchor = anchor
-			const rect = anchor.getBoundingClientRect()
-			const width = 336
-			const x = Math.min(Math.max(12, rect.left), window.innerWidth - width - 12)
-			const showAbove = rect.bottom + 180 > window.innerHeight && rect.top > 180
-			const y = showAbove ? rect.top - 8 : rect.bottom + 8
-
-			timer = setTimeout(() => {
-				pos = { x, y: showAbove ? y - 150 : y }
-				activeCard = card
-			}, 280)
+			if (!anchor || anchor === currentAnchor || anchor.closest('.wiki-preview')) return
+			showFor(anchor, 190)
 		}
 
 		function onOut(event: MouseEvent): void {
 			if (!currentAnchor) return
 			const related = event.relatedTarget as Node | null
 			if (related && currentAnchor.contains(related)) return
-			hide()
+			hideSmooth()
+		}
+
+		function onFocusIn(event: FocusEvent): void {
+			const anchor = (event.target as HTMLElement | null)?.closest('a.wikilink') as HTMLAnchorElement | null
+			if (!anchor || anchor.closest('.wiki-preview')) return
+			showFor(anchor, 140)
+		}
+
+		function onFocusOut(): void {
+			hideSmooth()
 		}
 
 		document.addEventListener('mouseover', onOver)
 		document.addEventListener('mouseout', onOut)
-		window.addEventListener('scroll', hide, { passive: true })
+		document.addEventListener('focusin', onFocusIn)
+		document.addEventListener('focusout', onFocusOut)
+		window.addEventListener('scroll', hideSmooth, { passive: true })
 
 		return () => {
-			hide()
+			hideImmediate()
 			document.removeEventListener('mouseover', onOver)
 			document.removeEventListener('mouseout', onOut)
-			window.removeEventListener('scroll', hide)
+			document.removeEventListener('focusin', onFocusIn)
+			document.removeEventListener('focusout', onFocusOut)
+			window.removeEventListener('scroll', hideSmooth)
 		}
 	})
 </script>
 
 {#if activeCard}
 	<aside
+		bind:this={cardEl}
 		class="wiki-preview"
+		class:wiki-preview--visible={visible}
 		role="status"
 		aria-live="polite"
 		style={`left:${pos.x}px;top:${pos.y}px;`}
@@ -148,22 +204,36 @@
 		border-radius: var(--radius-xs);
 		background: var(--background);
 		color: var(--foreground);
+		box-shadow: 0 1px 0 var(--rule), 0 12px 28px -18px rgb(0 0 0 / 0.35);
 		pointer-events: none;
 		display: grid;
 		gap: 0.25rem;
+		opacity: 0;
+		transform: translateY(4px) scale(0.985);
+		transition:
+			opacity var(--motion-snap) var(--ease-exit),
+			transform var(--motion-snap) var(--ease-exit);
+	}
+
+	.wiki-preview--visible {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+		transition:
+			opacity var(--motion-reveal) var(--ease-technical),
+			transform var(--motion-reveal) var(--ease-technical);
 	}
 
 	.wiki-preview__kicker {
 		margin: 0;
-		color: var(--primary);
-		font-size: 0.64rem;
+		color: var(--muted-foreground);
+		font-size: var(--t-2xs);
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
 
 	.wiki-preview__title {
 		margin: 0;
-		font-size: 0.98rem;
+		font-size: var(--t-base);
 		font-weight: 500;
 		line-height: 1.25;
 	}
@@ -171,7 +241,7 @@
 	.wiki-preview__summary {
 		margin: 0.1rem 0 0;
 		color: var(--muted-foreground);
-		font-size: 0.78rem;
+		font-size: var(--t-xs);
 		line-height: 1.45;
 	}
 
@@ -180,6 +250,6 @@
 		padding-block-start: 0.35rem;
 		border-block-start: 1px solid var(--rule);
 		color: var(--muted-foreground);
-		font-size: 0.66rem;
+		font-size: var(--t-2xs);
 	}
 </style>

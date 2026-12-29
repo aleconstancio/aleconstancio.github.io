@@ -21,6 +21,9 @@
 	)
 
 	let activeHeadingId = $state<string>('')
+	const activeHeadingText = $derived(
+		headings.find((h) => h.id === activeHeadingId)?.text ?? '',
+	)
 
 	$effect(() => {
 		const list = headings
@@ -57,6 +60,14 @@
 </svelte:head>
 
 <article class="tufte unigrid">
+	<div class="read-progress" aria-hidden="true"></div>
+	<div class="mob-meta mono">
+		<span>{meta.date} · {meta.minutes} {writing.minRead}</span>
+		{#if activeHeadingText}
+			<span class="mob-meta__sec">§ {activeHeadingText}</span>
+		{/if}
+	</div>
+
 	<header class="tufte__head">
 		<div class="tufte__nav-row">
 			<a class="wikilink mono tufte__back" href="/ensaios">← {copy.actions.backToEssays}</a>
@@ -232,8 +243,61 @@
 	}
 
 	.margin-toc__active {
-		color: var(--primary);
+		color: var(--foreground);
 		font-weight: 600;
+	}
+
+	.read-progress {
+		position: fixed;
+		inset-block-start: var(--shell-height);
+		inset-inline: 0;
+		block-size: 2px;
+		z-index: 39;
+		background: var(--accent-blue);
+		transform-origin: 0 50%;
+		transform: scaleX(0);
+		animation: essay-progress linear both;
+		animation-timeline: scroll(root);
+		pointer-events: none;
+	}
+
+	@keyframes essay-progress {
+		from {
+			transform: scaleX(0);
+		}
+		to {
+			transform: scaleX(1);
+		}
+	}
+
+	.mob-meta {
+		position: sticky;
+		top: var(--shell-height);
+		z-index: 20;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding-block: 0.45rem;
+		margin-block-end: 0.75rem;
+		border-block-end: 1px solid var(--rule);
+		background: color-mix(in srgb, var(--background) 95%, transparent);
+		backdrop-filter: blur(6px);
+		color: var(--muted-foreground);
+		font-size: var(--t-2xs);
+	}
+
+	.mob-meta__sec {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--foreground);
+	}
+
+	@media (min-width: 880px) {
+		.mob-meta {
+			display: none;
+		}
 	}
 
 	.margin-links {

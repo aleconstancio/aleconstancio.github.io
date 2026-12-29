@@ -1,6 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <path d="M10.7 6.7L4.8 19.8" stroke="#111317" stroke-width="2.2" stroke-linecap="square"/>
-  <path d="M13.3 6.7L18.6 17.2" stroke="#111317" stroke-width="2.2" stroke-linecap="square"/>
-  <path d="M7.3 15A7.6 7.6 0 0 0 16.9 14" stroke="#1B4BD1" stroke-width="1.9" stroke-linecap="square"/>
-  <circle cx="12" cy="4.7" r="2.1" fill="#C44314"/>
+  <defs>
+    <mask id="seal-gap">
+      <rect width="24" height="24" fill="#fff"/>
+      <path d="M5.14 12.98A10.6 10.6 0 0 0 18.86 12.98" stroke="#000" stroke-width="3.05" stroke-linecap="butt"/>
+    </mask>
+    <clipPath id="seal-clip">
+      <path d="M8.85 6.8L2.75 20H21.25L15.15 6.8Z"/>
+    </clipPath>
+  </defs>
+  <g mask="url(#seal-gap)">
+    <path d="M9.8 6.8L3.7 20H6.3L11.7 7.9Z" fill="#121418"/>
+    <path d="M14.2 6.8L20.3 20H17.7L12.3 7.9Z" fill="#121418"/>
+  </g>
+  <path d="M5.14 12.98A10.6 10.6 0 0 0 18.86 12.98" stroke="#1B4BD1" stroke-width="1.9" stroke-linecap="butt" clip-path="url(#seal-clip)"/>
+  <circle cx="12" cy="4.9" r="2.1" fill="#B85A06"/>
 </svg>

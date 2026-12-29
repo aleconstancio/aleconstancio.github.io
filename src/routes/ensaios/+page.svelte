@@ -4,6 +4,7 @@
 	import FilterBar from '$lib/components/FilterBar.svelte'
 	import type { EssayAxis } from '$lib/content/essays'
 	import { forge } from '$lib/state.svelte'
+	import { tick } from 'svelte'
 
 	let { data } = $props()
 
@@ -12,6 +13,33 @@
 	const writing = $derived(copy.essays)
 
 	let activeAxis = $state<'all' | EssayAxis>('all')
+	let dirEl = $state<HTMLDivElement | null>(null)
+
+	function setRowTransitionNames(enabled: boolean): void {
+		if (!dirEl) return
+		for (const el of dirEl.querySelectorAll<HTMLElement>('[data-essay-slug]')) {
+			el.style.viewTransitionName = enabled ? `essay-${el.dataset.essaySlug}` : ''
+			el.style.viewTransitionClass = enabled ? 'filter-item' : ''
+		}
+	}
+
+	function setAxis(next: 'all' | EssayAxis): void {
+		if (next === activeAxis) return
+		const reduce =
+			typeof window !== 'undefined' &&
+			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+		if (typeof document === 'undefined' || !document.startViewTransition || reduce) {
+			activeAxis = next
+			return
+		}
+		setRowTransitionNames(true)
+		const vt = document.startViewTransition(async () => {
+			activeAxis = next
+			await tick()
+			setRowTransitionNames(true)
+		})
+		void vt.finished.finally(() => setRowTransitionNames(false)).catch(() => undefined)
+	}
 
 	$effect(() => {
 		const rawAxis = page.url.searchParams.get('axis')
@@ -52,19 +80,21 @@
 				labels={writing.axes}
 				value={activeAxis}
 				ariaLabel={forge.lang === 'pt' ? 'Filtrar por eixo temático' : 'Filter by axis'}
-				onChange={(next) => (activeAxis = next)}
+				onChange={setAxis}
 			/>
 		</div>
 	</header>
 
-	<div class="directory">
+	<div bind:this={dirEl} class="directory">
 		<div class="directory__head mono" aria-hidden="true">
 			<span>{writing.columns.date}</span>
 			<span>{writing.columns.title}</span>
 			<span class="directory__head-end">{writing.columns.axis} · {writing.columns.length}</span>
 		</div>
-		{#each essays as essay}
-			<EssayCard {essay} />
+		{#each essays as essay (essay.slug)}
+			<div data-essay-slug={essay.slug}>
+				<EssayCard {essay} />
+			</div>
 		{/each}
 	</div>
 </section>

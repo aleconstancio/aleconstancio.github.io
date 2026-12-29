@@ -1,3 +1,15 @@
+declare module 'node:fs' {
+	export function readFileSync(path: string, encoding: 'utf8'): string
+}
+
+declare module 'node:path' {
+	export function resolve(...paths: string[]): string
+}
+
+interface ImportMeta {
+	dir: string
+}
+
 declare module 'bun:test' {
 	export function describe(label: string, fn: () => void): void
 	export function test(label: string, fn: () => void | Promise<void>): void

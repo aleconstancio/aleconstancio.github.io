@@ -13,6 +13,14 @@
 			.map((slug) => data.essays[forge.lang].find((e) => e.slug === slug))
 			.filter((e): e is NonNullable<typeof e> => Boolean(e)),
 	)
+	const liveProofs = $derived(copy.projects.items.filter((item) => item.demoTag))
+	const isPt = $derived(forge.lang === 'pt')
+	const mobileThesis = $derived(
+		isPt
+			? 'Engenheiro de Software & Dados. Construo sistemas que continuam corretos quando algo falha: plataformas multi-tenant, migrações sem parada e aprovação humana verificável.'
+			: 'Software & Data Engineer. I build systems that stay correct when things fail: multi-tenant platforms, zero-downtime migrations, and verifiable human approval.',
+	)
+	const primaryCv = $derived(copy.dossier.tracks[0]!)
 
 	let emailCopied = $state(false)
 
@@ -42,6 +50,25 @@
 
 	<div class="wiki__grid">
 		<div class="wiki__lead">
+			<section class="mob-hero" aria-label={isPt ? 'Resumo rápido' : 'Quick summary'}>
+				<p class="mob-hero__thesis">{mobileThesis}</p>
+				<div class="mob-hero__proofs">
+					{#each liveProofs as proof}
+						<a class="mob-hero__proof" href={`/projetos#${proof.id}`}>
+							<span>{proof.shortName}</span>
+							<span class="mob-hero__tag mono">● {proof.demoTag}</span>
+						</a>
+					{/each}
+				</div>
+				<div class="mob-hero__actions">
+					<a class="btn-ink" href={CONTACT.mailto}>{isPt ? 'Contato' : 'Contact'}</a>
+					<a class="btn-secondary" href={isPt ? primaryCv.ptHref : primaryCv.enHref} download>
+						{isPt ? 'Currículo PDF ↓' : 'Resume PDF ↓'}
+					</a>
+				</div>
+				<p class="mob-hero__meta mono">{art.infobox.status}</p>
+			</section>
+
 			<p class="lead-copy">
 				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{forge.lang === 'pt' ? 'plataformas multi-tenant e automação operacional' : 'multi-tenant platforms and operational automation'}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a>, <a class="wikilink" href="/projetos#magi">MAGI</a> &amp; <a class="wikilink" href="/projetos#coach">COACH</a>{art.leadEnd}
 			</p>
@@ -61,7 +88,7 @@
 		</div>
 
 		<aside class="wiki__infobox" aria-label={art.infobox.heading} data-forge-infobox>
-			<Infobox title={art.infobox.heading} badge={art.infobox.status} badgeDot>
+			<Infobox title={art.infobox.heading} badge={art.infobox.status}>
 				{#snippet leading()}
 					<Seal size={18} title={CONTACT.name} />
 				{/snippet}
@@ -400,14 +427,16 @@
 	}
 
 	.infobox__email {
-		color: var(--primary);
-		text-decoration: none;
+		color: var(--foreground);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--foreground) 32%, transparent);
+		text-underline-offset: 0.22em;
 		font-weight: 500;
 		word-break: break-all;
 	}
 
 	.infobox__email:hover {
-		text-decoration: underline;
+		text-decoration-color: var(--foreground);
 	}
 
 	.infobox__copy {
@@ -432,7 +461,7 @@
 	}
 
 	.cite-link:hover {
-		color: var(--primary);
+		color: var(--foreground);
 		text-decoration: underline;
 	}
 
@@ -711,7 +740,69 @@
 		}
 	}
 
+	.mob-hero {
+		display: grid;
+		gap: 0.85rem;
+		padding-block-end: 1.25rem;
+		border-block-end: 1px solid var(--rule);
+	}
+
+	.mob-hero__thesis {
+		margin: 0;
+		font-size: var(--t-base);
+		line-height: 1.56;
+		color: var(--foreground);
+	}
+
+	.mob-hero__proofs {
+		display: grid;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
+	}
+
+	.mob-hero__proof {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.56rem 0.75rem;
+		border-block-end: 1px solid var(--rule);
+		text-decoration: none;
+		color: var(--foreground);
+		font-size: var(--t-sm);
+		font-weight: 500;
+	}
+
+	.mob-hero__proof:last-child {
+		border-block-end: 0;
+	}
+
+	.mob-hero__tag {
+		color: var(--primary);
+		font-size: var(--t-2xs);
+		white-space: nowrap;
+	}
+
+	.mob-hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.mob-hero__meta {
+		margin: 0;
+		color: var(--muted-foreground);
+		font-size: var(--t-2xs);
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
 	@media (min-width: 860px) {
+		.mob-hero {
+			display: none;
+		}
+
 		.wiki__grid {
 			grid-template-columns: minmax(0, 1fr) minmax(18rem, 21.5rem);
 			grid-template-rows: auto 1fr;

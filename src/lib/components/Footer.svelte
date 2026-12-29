@@ -68,12 +68,14 @@
 	}
 
 	.footer__email {
-		color: var(--primary);
-		text-decoration: none;
+		color: var(--foreground);
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, var(--foreground) 32%, transparent);
+		text-underline-offset: 0.22em;
 		font-weight: 500;
 	}
 
 	.footer__email:hover {
-		text-decoration: underline;
+		text-decoration-color: var(--foreground);
 	}
 </style>

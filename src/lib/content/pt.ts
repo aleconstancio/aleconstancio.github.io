@@ -241,7 +241,7 @@ export const pt: SiteCopy = {
 	projects: {
 		title: 'Sistemas & Artefatos',
 		subtitle: 'Arquiteturas em produção, projetos open-source e instrumentos verificáveis',
-		hatnote: 'Arquiteturas em produção, projetos open-source e provas executáveis: fluxo entre camada técnica (cobalto) e fronteira humana (laranja).',
+		hatnote: 'Arquiteturas em produção, projetos open-source e provas executáveis — da camada de sistema à revisão humana.',
 		jumpLabel: 'Ir para:',
 		filters: {
 			all: 'Todos',

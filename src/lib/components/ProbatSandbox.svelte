@@ -375,20 +375,51 @@
 		padding: 0.65rem 0.8rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		font-size: 0.84rem;
+		font-size: var(--t-sm);
 		line-height: 1.45;
+		transition:
+			border-color var(--motion-snap) var(--ease-technical),
+			background-color var(--motion-snap) var(--ease-technical),
+			color var(--motion-snap) var(--ease-technical);
 	}
 
 	.probat__status[data-kind='ok'] {
 		border-color: var(--success);
 		background: var(--success-soft);
 		color: var(--success);
+		animation: seal-settle 220ms var(--ease-technical) both;
 	}
 
 	.probat__status[data-kind='error'] {
 		border-color: var(--destructive);
 		background: var(--destructive-soft);
 		color: var(--destructive);
+		animation: reject-nudge 220ms var(--ease-technical) both;
+	}
+
+	@keyframes seal-settle {
+		0% {
+			transform: scale(1);
+		}
+		38% {
+			transform: scale(1.012);
+		}
+		100% {
+			transform: scale(1);
+		}
+	}
+
+	@keyframes reject-nudge {
+		0%,
+		100% {
+			transform: translateX(0);
+		}
+		25% {
+			transform: translateX(-3px);
+		}
+		70% {
+			transform: translateX(2px);
+		}
 	}
 
 	.probat__status[data-kind='info'] {
@@ -430,10 +461,10 @@
 		padding: 0.75rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-xs);
-		background: #0F172A;
-		color: #E5ECF6;
+		background: var(--code-bg);
+		color: var(--code-fg);
 		font-family: var(--font-mono);
-		font-size: 0.72rem;
+		font-size: var(--t-xs);
 		line-height: 1.5;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;

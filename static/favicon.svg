@@ -1,16 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <style>
-    .leg { stroke: #111317; }
+    .leg { fill: #121418; }
     .arc { stroke: #1B4BD1; }
-    .pin { fill: #C44314; }
+    .pin { fill: #B85A06; }
     @media (prefers-color-scheme: dark) {
-      .leg { stroke: #F2F1EC; }
+      .leg { fill: #F1F0EB; }
       .arc { stroke: #73A7FF; }
-      .pin { fill: #F27842; }
+      .pin { fill: #F09349; }
     }
   </style>
-  <path class="leg" d="M10.7 6.7L4.8 19.8" stroke-width="2.4" stroke-linecap="square"/>
-  <path class="leg" d="M13.3 6.7L18.6 17.2" stroke-width="2.4" stroke-linecap="square"/>
-  <path class="arc" d="M7.3 15A7.6 7.6 0 0 0 16.9 14" stroke-width="2.1" stroke-linecap="square"/>
-  <circle class="pin" cx="12" cy="4.7" r="2.2"/>
+  <defs>
+    <mask id="fav-gap">
+      <rect width="24" height="24" fill="#fff"/>
+      <path d="M5.14 12.98A10.6 10.6 0 0 0 18.86 12.98" stroke="#000" stroke-width="3.2" stroke-linecap="butt"/>
+    </mask>
+    <clipPath id="fav-clip">
+      <path d="M8.85 6.8L2.75 20H21.25L15.15 6.8Z"/>
+    </clipPath>
+  </defs>
+  <g mask="url(#fav-gap)">
+    <path class="leg" d="M9.8 6.8L3.7 20H6.3L11.7 7.9Z"/>
+    <path class="leg" d="M14.2 6.8L20.3 20H17.7L12.3 7.9Z"/>
+  </g>
+  <path class="arc" d="M5.14 12.98A10.6 10.6 0 0 0 18.86 12.98" stroke-width="2.0" stroke-linecap="butt" clip-path="url(#fav-clip)"/>
+  <circle class="pin" cx="12" cy="4.9" r="2.2"/>
 </svg>

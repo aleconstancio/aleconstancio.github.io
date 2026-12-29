@@ -34,13 +34,13 @@
 	}
 
 	.entry-row:hover .entry-row__title {
-		color: var(--primary);
+		color: var(--foreground);
 		text-decoration: underline;
 	}
 
 	.entry-row__date {
 		color: var(--muted-foreground);
-		font-size: 0.74rem;
+		font-size: var(--t-xs);
 		padding-block-start: 0.22rem;
 	}
 
@@ -52,15 +52,16 @@
 
 	.entry-row__title {
 		color: var(--accent-blue);
-		font-size: 1.18rem;
+		font-size: var(--t-md);
 		font-weight: 500;
 		letter-spacing: -0.015em;
 		line-height: 1.25;
+		transition: color var(--motion-snap) var(--ease-technical);
 	}
 
 	.entry-row__summary {
 		color: var(--muted-foreground);
-		font-size: 0.87rem;
+		font-size: var(--t-sm);
 		line-height: 1.5;
 	}
 
@@ -70,7 +71,7 @@
 		align-items: center;
 		gap: 0.25rem 0.65rem;
 		color: var(--muted-foreground);
-		font-size: 0.72rem;
+		font-size: var(--t-xs);
 		padding-block-start: 0.22rem;
 	}
 
@@ -79,8 +80,8 @@
 	}
 
 	.entry-row__kind {
-		color: var(--primary);
-		font-size: 0.68rem;
+		color: var(--muted-foreground);
+		font-size: var(--t-2xs);
 	}
 
 	@media (min-width: 720px) {
