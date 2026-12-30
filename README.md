@@ -1,11 +1,12 @@
-# CONSTANCIO // FORGE
+# Alexandre Constancio — Forge
 
-The personal engineering index and encyclopedic dossier of **Alexandre Constancio** — production data/software systems, auditable AI tooling, and bilingual essays.
+Personal engineering index and encyclopedic dossier of **Alexandre Constancio** — production software and data systems, auditable AI tooling, and bilingual essays.
 
 - **Live:** https://aleconstancio.github.io
-- **Stack:** SvelteKit `adapter-static`, Svelte 5 runes, pure native CSS design tokens in `src/app.css` (no Tailwind toolchain, zero WebGL), build-time Markdown essays via `import.meta.glob` + `marked` + `shiki`, and client-side sandbox components (Probat Ed25519, MAGI loop, Mycelium OKLCH/APCA probe).
-- **Modules:** [Probat](https://github.com/aleconstancio/probat) · [MAGI](https://github.com/aleconstancio/magi) · [COACH](https://github.com/aleconstancio/coach) · Mycelium (contrast kernel/probe in this repository).
-- **Essays:** 10 bilingual PT/EN pairs in `src/content/essays/`, with RSS and sitemap generated as prerendered endpoints.
+- **Stack:** SvelteKit (`@sveltejs/adapter-static`), Svelte 5 runes, native CSS design tokens in `src/app.css` (zero Tailwind, zero WebGL, zero external runtime APIs), synchronous dark-theme hydration in `src/app.html`, build-time Markdown essays (`import.meta.glob` + `marked` + `shiki`), and client-side verification sandboxes (`Probat`, `MAGI`, `Mycelium`).
+- **Navigation & Motion:** Desktop sticky topbar + mobile fixed bottom dock (`Topbar.svelte`), `⌘K` command palette, static wikilink hover previews (`WikilinkPreview.svelte`), and opaque no-dip view transitions (`src/lib/transitions.ts`).
+- **Open Source:** [Probat](https://github.com/aleconstancio/probat) · [MAGI](https://github.com/aleconstancio/magi) · [COACH](https://github.com/aleconstancio/coach) · Mycelium (APCA/OKLCH kernel & probe in this repository).
+- **Essays:** 10 bilingual PT/EN pairs in `src/content/essays/`, with prerendered `/rss.xml` and `/sitemap.xml`.
 
 ## Develop
 
@@ -21,24 +22,29 @@ bun run preview
 
 ```bash
 just verify
-# equivalent to: bun test src/ && bun run check && bun run build && bun run test
+# bun test src/ && bun run check && bun run build && bun run test
 ```
 
-Playwright runs against the production build and checks the no-dip transition contract, the `⌘K` palette (including COACH), the client-side Probat anti-TOCTOU sandbox, the live APCA probe, the projects lens filter, redirect metadata, and desktop/mobile screenshots. It uses the NixOS system Chromium when available (`PLAYWRIGHT_CHROMIUM_PATH` overrides).
+- **Unit tests (`bun test src/`):** 7 tests across `probat.test.ts` (RFC 8785 JCS, `ChallengeHash`, Ed25519 `AuditBundle`) and `contrast.test.ts` (OKLCH/APCA token verification against `src/app.css`).
+- **E2E tests (`bun run test`):** 11 Playwright smoke tests on `127.0.0.1:4179` verifying the article, infobox, no-dip transitions, dark-mode reload, `⌘K` palette, Probat/Mycelium sandboxes, axis filters, mobile bottom dock (`390px` & `320px`), PDFs, legacy redirects, sitemap, and RSS. Uses system Chromium on NixOS when available (`PLAYWRIGHT_CHROMIUM_PATH` overrides).
 
 ## Structure
 
-```
+```text
 src/lib/content/profile.ts     shared identity, URLs, and dossier PDF paths
-src/lib/content/pt.ts|en.ts    bilingual copy, projects, and track record
+src/lib/content/types.ts       shared TypeScript interfaces
+src/lib/content/pt.ts|en.ts    bilingual copy, systems, career, and references
 src/lib/content/essays.ts      build-time essay frontmatter parser
-src/content/essays/*.md        paired PT/EN essays (frontmatter: linksTo, projects)
-src/lib/components/            topbar, palette, infobox, and sandbox components
-src/routes/                    /, /projetos, /ensaios, /ensaios/[slug], /dossier
-                               (redirect to /), rss.xml, sitemap.xml
-static/dossier/                public one-page CV PDFs (copied, not linked)
+src/lib/content/essay-render.ts marked + shiki renderer with heading extraction
+src/lib/transitions.ts         no-dip route & filter view-transition helpers
+src/content/essays/*.md        10 paired PT/EN essays
+src/lib/components/            Topbar (desktop + mobile dock), Infobox, FilterBar,
+                               CommandPalette, WikilinkPreview, Footer, sandboxes
+src/routes/                    /, /projetos, /ensaios, /ensaios/[slug],
+                               rss.xml, sitemap.xml, and legacy noindex redirects
+static/dossier/                public one-page CV PDFs (copied, not symlinked)
 ```
 
 ## License
 
-Personal site content © 2026 Alexandre Constancio. Probat, MAGI, and COACH are MIT-licensed in their own repositories; the Mycelium APCA kernel/probe and site source live here.
+Site content © 2026 Alexandre Constancio. Probat, MAGI, and COACH are MIT-licensed in their respective repositories; the Mycelium APCA kernel/probe and site source live here.
