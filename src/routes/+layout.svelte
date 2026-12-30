@@ -79,6 +79,7 @@
 	.forge-stage {
 		position: relative;
 		min-block-size: calc(100dvh - var(--shell-height));
+		background: var(--background);
 	}
 
 	.skip {

@@ -4,7 +4,7 @@
 	import FilterBar from '$lib/components/FilterBar.svelte'
 	import type { EssayAxis } from '$lib/content/essays'
 	import { forge } from '$lib/state.svelte'
-	import { tick } from 'svelte'
+	import { runFilterTransition } from '$lib/transitions'
 
 	let { data } = $props()
 
@@ -15,30 +15,11 @@
 	let activeAxis = $state<'all' | EssayAxis>('all')
 	let dirEl = $state<HTMLDivElement | null>(null)
 
-	function setRowTransitionNames(enabled: boolean): void {
-		if (!dirEl) return
-		for (const el of dirEl.querySelectorAll<HTMLElement>('[data-essay-slug]')) {
-			el.style.viewTransitionName = enabled ? `essay-${el.dataset.essaySlug}` : ''
-			el.style.viewTransitionClass = enabled ? 'filter-item' : ''
-		}
-	}
-
 	function setAxis(next: 'all' | EssayAxis): void {
 		if (next === activeAxis) return
-		const reduce =
-			typeof window !== 'undefined' &&
-			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-		if (typeof document === 'undefined' || !document.startViewTransition || reduce) {
+		runFilterTransition(dirEl, '[data-essay-slug]', 'essay', 'essaySlug', () => {
 			activeAxis = next
-			return
-		}
-		setRowTransitionNames(true)
-		const vt = document.startViewTransition(async () => {
-			activeAxis = next
-			await tick()
-			setRowTransitionNames(true)
 		})
-		void vt.finished.finally(() => setRowTransitionNames(false)).catch(() => undefined)
 	}
 
 	$effect(() => {

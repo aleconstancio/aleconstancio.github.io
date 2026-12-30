@@ -7,7 +7,6 @@ date: 2026-12-04
 axis: data
 kind: essay
 maturity: maturing
-mocs: [governance]
 tags: [ontology, consistency, contracts]
 projects: []
 note: Embeddings aproximam temas parecidos, mas confundem causa com consequência e exceção com regra; ontologias e grafos preservam a estrutura lógica do domínio.

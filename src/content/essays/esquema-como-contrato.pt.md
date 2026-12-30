@@ -7,7 +7,6 @@ date: 2026-12-06
 axis: data
 kind: note
 maturity: stable
-mocs: [contracts]
 tags: [contracts, consistency, verifiability]
 projects: [erp-migration, postgres-rls]
 note: Toda tabela sem restrição explícita delega integridade para a memória humana — e sistemas reais falham exatamente onde a exceção vira rotina.

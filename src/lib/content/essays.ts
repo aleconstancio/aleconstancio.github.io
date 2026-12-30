@@ -3,7 +3,6 @@ import type { Lang } from './site'
 export type EssayAxis = 'software' | 'data' | 'ai' | 'systems'
 export type EssayKind = 'essay' | 'note' | 'anatomy'
 export type EssayMaturity = 'stable' | 'maturing'
-export type EssayMocId = 'contracts' | 'ethics' | 'governance'
 
 export const ESSAY_TAGS = [
 	'contracts',
@@ -29,7 +28,6 @@ export interface EssayMeta {
 	axis: EssayAxis
 	kind: EssayKind
 	maturity: EssayMaturity
-	mocs: EssayMocId[]
 	tags: EssayTag[]
 	linksTo: string[]
 	projects: string[]
@@ -90,7 +88,6 @@ const VALID_TAGS = new Set<string>(ESSAY_TAGS)
 const VALID_AXES = new Set<string>(['software', 'data', 'ai', 'systems'])
 const VALID_KINDS = new Set<string>(['essay', 'note', 'anatomy'])
 const VALID_MATURITY = new Set<string>(['stable', 'maturing'])
-const VALID_MOCS = new Set<string>(['contracts', 'ethics', 'governance'])
 
 function toRecord(path: string, source: string): EssayRecord {
 	const { data, body } = parseFrontmatter(source)
@@ -113,7 +110,6 @@ function toRecord(path: string, source: string): EssayRecord {
 		? (data.maturity as EssayMaturity)
 		: 'stable'
 	const tags = parseInlineArray(data.tags || '').filter((t): t is EssayTag => VALID_TAGS.has(t))
-	const mocs = parseInlineArray(data.mocs || '').filter((m): m is EssayMocId => VALID_MOCS.has(m))
 	const projects = parseInlineArray(data.projects || '')
 	return {
 		slug,
@@ -124,7 +120,6 @@ function toRecord(path: string, source: string): EssayRecord {
 		axis,
 		kind,
 		maturity,
-		mocs,
 		tags,
 		linksTo: parseInlineArray(data.linksTo || ''),
 		projects,

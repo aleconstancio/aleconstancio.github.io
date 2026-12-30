@@ -7,7 +7,6 @@ date: 2026-11-18
 axis: software
 kind: essay
 maturity: stable
-mocs: [contracts]
 tags: [interfaces, cybernetics, contracts]
 projects: [mycelium]
 note: Every output displayed to an operator shapes the next decision. Designing interfaces means making states, uncertainty, costs, and exits explicit.

@@ -7,7 +7,6 @@ date: 2026-12-06
 axis: data
 kind: note
 maturity: stable
-mocs: [contracts]
 tags: [contracts, consistency, verifiability]
 projects: [erp-migration, postgres-rls]
 note: Any table without explicit constraints delegates integrity to human memory — and real systems fail exactly where exceptions become routine.

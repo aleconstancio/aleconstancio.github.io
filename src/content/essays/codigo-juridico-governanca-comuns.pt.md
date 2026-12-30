@@ -7,7 +7,6 @@ date: 2026-11-28
 axis: systems
 kind: essay
 maturity: stable
-mocs: [governance]
 tags: [governance, contracts, privacy]
 projects: []
 note: Arquiteturas digitais não são neutras; quando concentram acesso e custo de saída, passam a exercer poder quase jurídico — exigindo auditabilidade e saída limpa.

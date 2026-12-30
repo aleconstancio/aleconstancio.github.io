@@ -7,7 +7,6 @@ date: 2026-11-12
 axis: systems
 kind: essay
 maturity: maturing
-mocs: [governance]
 tags: [cybernetics, entropy, verifiability]
 projects: []
 note: Toda abstração comprime informação; modelos mentais bons comprimem preservando invariantes e cursores exatos, enquanto resumos vagos destroem o sinal que resolve falhas.

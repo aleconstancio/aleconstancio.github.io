@@ -1,7 +1,37 @@
 import { onNavigate } from '$app/navigation'
+import { tick } from 'svelte'
 
 function reducedMotion(): boolean {
 	return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+
+export function runFilterTransition(
+	container: HTMLElement | null,
+	selector: string,
+	prefix: string,
+	dataKey: 'vtId' | 'essaySlug',
+	apply: () => void,
+): void {
+	if (typeof document === 'undefined' || !document.startViewTransition || reducedMotion() || !container) {
+		apply()
+		return
+	}
+
+	const setNames = (enabled: boolean): void => {
+		for (const el of container.querySelectorAll<HTMLElement>(selector)) {
+			const id = el.dataset[dataKey]
+			el.style.viewTransitionName = enabled && id ? `${prefix}-${id}` : ''
+			el.style.viewTransitionClass = enabled ? 'filter-item' : ''
+		}
+	}
+
+	setNames(true)
+	const vt = document.startViewTransition(async () => {
+		apply()
+		await tick()
+		setNames(true)
+	})
+	void vt.finished.finally(() => setNames(false)).catch(() => undefined)
 }
 
 /**

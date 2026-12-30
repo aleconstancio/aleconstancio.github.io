@@ -15,11 +15,6 @@
 	)
 	const liveProofs = $derived(copy.projects.items.filter((item) => item.demoTag))
 	const isPt = $derived(forge.lang === 'pt')
-	const mobileThesis = $derived(
-		isPt
-			? 'Engenheiro de Software & Dados. Construo sistemas que continuam corretos quando algo falha: plataformas multi-tenant, migrações sem parada e aprovação humana verificável.'
-			: 'Software & Data Engineer. I build systems that stay correct when things fail: multi-tenant platforms, zero-downtime migrations, and verifiable human approval.',
-	)
 	const primaryCv = $derived(copy.dossier.tracks[0]!)
 
 	let emailCopied = $state(false)
@@ -51,7 +46,7 @@
 	<div class="wiki__grid">
 		<div class="wiki__lead">
 			<section class="mob-hero" aria-label={isPt ? 'Resumo rápido' : 'Quick summary'}>
-				<p class="mob-hero__thesis">{mobileThesis}</p>
+				<p class="mob-hero__thesis">{art.mobileThesis}</p>
 				<div class="mob-hero__proofs">
 					{#each liveProofs as proof}
 						<a class="mob-hero__proof" href={`/projetos#${proof.id}`}>
@@ -61,16 +56,16 @@
 					{/each}
 				</div>
 				<div class="mob-hero__actions">
-					<a class="btn-ink" href={CONTACT.mailto}>{isPt ? 'Contato' : 'Contact'}</a>
+					<a class="btn-ink" href={CONTACT.mailto}>{copy.actions.contact}</a>
 					<a class="btn-secondary" href={isPt ? primaryCv.ptHref : primaryCv.enHref} download>
-						{isPt ? 'Currículo PDF ↓' : 'Resume PDF ↓'}
+						{copy.actions.resumePdf}
 					</a>
 				</div>
 				<p class="mob-hero__meta mono">{art.infobox.status}</p>
 			</section>
 
 			<p class="lead-copy">
-				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{forge.lang === 'pt' ? 'plataformas multi-tenant e automação operacional' : 'multi-tenant platforms and operational automation'}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a>, <a class="wikilink" href="/projetos#magi">MAGI</a> &amp; <a class="wikilink" href="/projetos#coach">COACH</a>{art.leadEnd}
+				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{art.leadPlatformLink}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a>, <a class="wikilink" href="/projetos#magi">MAGI</a> &amp; <a class="wikilink" href="/projetos#coach">COACH</a>{art.leadEnd}
 			</p>
 
 			<nav class="toc" aria-label={art.tocTitle}>

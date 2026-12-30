@@ -7,7 +7,6 @@ date: 2026-12-08
 axis: software
 kind: note
 maturity: stable
-mocs: [contracts]
 tags: [consistency, contracts, verifiability]
 projects: [postgres-rls]
 note: In integrated systems, duplicate deliveries and variable latency are the norm; idempotency and conditional state transitions replace fragile assumptions about wall-clock order.

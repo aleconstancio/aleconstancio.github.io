@@ -7,7 +7,6 @@ date: 2026-11-28
 axis: systems
 kind: essay
 maturity: stable
-mocs: [governance]
 tags: [governance, contracts, privacy]
 projects: []
 note: Digital architectures are never politically neutral; once they concentrate access and exit costs, they exercise quasi-legal power requiring external auditability and portability.

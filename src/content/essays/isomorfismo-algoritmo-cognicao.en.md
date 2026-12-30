@@ -7,7 +7,6 @@ date: 2026-11-12
 axis: systems
 kind: essay
 maturity: maturing
-mocs: [governance]
 tags: [cybernetics, entropy, verifiability]
 projects: []
 note: Every abstraction compresses information; strong mental models compress while preserving invariants and raw pointers, whereas vague summaries destroy the signal needed to debug failures.

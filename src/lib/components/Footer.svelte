@@ -78,4 +78,10 @@
 	.footer__email:hover {
 		text-decoration-color: var(--foreground);
 	}
+
+	@media (max-width: 739px) {
+		.footer {
+			padding-block-end: calc(2.25rem + 4rem + env(safe-area-inset-bottom, 0px));
+		}
+	}
 </style>

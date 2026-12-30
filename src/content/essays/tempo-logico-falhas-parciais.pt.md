@@ -7,7 +7,6 @@ date: 2026-12-08
 axis: software
 kind: note
 maturity: stable
-mocs: [contracts]
 tags: [consistency, contracts, verifiability]
 projects: [postgres-rls]
 note: Em sistemas integrados, entregas repetidas e latência variável são a regra; idempotência e transições explícitas de estado substituem suposições sobre ordem temporal.

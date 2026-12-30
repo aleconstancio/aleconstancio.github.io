@@ -54,10 +54,14 @@ export const pt: SiteCopy = {
 		collapseAdr: 'Recolher',
 		allProjects: 'Ver todos',
 		allEssays: 'Todos os 10 ensaios',
+		contact: 'Contato',
+		resumePdf: 'Currículo PDF ↓',
 	},
 	article: {
 		title: CONTACT.name,
 		subtitle: 'Software & Data Engineer · Sistemas em produção, arquiteturas de dados e design sociotécnico',
+		mobileThesis:
+			'Engenheiro de Software & Dados. Construo sistemas que continuam corretos quando algo falha: plataformas multi-tenant, migrações sem parada e aprovação humana verificável.',
 		hatnoteBeforeSystems: 'Para arquiteturas detalhadas e sandboxes executáveis, veja ',
 		hatnoteSystemsLink: 'Sistemas & Artefatos',
 		hatnoteBetween: '. Para textos de engenharia, economia política e transição metabólica, veja ',
@@ -65,6 +69,7 @@ export const pt: SiteCopy = {
 		hatnoteAfter: '.',
 		leadBefore:
 			'é um Engenheiro de Software e Dados com mais de 4 anos em produção construindo sistemas confiáveis de ponta a ponta: da modelagem relacional e integridade de dados à entrega de produto e automação com supervisão humana. Na ManejeBem, estruturou pipelines analíticos em nuvem e atuou como Líder de Projetos Técnicos (Scrum Master) de um squad web/mobile de 4 a 8 devs (Prêmio TOP ONE). Na EasyDental, conduziu a migração para nuvem de mais de 100 ERPs legados sem parada operacional e hoje projeta ',
+		leadPlatformLink: 'plataformas multi-tenant e automação operacional',
 		leadMiddle: ', ferramentas open-source para agentes e verificação como ',
 		leadEnd: ' e pesquisa aplicada entre Engenharia da Computação (UNIVESP), economia política e teoria da transição metabólica.',
 		tocTitle: 'Conteúdo',
@@ -242,7 +247,7 @@ export const pt: SiteCopy = {
 		title: 'Sistemas & Artefatos',
 		subtitle: 'Arquiteturas em produção, projetos open-source e instrumentos verificáveis',
 		hatnote: 'Arquiteturas em produção, projetos open-source e provas executáveis — da camada de sistema à revisão humana.',
-		jumpLabel: 'Ir para:',
+		specSheetTitle: 'Ficha técnica',
 		filters: {
 			all: 'Todos',
 			product: 'Software & Produto',
@@ -255,14 +260,8 @@ export const pt: SiteCopy = {
 			CONSTRUCAO: 'EM CONSTRUÇÃO',
 		},
 		adrLabels: {
-			constraint: 'Restrição operacional',
 			flow: 'Fluxo estrutural',
-			decisions: 'Decisões & trade-offs',
-			outcome: 'Estado / resultado',
-			humanNode: 'Fronteira humana',
-			techNode: 'Camada técnica',
 			repo: 'Repositório',
-			status: 'Estado',
 			scope: 'Escopo',
 			stack: 'Stack',
 			proof: 'Prova ao vivo',
@@ -506,31 +505,6 @@ export const pt: SiteCopy = {
 	essays: {
 		title: 'Ensaios & Notas Técnicas',
 		subtitle: 'Textos teóricos e técnicos sobre engenharia de software, dados, ética em IA, economia política e governança',
-		hatnote: 'Organizados em quatro eixos de domínio, três trilhas de leitura (MoCs) e vocabulário controlado de conceitos transversais.',
-		trailsTitle: 'Trilhas de leitura (MoCs)',
-		clearTrail: 'limpar trilha',
-		axisLabel: 'Eixo',
-		tagLabel: 'Conceitos',
-		mocs: [
-			{
-				id: 'contracts',
-				kicker: 'Trilha I · 3 textos',
-				title: 'Contratos do Banco à Interface',
-				description: 'Schema institucional → falhas parciais e tempo lógico → interface como contrato cibernético.',
-			},
-			{
-				id: 'ethics',
-				kicker: 'Trilha II · 3 textos',
-				title: 'IA, Agência Humana & Limites',
-				description: 'Quando humanos viram escudo moral → fronteiras anti-TOCTOU → economia de atenção.',
-			},
-			{
-				id: 'governance',
-				kicker: 'Trilha III · 4 textos',
-				title: 'Sistemas Vivos & Governança',
-				description: 'Ontologias → Product Debt → código como lei (Pistor/Ostrom) → algoritmos e compressão.',
-			},
-		],
 		axes: {
 			all: 'Todos',
 			software: 'Software & Produto',
@@ -559,12 +533,11 @@ export const pt: SiteCopy = {
 			interfaces: 'interfaces',
 			verifiability: 'verificabilidade',
 		},
-		columns: { date: 'Data', title: 'Título & Conceitos', axis: 'Eixo', length: 'Formato' },
+		columns: { date: 'Data', title: 'Título', axis: 'Eixo', length: 'Formato' },
 		minRead: 'min',
 		related: 'Conexões transversais',
 		sidenoteTitle: 'Tese',
 		tocTitle: 'Neste ensaio',
-		conceptsTitle: 'Conceitos',
 		linkedSystemsTitle: 'Implementações relacionadas',
 		metaLabels: {
 			published: 'Publicado',
@@ -573,7 +546,6 @@ export const pt: SiteCopy = {
 			language: 'Idioma',
 		},
 		rss: 'Feed RSS',
-		emptyFiltered: 'Nenhum ensaio combina exatamente este eixo, trilha e conceito.',
 	},
 	cv: {
 		primaryHref: DOSSIER_FILES.software.pt,

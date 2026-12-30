@@ -7,7 +7,6 @@ date: 2026-11-18
 axis: software
 kind: essay
 maturity: stable
-mocs: [contracts]
 tags: [interfaces, cybernetics, contracts]
 projects: [mycelium]
 note: Todo output exibido ao operador altera a próxima decisão. Desenhar interfaces é tornar estados, incertezas, custos e saídas explícitos.

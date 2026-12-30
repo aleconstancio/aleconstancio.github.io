@@ -7,7 +7,6 @@ date: 2026-12-10
 axis: software
 kind: anatomy
 maturity: stable
-mocs: [governance]
 tags: [entropy, contracts]
 projects: []
 note: Dead code is cheap to delete; the expensive part is live code for a low-value feature that still demands schema migrations, permissions, support, and team attention.

@@ -8,7 +8,7 @@
 	import { essaysFor } from '$lib/content/essays'
 	import type { ProjectLens, ProjectRecord } from '$lib/content/site'
 	import { forge } from '$lib/state.svelte'
-	import { tick } from 'svelte'
+	import { runFilterTransition } from '$lib/transitions'
 
 	const lenses: ProjectLens[] = ['all', 'product', 'data', 'ai']
 	const copy = $derived(forge.copy)
@@ -25,30 +25,11 @@
 
 	const filteredItems = $derived(proj.items.filter(matchesLens))
 
-	function setRowTransitionNames(enabled: boolean): void {
-		if (!listEl) return
-		for (const el of listEl.querySelectorAll<HTMLElement>('article[data-vt-id]')) {
-			el.style.viewTransitionName = enabled ? `proj-${el.dataset.vtId}` : ''
-			el.style.viewTransitionClass = enabled ? 'filter-item' : ''
-		}
-	}
-
 	function setLens(next: ProjectLens): void {
 		if (next === activeLens) return
-		const reduce =
-			typeof window !== 'undefined' &&
-			window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-		if (typeof document === 'undefined' || !document.startViewTransition || reduce) {
+		runFilterTransition(listEl, 'article[data-vt-id]', 'proj', 'vtId', () => {
 			activeLens = next
-			return
-		}
-		setRowTransitionNames(true)
-		const vt = document.startViewTransition(async () => {
-			activeLens = next
-			await tick()
-			setRowTransitionNames(true)
 		})
-		void vt.finished.finally(() => setRowTransitionNames(false)).catch(() => undefined)
 	}
 
 	function onToggle(id: string, event: Event): void {
@@ -98,72 +79,72 @@
 		{#each filteredItems as item (item.id)}
 			{@const expanded = Boolean(openIds[item.id])}
 			<article id={item.id} data-vt-id={item.id} class="wiki-entry">
-				<details
-					class="entry-disclosure"
-					open={expanded}
-					ontoggle={(event) => onToggle(item.id, event)}
-				>
-					<summary class="entry-summary">
-						<div class="wiki-entry__grid">
-							<div class="wiki-entry__main">
-								<div class="wiki-entry__title-row">
-									<h2 class="wiki-entry__title serif">{item.title}</h2>
-									<span class="wiki-entry__toggle mono">
-										<span>{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}</span>
-										<span class="entry-chev" aria-hidden="true">›</span>
-									</span>
-								</div>
-								<p class="wiki-entry__thesis">{item.thesis}</p>
-
-								<p class="inline-flow mono" aria-label={proj.adrLabels.flow}>
-									{#each item.flow as node, idx}
-										<span class="inline-flow__node" data-kind={node.kind}>{node.label}</span>
-										{#if idx < item.flow.length - 1}
-											<span class="inline-flow__sep" aria-hidden="true">→</span>
-										{/if}
-									{/each}
-								</p>
+				<div class="wiki-entry__grid">
+					<details
+						class="entry-disclosure wiki-entry__main"
+						open={expanded}
+						ontoggle={(event) => onToggle(item.id, event)}
+					>
+						<summary class="entry-summary">
+							<div class="wiki-entry__title-row">
+								<h2 class="wiki-entry__title serif">{item.title}</h2>
+								<span class="wiki-entry__toggle mono">
+									<span>{expanded ? copy.actions.collapseAdr : copy.actions.inspectAdr}</span>
+									<span class="entry-chev" aria-hidden="true">›</span>
+								</span>
 							</div>
+							<p class="wiki-entry__thesis">{item.thesis}</p>
 
-							<aside class="wiki-entry__infobox">
-								<Infobox
-									title={forge.lang === 'pt' ? 'Ficha técnica' : 'Spec sheet'}
-									badge={proj.statusLabels[item.status]}
-									badgeStatus={item.status}
-								>
-									<dl class="infobox__rows">
-										<div class="infobox__row">
-											<dt>{proj.adrLabels.scope}</dt>
-											<dd>{item.subtitle}</dd>
-										</div>
-										<div class="infobox__row">
-											<dt>{proj.adrLabels.stack}</dt>
-											<dd class="mono infobox__stack">{item.stack.slice(0, 4).join(' · ')}</dd>
-										</div>
-										{#if item.demoTag || item.repo}
-											<div class="infobox__row">
-												<dt>{item.demoTag ? proj.adrLabels.proof : proj.adrLabels.source}</dt>
-												<dd class="mono infobox__links">
-													{#if item.demoTag}
-														<span class="infobox__live">● {item.demoTag}</span>
-													{/if}
-													{#if item.demoTag && item.repo}
-														<span aria-hidden="true"> · </span>
-													{/if}
-													{#if item.repo}
-														<a class="wikilink" href={item.repo} target="_blank" rel="noreferrer">
-															{proj.adrLabels.repo} ↗
-														</a>
-													{/if}
-												</dd>
-											</div>
-										{/if}
-									</dl>
-								</Infobox>
-							</aside>
-						</div>
-					</summary>
+							<p class="inline-flow mono" aria-label={proj.adrLabels.flow}>
+								{#each item.flow as node, idx}
+									<span class="inline-flow__node" data-kind={node.kind}>{node.label}</span>
+									{#if idx < item.flow.length - 1}
+										<span class="inline-flow__sep" aria-hidden="true">→</span>
+									{/if}
+								{/each}
+							</p>
+						</summary>
+					</details>
 
+					<aside class="wiki-entry__infobox">
+						<Infobox
+							title={proj.specSheetTitle}
+							badge={proj.statusLabels[item.status]}
+							badgeStatus={item.status}
+						>
+							<dl class="infobox__rows">
+								<div class="infobox__row">
+									<dt>{proj.adrLabels.scope}</dt>
+									<dd>{item.subtitle}</dd>
+								</div>
+								<div class="infobox__row">
+									<dt>{proj.adrLabels.stack}</dt>
+									<dd class="mono infobox__stack">{item.stack.slice(0, 4).join(' · ')}</dd>
+								</div>
+								{#if item.demoTag || item.repo}
+									<div class="infobox__row">
+										<dt>{item.demoTag ? proj.adrLabels.proof : proj.adrLabels.source}</dt>
+										<dd class="mono infobox__links">
+											{#if item.demoTag}
+												<span class="infobox__live">● {item.demoTag}</span>
+											{/if}
+											{#if item.demoTag && item.repo}
+												<span aria-hidden="true"> · </span>
+											{/if}
+											{#if item.repo}
+												<a class="wikilink" href={item.repo} target="_blank" rel="noreferrer">
+													{proj.adrLabels.repo} ↗
+												</a>
+											{/if}
+										</dd>
+									</div>
+								{/if}
+							</dl>
+						</Infobox>
+					</aside>
+				</div>
+
+				{#if expanded}
 					<div class="entry-detail">
 						<div class="entry-detail__notes">
 							<p class="entry-detail__lead">{item.constraint}</p>
@@ -196,7 +177,7 @@
 							</div>
 						{/if}
 					</div>
-				</details>
+				{/if}
 			</article>
 		{/each}
 	</div>

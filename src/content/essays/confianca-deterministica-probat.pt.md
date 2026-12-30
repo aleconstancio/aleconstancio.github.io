@@ -7,7 +7,6 @@ date: 2026-12-02
 axis: ai
 kind: note
 maturity: stable
-mocs: [ethics]
 tags: [verifiability, human-agency, privacy]
 projects: [probat]
 note: Aprovação humana em sistemas com IA precisa amarrar conteúdo exato, argumentos e evidências via hash canônico (anti-TOCTOU) e permitir esquecimento sem quebrar auditoria.

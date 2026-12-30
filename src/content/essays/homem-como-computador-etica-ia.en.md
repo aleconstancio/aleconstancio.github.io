@@ -7,7 +7,6 @@ date: 2026-12-13
 axis: ai
 kind: essay
 maturity: stable
-mocs: [ethics]
 tags: [human-agency, privacy, governance]
 projects: []
 note: AI ethics is not solved by adjectives in a system prompt; it requires preserving real veto power, contestable explanations, and accountability for those affected by decisions.

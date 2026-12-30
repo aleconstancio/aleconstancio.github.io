@@ -7,7 +7,6 @@ date: 2026-12-10
 axis: software
 kind: anatomy
 maturity: stable
-mocs: [governance]
 tags: [entropy, contracts]
 projects: []
 note: Código morto é barato de apagar; caro é o código vivo de uma feature inútil que continua exigindo migrações, permissões, suporte e carga cognitiva do time.

@@ -7,7 +7,6 @@ date: 2026-12-02
 axis: ai
 kind: note
 maturity: stable
-mocs: [ethics]
 tags: [verifiability, human-agency, privacy]
 projects: [probat]
 note: Human sign-off in AI workflows must bind exact content, arguments, and evidence via canonical hashing (anti-TOCTOU) while supporting erasure without breaking auditability.

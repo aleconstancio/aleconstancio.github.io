@@ -54,10 +54,14 @@ export const en: SiteCopy = {
 		collapseAdr: 'Collapse',
 		allProjects: 'Full index',
 		allEssays: 'All 10 essays',
+		contact: 'Contact',
+		resumePdf: 'Resume PDF ↓',
 	},
 	article: {
 		title: CONTACT.name,
 		subtitle: 'Software & Data Engineer · Production systems, data architectures & socio-technical design',
+		mobileThesis:
+			'Software & Data Engineer. I build systems that stay correct when things fail: multi-tenant platforms, zero-downtime migrations, and verifiable human approval.',
 		hatnoteBeforeSystems: 'For architectural specifications and executable sandboxes, see ',
 		hatnoteSystemsLink: 'Systems & Artifacts',
 		hatnoteBetween: '. For essays on engineering, political economy, and metabolic transition, see ',
@@ -65,6 +69,7 @@ export const en: SiteCopy = {
 		hatnoteAfter: '.',
 		leadBefore:
 			'is a Brazil-based Software and Data Engineer with 4+ years of production experience building reliable end-to-end systems, from relational modeling and data integrity to product delivery and human-supervised automation. At ManejeBem, he built cloud analytics pipelines and served as Technical Project Lead (Scrum Master) for a 4–8 developer web/mobile squad (TOP ONE award). At EasyDental, he led cloud migrations of 100+ legacy ERPs with zero operational downtime, and currently designs ',
+		leadPlatformLink: 'multi-tenant platforms and operational automation',
 		leadMiddle: ', open-source tooling for agents and verification such as ',
 		leadEnd: ', and applied research bridging Computer Engineering (UNIVESP), political economy, and metabolic transition theory.',
 		tocTitle: 'Contents',
@@ -242,7 +247,7 @@ export const en: SiteCopy = {
 		title: 'Systems & Artifacts',
 		subtitle: 'Production architectures, open-source tools, and verifiable instruments',
 		hatnote: 'Production architectures, open-source tools, and live proofs — from system layer to human review.',
-		jumpLabel: 'Jump to:',
+		specSheetTitle: 'Spec sheet',
 		filters: {
 			all: 'All',
 			product: 'Software & Product',
@@ -255,14 +260,8 @@ export const en: SiteCopy = {
 			CONSTRUCAO: 'IN PROGRESS',
 		},
 		adrLabels: {
-			constraint: 'Operational constraint',
 			flow: 'Structural flow',
-			decisions: 'Decisions & trade-offs',
-			outcome: 'Status / outcome',
-			humanNode: 'Human boundary',
-			techNode: 'System layer',
 			repo: 'Repository',
-			status: 'Status',
 			scope: 'Scope',
 			stack: 'Stack',
 			proof: 'Live proof',
@@ -506,31 +505,6 @@ export const en: SiteCopy = {
 	essays: {
 		title: 'Essays & Technical Notes',
 		subtitle: 'Theoretical and technical writing on software engineering, data, AI ethics, political economy, and governance',
-		hatnote: 'Organized across four domain axes, three curated reading trails (MoCs), and a controlled vocabulary of cross-cutting concepts.',
-		trailsTitle: 'Reading trails (MoCs)',
-		clearTrail: 'clear trail',
-		axisLabel: 'Axis',
-		tagLabel: 'Concepts',
-		mocs: [
-			{
-				id: 'contracts',
-				kicker: 'Trail I · 3 entries',
-				title: 'Contracts from Schema to Interface',
-				description: 'Institutional schema → logical time & partial failures → cybernetic interface contracts.',
-			},
-			{
-				id: 'ethics',
-				kicker: 'Trail II · 3 entries',
-				title: 'AI, Human Agency & Limits',
-				description: 'Moral crumple zones → anti-TOCTOU boundaries → attention economics in language models.',
-			},
-			{
-				id: 'governance',
-				kicker: 'Trail III · 4 entries',
-				title: 'Living Systems & Governance',
-				description: 'Ontologies → Product Debt → code as law (Pistor/Ostrom) → algorithms and compression.',
-			},
-		],
 		axes: {
 			all: 'All',
 			software: 'Software & Product',
@@ -559,12 +533,11 @@ export const en: SiteCopy = {
 			interfaces: 'interfaces',
 			verifiability: 'verifiability',
 		},
-		columns: { date: 'Date', title: 'Title & Concepts', axis: 'Axis', length: 'Format' },
+		columns: { date: 'Date', title: 'Title', axis: 'Axis', length: 'Format' },
 		minRead: 'min',
 		related: 'Cross-cutting connections',
 		sidenoteTitle: 'Thesis',
 		tocTitle: 'In this essay',
-		conceptsTitle: 'Concepts',
 		linkedSystemsTitle: 'Related implementations',
 		metaLabels: {
 			published: 'Published',
@@ -573,7 +546,6 @@ export const en: SiteCopy = {
 			language: 'Language',
 		},
 		rss: 'RSS Feed',
-		emptyFiltered: 'No entry matches this exact combination of axis, trail, and concept.',
 	},
 	cv: {
 		primaryHref: DOSSIER_FILES.software.en,

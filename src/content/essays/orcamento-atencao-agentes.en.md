@@ -7,7 +7,6 @@ date: 2026-11-25
 axis: ai
 kind: note
 maturity: stable
-mocs: [ethics]
 tags: [cybernetics, human-agency, entropy]
 projects: [magi]
 note: Context measures bandwidth; attention is the scarce resource. Without scope budgets and finite halting conditions, agents dilute signal and multiply silent failures.

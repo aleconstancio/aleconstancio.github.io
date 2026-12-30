@@ -190,21 +190,41 @@ test('@smoke essay directory, axis filter, article mini-TOC, and language toggle
 	await expect(page.locator('h1')).toHaveText('A Interface como Contrato Cibernético')
 })
 
-test('@smoke mobile shell has no horizontal overflow and opens the menu', async ({ page }) => {
+test('@smoke mobile shell has bottom navbar, zero horizontal overflow at 390px and 320px, and opens menu', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.goto('/')
 	await ready(page)
 
-	const overflow = await page.evaluate(
+	const overflow390 = await page.evaluate(
 		() => document.documentElement.scrollWidth - window.innerWidth,
 	)
-	expect(overflow).toBeLessThanOrEqual(1)
+	expect(overflow390).toBeLessThanOrEqual(1)
 
-	await page.screenshot({ path: 'test-results/forge-mobile.png', fullPage: true })
+	const dock = page.locator('.mobile-dock')
+	await expect(dock).toBeVisible()
+	await expect(dock.locator('a', { hasText: 'Essays' })).toBeVisible()
+	const dockBox = await dock.boundingBox()
+	expect(dockBox).not.toBeNull()
+	expect(Math.round(dockBox!.y + dockBox!.height)).toBe(844)
 
-	await page.getByRole('button', { name: 'Menu' }).click()
+	await page.screenshot({ path: 'test-results/forge-mobile.png', fullPage: false })
+
+	await dock.getByRole('button', { name: 'Menu' }).click()
 	await expect(page.locator('.mobile-nav')).toBeVisible()
-	await expect(page.locator('.mobile-nav a', { hasText: 'Essays' })).toBeVisible()
+
+	await page.setViewportSize({ width: 320, height: 640 })
+	const overflow320 = await page.evaluate(() => ({
+		scrollDelta: document.documentElement.scrollWidth - window.innerWidth,
+		clippedControls: Array.from(document.querySelectorAll('.topbar button, .mobile-dock a, .mobile-dock button'))
+			.filter((el) => {
+				const style = getComputedStyle(el)
+				if (style.display === 'none' || style.visibility === 'hidden') return false
+				const rect = el.getBoundingClientRect()
+				return rect.width > 0 && (rect.left < -1 || rect.right > window.innerWidth + 1)
+			}).length,
+	}))
+	expect(overflow320.scrollDelta).toBeLessThanOrEqual(1)
+	expect(overflow320.clippedControls).toBe(0)
 })
 
 test('@smoke dossier PDF links exist and routes have zero console errors or forbidden terms', async ({

@@ -7,7 +7,6 @@ date: 2026-11-25
 axis: ai
 kind: note
 maturity: stable
-mocs: [ethics]
 tags: [cybernetics, human-agency, entropy]
 projects: [magi]
 note: Contexto é largura de banda; atenção é recurso escasso. Sem orçamento de escopo e critério finito de parada, agentes diluem sinal e multiplicam falhas silenciosas.

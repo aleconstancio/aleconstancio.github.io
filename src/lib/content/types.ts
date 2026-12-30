@@ -1,4 +1,4 @@
-import type { EssayAxis, EssayKind, EssayMaturity, EssayMocId, EssayTag } from './essays'
+import type { EssayAxis, EssayKind, EssayMaturity, EssayTag } from './essays'
 
 export type Lang = 'en' | 'pt'
 export type ProjectLens = 'all' | 'product' | 'data' | 'ai'
@@ -93,16 +93,20 @@ export interface SiteCopy {
 		collapseAdr: string
 		allProjects: string
 		allEssays: string
+		contact: string
+		resumePdf: string
 	}
 	article: {
 		title: string
 		subtitle: string
+		mobileThesis: string
 		hatnoteBeforeSystems: string
 		hatnoteSystemsLink: string
 		hatnoteBetween: string
 		hatnoteEssaysLink: string
 		hatnoteAfter: string
 		leadBefore: string
+		leadPlatformLink: string
 		leadMiddle: string
 		leadEnd: string
 		tocTitle: string
@@ -139,18 +143,12 @@ export interface SiteCopy {
 		title: string
 		subtitle: string
 		hatnote: string
-		jumpLabel: string
+		specSheetTitle: string
 		filters: Record<ProjectLens, string>
 		statusLabels: Record<MaturityState, string>
 		adrLabels: {
-			constraint: string
 			flow: string
-			decisions: string
-			outcome: string
-			humanNode: string
-			techNode: string
 			repo: string
-			status: string
 			scope: string
 			stack: string
 			proof: string
@@ -206,12 +204,6 @@ export interface SiteCopy {
 	essays: {
 		title: string
 		subtitle: string
-		hatnote: string
-		trailsTitle: string
-		clearTrail: string
-		axisLabel: string
-		tagLabel: string
-		mocs: { id: EssayMocId; kicker: string; title: string; description: string }[]
 		axes: Record<'all' | EssayAxis, string>
 		kinds: Record<EssayKind, string>
 		maturity: Record<EssayMaturity, string>
@@ -221,11 +213,9 @@ export interface SiteCopy {
 		related: string
 		sidenoteTitle: string
 		tocTitle: string
-		conceptsTitle: string
 		linkedSystemsTitle: string
 		metaLabels: { published: string; length: string; topic: string; language: string }
 		rss: string
-		emptyFiltered: string
 	}
 	cv: {
 		primaryHref: string

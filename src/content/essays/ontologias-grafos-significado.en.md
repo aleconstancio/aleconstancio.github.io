@@ -7,7 +7,6 @@ date: 2026-12-04
 axis: data
 kind: essay
 maturity: maturing
-mocs: [governance]
 tags: [ontology, consistency, contracts]
 projects: []
 note: Embeddings group similar topics together, yet blur cause with effect and exception with rule; ontologies and graphs preserve the logical structure of a domain.

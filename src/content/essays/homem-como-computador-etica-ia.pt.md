@@ -7,7 +7,6 @@ date: 2026-12-13
 axis: ai
 kind: essay
 maturity: stable
-mocs: [ethics]
 tags: [human-agency, privacy, governance]
 projects: []
 note: Ética em IA não se resolve com adjetivos no system prompt; exige preservar poder real de veto, explicabilidade contestável e assimetria zero contra quem sofre a decisão.
