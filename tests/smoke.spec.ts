@@ -2,12 +2,12 @@ import { expect, test, type Page } from '@playwright/test'
 
 async function useEnglish(page: Page): Promise<void> {
 	await page.addInitScript(() => {
-		window.localStorage.setItem('forge:lang', 'en')
+		window.localStorage.setItem('portfolio:lang', 'en')
 	})
 }
 
 async function ready(page: Page): Promise<void> {
-	await page.waitForFunction(() => document.documentElement.dataset.forgeReady === 'true')
+	await page.waitForFunction(() => document.documentElement.dataset.portfolioReady === 'true')
 }
 
 async function transitionCss(page: Page): Promise<string> {
@@ -38,9 +38,9 @@ test('@smoke home renders the encyclopedic article, structured infobox, TOC, and
 	await expect(page.locator('main')).toContainText('Career')
 	await expect(page.locator('main')).toContainText('Services & Consulting')
 	await expect(page.locator('header nav a')).toHaveCount(3)
-	await expect(page.locator('.lead-copy a[href="/projetos#coach"]')).toHaveText('COACH')
+	await expect(page.locator('.lead-copy a[href="/projetos#cursus"]')).toHaveText('CURSUS')
 
-	const infobox = page.locator('[data-forge-infobox]')
+	const infobox = page.locator('[data-portfolio-infobox]')
 	await expect(infobox).toBeVisible()
 	await expect(infobox).toContainText('Software & Data Engineer')
 	await expect(infobox).toContainText('UNIVESP')
@@ -54,23 +54,23 @@ test('@smoke home renders the encyclopedic article, structured infobox, TOC, and
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
 	const stageName = await page.evaluate(() =>
-		getComputedStyle(document.querySelector('#forge-stage') as HTMLElement).viewTransitionName,
+		getComputedStyle(document.querySelector('#portfolio-stage') as HTMLElement).viewTransitionName,
 	)
-	expect(stageName).toBe('forge-stage')
+	expect(stageName).toBe('portfolio-stage')
 
 	const namedElements = await page.evaluate(() =>
 		Array.from(document.querySelectorAll('*'))
 			.filter((el) => el !== document.documentElement && getComputedStyle(el).viewTransitionName !== 'none')
 			.map((el) => el.id || el.tagName),
 	)
-	expect(namedElements).toEqual(['forge-stage'])
+	expect(namedElements).toEqual(['portfolio-stage'])
 
 	const css = await transitionCss(page)
-	expect(css).toMatch(/::view-transition-old\(forge-stage\)[^{]*\{[^}]*opacity:\s*1/)
+	expect(css).toMatch(/::view-transition-old\(portfolio-stage\)[^{]*\{[^}]*opacity:\s*1/)
 	expect(css).toMatch(/::view-transition-old\(root\)[^{]*\{[^}]*opacity:\s*1/)
 	expect(css).not.toContain('page-deck-exit')
 
-	await page.screenshot({ path: 'test-results/forge-desktop.png', fullPage: true })
+	await page.screenshot({ path: 'test-results/portfolio-desktop.png', fullPage: true })
 })
 
 test('@smoke theme toggle switches between archival paper and deep obsidian mode', async ({ page }) => {
@@ -80,7 +80,7 @@ test('@smoke theme toggle switches between archival paper and deep obsidian mode
 
 	await page.getByRole('button', { name: 'Toggle light/dark theme' }).click()
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-	await page.screenshot({ path: 'test-results/forge-desktop-dark.png', fullPage: true })
+	await page.screenshot({ path: 'test-results/portfolio-desktop-dark.png', fullPage: true })
 
 	await page.reload()
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -103,12 +103,13 @@ test('@smoke command palette navigates to projects and essays with keyboard', as
 	await page.getByRole('dialog').getByRole('textbox').fill('Product Debt')
 	await page.keyboard.press('Enter')
 	await expect(page).toHaveURL(/\/ensaios\/product-debt-entropia\/?$/)
+	await expect(page.locator('h1')).toContainText('Product Debt')
 
 	await page.keyboard.press('Control+k')
-	await page.getByRole('dialog').getByRole('textbox').fill('COACH')
+	await page.getByRole('dialog').getByRole('textbox').fill('CURSUS')
 	await page.keyboard.press('Enter')
-	await expect(page).toHaveURL(/\/projetos\/?#coach$/)
-	await expect(page.locator('#coach')).toBeVisible()
+	await expect(page).toHaveURL(/\/projetos\/?#cursus$/)
+	await expect(page.locator('#cursus')).toBeVisible()
 })
 
 test('@smoke Probat sandbox fails stale approvals and verifies a signed bundle on /projetos', async ({ page }) => {
@@ -143,16 +144,16 @@ test('@smoke Mycelium probe computes APCA from OKLCH on /projetos', async ({ pag
 test('@smoke projects lens filters artifacts in place', async ({ page }) => {
 	await page.goto('/projetos/')
 	await ready(page)
-	await page.screenshot({ path: 'test-results/forge-projects.png', fullPage: true })
-	const coach = page.locator('#coach')
-	await expect(coach).toContainText('COACH')
-	await expect(coach).toContainText('v0.1.0')
-	await expect(coach.locator('a[href="https://github.com/aleconstancio/coach"]')).toBeVisible()
+	await page.screenshot({ path: 'test-results/portfolio-projects.png', fullPage: true })
+	const cursus = page.locator('#cursus')
+	await expect(cursus).toContainText('CURSUS')
+	await expect(cursus).toContainText('v0.1.0')
+	await expect(cursus.locator('a[href="https://github.com/aleconstancio/cursus"]')).toBeVisible()
 	await page.getByRole('button', { name: 'Data & Migrations' }).click()
 	await expect(page.locator('#postgres-rls')).toBeVisible()
 	await expect(page.locator('#erp-migration')).toBeVisible()
 	await expect(page.locator('#magi')).toHaveCount(0)
-	await expect(page.locator('#coach')).toHaveCount(0)
+	await expect(page.locator('#cursus')).toHaveCount(0)
 
 	await expect
 		.poll(async () =>
@@ -173,7 +174,7 @@ test('@smoke essay directory, axis filter, article mini-TOC, and language toggle
 	await page.goto('/ensaios/')
 	await ready(page)
 	await expect(page.locator('.directory .entry-row')).toHaveCount(10)
-	await page.screenshot({ path: 'test-results/forge-essays.png', fullPage: true })
+	await page.screenshot({ path: 'test-results/portfolio-essays.png', fullPage: true })
 
 	await page.getByRole('button', { name: 'AI & Ethics' }).click()
 	await expect(page.locator('.directory .entry-row')).toHaveCount(3)
@@ -207,7 +208,7 @@ test('@smoke mobile shell has bottom navbar, zero horizontal overflow at 390px a
 	expect(dockBox).not.toBeNull()
 	expect(Math.round(dockBox!.y + dockBox!.height)).toBe(844)
 
-	await page.screenshot({ path: 'test-results/forge-mobile.png', fullPage: false })
+	await page.screenshot({ path: 'test-results/portfolio-mobile.png', fullPage: false })
 
 	await dock.getByRole('button', { name: 'Menu' }).click()
 	await expect(page.locator('.mobile-nav')).toBeVisible()

@@ -1,23 +1,50 @@
 <script lang="ts">
+	import HeroSextant from '$lib/brand/HeroSextant.svelte'
 	import Seal from '$lib/brand/Seal.svelte'
 	import Infobox from '$lib/components/Infobox.svelte'
 	import { CONTACT } from '$lib/content/profile'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 
 	let { data } = $props()
 
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 	const art = $derived(copy.article)
 	const featuredEssays = $derived(
 		art.featuredEssaySlugs
-			.map((slug) => data.essays[forge.lang].find((e) => e.slug === slug))
+			.map((slug) => data.essays[portfolio.lang].find((e) => e.slug === slug))
 			.filter((e): e is NonNullable<typeof e> => Boolean(e)),
 	)
 	const liveProofs = $derived(copy.projects.items.filter((item) => item.demoTag))
-	const isPt = $derived(forge.lang === 'pt')
+	const isPt = $derived(portfolio.lang === 'pt')
 	const primaryCv = $derived(copy.dossier.tracks[0]!)
 
 	let emailCopied = $state(false)
+	let heroAim = $state(0)
+	let heroEl = $state<HTMLElement | null>(null)
+
+	$effect(() => {
+		const el = heroEl
+		if (!el) return
+
+		const onMove = (event: PointerEvent): void => {
+			if (event.pointerType !== 'mouse') return
+			const rect = el.getBoundingClientRect()
+			if (!rect.width) return
+			const normalized = ((event.clientX - rect.left) / rect.width - 0.5) * 2
+			heroAim = Math.max(-1, Math.min(1, normalized))
+		}
+
+		const onLeave = (): void => {
+			heroAim = 0
+		}
+
+		el.addEventListener('pointermove', onMove)
+		el.addEventListener('pointerleave', onLeave)
+		return () => {
+			el.removeEventListener('pointermove', onMove)
+			el.removeEventListener('pointerleave', onLeave)
+		}
+	})
 
 	async function copyEmail(): Promise<void> {
 		try {
@@ -35,12 +62,22 @@
 </svelte:head>
 
 <article class="wiki unigrid">
-	<header class="wiki__header">
-		<h1 class="wiki__title serif">{art.title}</h1>
-		<p class="wiki__subtitle">{art.subtitle}</p>
-		<p class="hatnote">
-			{art.hatnoteBeforeSystems}<a class="wikilink" href="/projetos">{art.hatnoteSystemsLink}</a>{art.hatnoteBetween}<a class="wikilink" href="/ensaios">{art.hatnoteEssaysLink}</a>{art.hatnoteAfter}
-		</p>
+	<header class="wiki__header" data-portfolio-hero bind:this={heroEl}>
+		<div class="wiki__header-copy">
+			<h1 class="wiki__title serif">{art.title}</h1>
+			<p class="wiki__thesis serif">
+				{isPt
+					? 'Dados, Software e Sistemas Precisos: fundações, produtos e inteligência verificável.'
+					: 'Data, Software, and Precise Systems: foundations, products, and verifiable intelligence.'}
+			</p>
+			<p class="wiki__subtitle">{art.subtitle}</p>
+			<p class="hatnote">
+				{art.hatnoteBeforeSystems}<a class="wikilink" href="/projetos">{art.hatnoteSystemsLink}</a>{art.hatnoteBetween}<a class="wikilink" href="/ensaios">{art.hatnoteEssaysLink}</a>{art.hatnoteAfter}
+			</p>
+		</div>
+		<div class="wiki__header-instrument">
+			<HeroSextant aim={heroAim} />
+		</div>
 	</header>
 
 	<div class="wiki__grid">
@@ -65,7 +102,7 @@
 			</section>
 
 			<p class="lead-copy">
-				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{art.leadPlatformLink}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a>, <a class="wikilink" href="/projetos#magi">MAGI</a> &amp; <a class="wikilink" href="/projetos#coach">COACH</a>{art.leadEnd}
+				<strong>Alexandre Constancio</strong> {art.leadBefore}<a class="wikilink" href="/projetos#postgres-rls">{art.leadPlatformLink}</a>{art.leadMiddle}<a class="wikilink" href="/projetos#probat">Probat</a>, <a class="wikilink" href="/projetos#magi">MAGI</a> &amp; <a class="wikilink" href="/projetos#cursus">CURSUS</a>{art.leadEnd}
 			</p>
 
 			<nav class="toc" aria-label={art.tocTitle}>
@@ -82,10 +119,10 @@
 			</nav>
 		</div>
 
-		<aside class="wiki__infobox" aria-label={art.infobox.heading} data-forge-infobox>
+		<aside class="wiki__infobox" aria-label={art.infobox.heading} data-portfolio-infobox>
 			<Infobox title={art.infobox.heading} badge={art.infobox.status}>
 				{#snippet leading()}
-					<Seal size={18} title={CONTACT.name} />
+					<Seal size={24} framed interactive title={CONTACT.name} />
 				{/snippet}
 
 				<dl class="infobox__rows">
@@ -298,8 +335,25 @@
 	}
 
 	.wiki__header {
-		padding-block-end: 0.9rem;
-		border-block-end: 1px solid var(--border);
+		position: relative;
+		display: grid;
+		gap: 1.25rem;
+		padding: clamp(1.15rem, 2.5vw, 1.85rem);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-xs);
+		background: var(--surface-1);
+		overflow: hidden;
+	}
+
+	.wiki__header-copy {
+		position: relative;
+		z-index: 1;
+		min-inline-size: 0;
+	}
+
+	.wiki__header-instrument {
+		display: none;
+		pointer-events: none;
 	}
 
 	.wiki__title {
@@ -310,10 +364,32 @@
 		line-height: 1.08;
 	}
 
+	.wiki__thesis {
+		margin: 0.45rem 0 0;
+		font-size: clamp(1.02rem, 1.5vw, 1.18rem);
+		font-weight: 400;
+		line-height: 1.38;
+		color: var(--foreground);
+	}
+
 	.wiki__subtitle {
 		margin: 0.3rem 0 0;
 		color: var(--muted-foreground);
 		font-size: 0.84rem;
+	}
+
+	@media (min-width: 720px) {
+		.wiki__header {
+			grid-template-columns: minmax(0, 1.35fr) minmax(14rem, 22rem);
+			align-items: center;
+		}
+
+		.wiki__header-instrument {
+			display: block;
+			block-size: 14.25rem;
+			margin-block: -1.15rem -1.85rem;
+			margin-inline-end: -1.25rem;
+		}
 	}
 
 	.wiki__grid {

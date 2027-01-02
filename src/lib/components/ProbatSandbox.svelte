@@ -10,10 +10,10 @@
 		type AuditBundle,
 		type KeyPairHex,
 	} from '$lib/probat'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 	import { onMount } from 'svelte'
 
-	const copy = $derived(forge.copy.projects.probat)
+	const copy = $derived(portfolio.copy.projects.probat)
 	const DEFAULT_ARTIFACT =
 		'NOTICE OF FILING\nTenant: demo\nMatter: demo-001\nThe undersigned requests the court to accept the attached notice.'
 	const EVIDENCE = [
@@ -107,7 +107,7 @@
 			{
 				seq: 1,
 				prev_hash: '',
-				tenant_id: 'forge-demo',
+				tenant_id: 'portfolio-demo',
 				work_id: 'work-1',
 				kind: 'proposal.evaluated',
 				decision_id: 'dec-1',
@@ -121,7 +121,7 @@
 			{
 				seq: 2,
 				prev_hash: first.hash,
-				tenant_id: 'forge-demo',
+				tenant_id: 'portfolio-demo',
 				work_id: 'work-1',
 				kind: 'decision.approved',
 				decision_id: 'dec-1',
@@ -134,7 +134,7 @@
 		const sealed = await sealBundle(
 			{
 				version: 'probat.bundle.v1',
-				tenant_id: 'forge-demo',
+				tenant_id: 'portfolio-demo',
 				work_id: 'work-1',
 				key_id: first.key_id ?? '',
 				public_key_hex: keys.publicKeyHex,

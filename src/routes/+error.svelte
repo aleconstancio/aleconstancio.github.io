@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 
-	const err = $derived(forge.copy.error)
+	const err = $derived(portfolio.copy.error)
 </script>
 
 <section class="unigrid error">

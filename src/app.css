@@ -522,9 +522,9 @@
 	}
 }
 
-/* No-dip route transitions: only #forge-stage carries view-transition-name */
-.forge-stage {
-	view-transition-name: forge-stage;
+/* No-dip route transitions: only #portfolio-stage carries view-transition-name */
+.portfolio-stage {
+	view-transition-name: portfolio-stage;
 }
 
 ::view-transition {
@@ -544,23 +544,23 @@
 	opacity: 1;
 }
 
-::view-transition-group(forge-stage) {
+::view-transition-group(portfolio-stage) {
 	background-color: var(--background);
 	isolation: isolate;
 }
 
-::view-transition-old(forge-stage) {
+::view-transition-old(portfolio-stage) {
 	animation: none;
 	opacity: 1;
 	z-index: 0;
 }
 
-::view-transition-new(forge-stage) {
-	animation: forge-stage-enter 180ms var(--ease-technical) both;
+::view-transition-new(portfolio-stage) {
+	animation: portfolio-stage-enter 180ms var(--ease-technical) both;
 	z-index: 1;
 }
 
-@keyframes forge-stage-enter {
+@keyframes portfolio-stage-enter {
 	from {
 		opacity: 1;
 		transform: translate3d(0, 10px, 0);
@@ -605,16 +605,16 @@
 @media (prefers-reduced-motion: reduce) {
 	::view-transition-old(root),
 	::view-transition-new(root),
-	::view-transition-old(forge-stage),
-	::view-transition-new(forge-stage),
+	::view-transition-old(portfolio-stage),
+	::view-transition-new(portfolio-stage),
 	::view-transition-group(.filter-item),
 	::view-transition-old(.filter-item),
 	::view-transition-new(.filter-item) {
 		animation: none !important;
 	}
 
-	::view-transition-old(forge-stage),
-	::view-transition-new(forge-stage) {
+	::view-transition-old(portfolio-stage),
+	::view-transition-new(portfolio-stage) {
 		opacity: 1;
 	}
 }

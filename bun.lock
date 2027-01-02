@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "forge",
+      "name": "portfolio",
       "dependencies": {
         "marked": "^16.4.1",
         "shiki": "^3.13.0",

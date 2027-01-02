@@ -3,13 +3,13 @@
 	import EssayCard from '$lib/components/EssayCard.svelte'
 	import FilterBar from '$lib/components/FilterBar.svelte'
 	import type { EssayAxis } from '$lib/content/essays'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 	import { runFilterTransition } from '$lib/transitions'
 
 	let { data } = $props()
 
 	const axes: ('all' | EssayAxis)[] = ['all', 'software', 'data', 'ai', 'systems']
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 	const writing = $derived(copy.essays)
 
 	let activeAxis = $state<'all' | EssayAxis>('all')
@@ -36,7 +36,7 @@
 	})
 
 	const essays = $derived(
-		data.essays[forge.lang].filter(
+		data.essays[portfolio.lang].filter(
 			(essay) => activeAxis === 'all' || essay.axis === activeAxis,
 		),
 	)
@@ -60,7 +60,7 @@
 				options={axes}
 				labels={writing.axes}
 				value={activeAxis}
-				ariaLabel={forge.lang === 'pt' ? 'Filtrar por eixo temático' : 'Filter by axis'}
+				ariaLabel={portfolio.lang === 'pt' ? 'Filtrar por eixo temático' : 'Filter by axis'}
 				onChange={setAxis}
 			/>
 		</div>

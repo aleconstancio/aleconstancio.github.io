@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <style>
+    .ring { stroke: #A8A59B; }
+    .plate { fill: #F9F9F7; }
     .leg { fill: #121418; }
     .arc { stroke: #1B4BD1; }
     .pin { fill: #B85A06; }
     @media (prefers-color-scheme: dark) {
+      .ring { stroke: #2F3950; }
+      .plate { fill: #0B0C0F; }
       .leg { fill: #F1F0EB; }
       .arc { stroke: #73A7FF; }
       .pin { fill: #F09349; }
@@ -18,10 +22,15 @@
       <path d="M8.85 6.8L2.75 20H21.25L15.15 6.8Z"/>
     </clipPath>
   </defs>
-  <g mask="url(#fav-gap)">
-    <path class="leg" d="M9.8 6.8L3.7 20H6.3L11.7 7.9Z"/>
-    <path class="leg" d="M14.2 6.8L20.3 20H17.7L12.3 7.9Z"/>
+  <circle class="plate ring" cx="12" cy="12" r="11.1" stroke-width="0.9"/>
+  <path class="arc" d="M6.2 18.7A8.8 8.8 0 0 0 17.8 18.7" stroke-width="0.85" stroke-linecap="butt" opacity="0.85"/>
+  <circle class="pin" cx="12" cy="21.45" r="0.65"/>
+  <g transform="translate(12 11.65) scale(0.70) translate(-12 -11.4)">
+    <g mask="url(#fav-gap)">
+      <path class="leg" d="M9.8 6.8L3.7 20H6.3L11.7 7.9Z"/>
+      <path class="leg" d="M14.2 6.8L20.3 20H17.7L12.3 7.9Z"/>
+    </g>
+    <path class="arc" d="M5.14 12.98A10.6 10.6 0 0 0 18.86 12.98" stroke-width="2.0" stroke-linecap="butt" clip-path="url(#fav-clip)"/>
+    <circle class="pin" cx="12" cy="4.9" r="2.2"/>
   </g>
-  <path class="arc" d="M5.14 12.98A10.6 10.6 0 0 0 18.86 12.98" stroke-width="2.0" stroke-linecap="butt" clip-path="url(#fav-clip)"/>
-  <circle class="pin" cx="12" cy="4.9" r="2.2"/>
 </svg>

@@ -36,7 +36,7 @@ export function runFilterTransition(
 
 /**
  * Wrap SvelteKit navigations in a view transition whose only animated surface
- * is `.forge-stage` (see app.css). Chrome and the background stay in the root
+ * is `.portfolio-stage` (see app.css). Chrome and the background stay in the root
  * snapshot, so the incoming page can never flash the page background.
  */
 export function installViewTransitions(): void {

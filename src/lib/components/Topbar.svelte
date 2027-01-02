@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state'
 	import Seal from '$lib/brand/Seal.svelte'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 	import { onMount, tick } from 'svelte'
 
-	const copy = $derived(forge.copy)
-	const isPt = $derived(forge.lang === 'pt')
+	const copy = $derived(portfolio.copy)
+	const isPt = $derived(portfolio.lang === 'pt')
 	let menuOpen = $state(false)
 	let navEl = $state<HTMLElement | null>(null)
 	let inkStyle = $state('')
@@ -28,7 +28,7 @@
 
 	$effect(() => {
 		page.url.pathname
-		forge.lang
+		portfolio.lang
 		menuOpen = false
 		void tick().then(updateInk)
 	})
@@ -58,7 +58,7 @@
 <header class="topbar">
 	<div class="topbar__inner unigrid">
 		<a class="brand" href="/" aria-label="Alexandre Constancio">
-			<Seal size={20} title="Alexandre Constancio" />
+			<Seal size={24} framed interactive title="Alexandre Constancio" />
 			<span class="brand__name serif">Alexandre Constancio</span>
 		</a>
 
@@ -80,7 +80,7 @@
 			<button
 				type="button"
 				class="tool tool--lang mono"
-				onclick={() => forge.toggleLang()}
+				onclick={() => portfolio.toggleLang()}
 				aria-label={copy.actions.language}
 				title={copy.actions.language}
 			>
@@ -92,11 +92,11 @@
 			<button
 				type="button"
 				class="tool tool--theme"
-				onclick={() => forge.toggleTheme()}
+				onclick={() => portfolio.toggleTheme()}
 				aria-label={copy.actions.toggleTheme}
 				title={copy.actions.toggleTheme}
 			>
-				{#if forge.theme === 'light'}
+				{#if portfolio.theme === 'light'}
 					<svg viewBox="0 0 16 16" aria-hidden="true">
 						<path d="M12.6 10.4A5.2 5.2 0 0 1 5.6 3.4a5.2 5.2 0 1 0 7 7Z" fill="none" stroke="currentColor" stroke-width="1.3" />
 					</svg>
@@ -111,7 +111,7 @@
 			<button
 				type="button"
 				class="tool tool--palette mono"
-				onclick={() => forge.openPalette()}
+				onclick={() => portfolio.openPalette()}
 				aria-label={copy.actions.openPalette}
 				title={copy.actions.openPalette}
 			>
@@ -157,7 +157,7 @@
 				class="mobile-nav__search mono"
 				onclick={() => {
 					menuOpen = false
-					forge.openPalette()
+					portfolio.openPalette()
 				}}
 			>
 				<span>{copy.actions.openPalette}</span>

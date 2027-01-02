@@ -7,9 +7,9 @@
 		wcagRatio,
 		type Oklch,
 	} from '$lib/contrast'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 
-	const copy = $derived(forge.copy.projects.mycelium)
+	const copy = $derived(portfolio.copy.projects.mycelium)
 
 	const DEFAULT_FG: Oklch = { l: 0.18, c: 0.015, h: 260 }
 	const DEFAULT_BG: Oklch = { l: 0.98, c: 0.005, h: 95 }
@@ -55,7 +55,7 @@
 <div class="probe">
 	<div class="probe__head">
 		<span class="probe__title mono">{copy.label}</span>
-		<button type="button" class="probe__reset mono" onclick={reset}>{forge.copy.actions.reset}</button>
+		<button type="button" class="probe__reset mono" onclick={reset}>{portfolio.copy.actions.reset}</button>
 	</div>
 
 	<div class="probe__grid">

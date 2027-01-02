@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 
-	const copy = $derived(forge.copy.projects.magi)
+	const copy = $derived(portfolio.copy.projects.magi)
 	let active = $state(0)
 	let copied = $state(false)
 
@@ -28,7 +28,7 @@
 		<div class="magi__install">
 			<code>{copy.install}</code>
 			<button type="button" class="btn-secondary" onclick={copyInstall}>
-				{copied ? forge.copy.actions.copied : forge.copy.actions.copy}
+				{copied ? portfolio.copy.actions.copied : portfolio.copy.actions.copy}
 			</button>
 		</div>
 	</div>

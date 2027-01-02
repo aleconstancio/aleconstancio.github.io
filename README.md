@@ -1,11 +1,11 @@
-# Alexandre Constancio — Forge
+# Alexandre Constancio — Portfolio
 
 Personal engineering index and encyclopedic dossier of **Alexandre Constancio** — production software and data systems, auditable AI tooling, and bilingual essays.
 
 - **Live:** https://aleconstancio.github.io
 - **Stack:** SvelteKit (`@sveltejs/adapter-static`), Svelte 5 runes, native CSS design tokens in `src/app.css` (zero Tailwind, zero WebGL, zero external runtime APIs), synchronous dark-theme hydration in `src/app.html`, build-time Markdown essays (`import.meta.glob` + `marked` + `shiki`), and client-side verification sandboxes (`Probat`, `MAGI`, `Mycelium`).
 - **Navigation & Motion:** Desktop sticky topbar + mobile fixed bottom dock (`Topbar.svelte`), `⌘K` command palette, static wikilink hover previews (`WikilinkPreview.svelte`), and opaque no-dip view transitions (`src/lib/transitions.ts`).
-- **Open Source:** [Probat](https://github.com/aleconstancio/probat) · [MAGI](https://github.com/aleconstancio/magi) · [COACH](https://github.com/aleconstancio/coach) · Mycelium (APCA/OKLCH kernel & probe in this repository).
+- **Open Source:** [Probat](https://github.com/aleconstancio/probat) · [MAGI](https://github.com/aleconstancio/magi) · [CURSUS](https://github.com/aleconstancio/cursus) · Mycelium (APCA/OKLCH kernel & probe in this repository).
 - **Essays:** 10 bilingual PT/EN pairs in `src/content/essays/`, with prerendered `/rss.xml` and `/sitemap.xml`.
 
 ## Develop
@@ -47,4 +47,4 @@ static/dossier/                public one-page CV PDFs (copied, not symlinked)
 
 ## License
 
-Site content © 2026 Alexandre Constancio. Probat, MAGI, and COACH are MIT-licensed in their respective repositories; the Mycelium APCA kernel/probe and site source live here.
+Site content © 2026 Alexandre Constancio. Probat, MAGI, and CURSUS are MIT-licensed in their respective repositories; the Mycelium APCA kernel/probe and site source live here.

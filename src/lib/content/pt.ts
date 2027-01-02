@@ -139,7 +139,7 @@ export const pt: SiteCopy = {
 				period: '2026 — atual',
 				location: 'Remoto · São Carlos, SP',
 				role: 'Software & Data Engineer · Sistemas, Dados & IA Auditável',
-				body: 'Concepção e arquitetura ponta a ponta de plataformas SaaS multi-tenant e fluxos operacionais conversacionais (WhatsApp Cloud API), da modelagem relacional e serviços em Python, Go e TypeScript no Google Cloud Run à interface de revisão humana explícita. Isolamento imposto no PostgreSQL 17 (FORCE RLS, auditoria append-only, PII cifrada). Autor das ferramentas MIT Probat, MAGI e COACH.',
+				body: 'Concepção e arquitetura ponta a ponta de plataformas SaaS multi-tenant e fluxos operacionais conversacionais (WhatsApp Cloud API), da modelagem relacional e serviços em Python, Go e TypeScript no Google Cloud Run à interface de revisão humana explícita. Isolamento imposto no PostgreSQL 17 (FORCE RLS, auditoria append-only, PII cifrada). Autor das ferramentas MIT Probat, MAGI e CURSUS.',
 				current: true,
 				seeHref: '/projetos#postgres-rls',
 				seeLabel: 'Ver especificação multi-tenant e sandbox do Probat',
@@ -176,7 +176,7 @@ export const pt: SiteCopy = {
 		references: [
 			{
 				id: '1',
-				text: 'Probat (aprovação humana anti-TOCTOU em Go/Ed25519), MAGI (skills CI para agentes) e COACH (motor de carreira agêntico com evidência e gates humanos), publicados sob licença MIT.',
+				text: 'Probat (aprovação humana anti-TOCTOU em Go/Ed25519), MAGI (skills CI para agentes) e CURSUS (motor de carreira agêntico com evidência e gates humanos), publicados sob licença MIT.',
 				href: `${CONTACT.github}/probat`,
 				external: true,
 			},
@@ -199,7 +199,7 @@ export const pt: SiteCopy = {
 		seeAlsoItems: [
 			{
 				label: 'Sistemas & Artefatos (/projetos)',
-				note: 'Especificações arquiteturais e sandboxes interativos (Probat Ed25519, MAGI, COACH, Mycelium APCA)',
+				note: 'Especificações arquiteturais e sandboxes interativos (Probat Ed25519, MAGI, CURSUS, Mycelium APCA)',
 				href: '/projetos',
 			},
 			{
@@ -372,11 +372,11 @@ export const pt: SiteCopy = {
 				repo: `${CONTACT.github}/magi`,
 			},
 			{
-				id: 'coach',
-				shortName: 'COACH',
+				id: 'cursus',
+				shortName: 'CURSUS',
 				lenses: ['ai', 'product'],
 				status: 'OPEN SOURCE',
-				title: 'COACH — Motor de Carreira Agêntico com Evidência e Gates Humanos',
+				title: 'CURSUS — Motor de Carreira Agêntico com Evidência e Gates Humanos',
 				subtitle: 'MIT · v0.1.0 · Node.js, Playwright CDP & 12 skills portáteis',
 				summary: 'Engine local de candidaturas com ledger, CV de 1 página, score honesto e browser CDP semântico que para em gates humanos',
 				thesis: 'Candidaturas assistidas por agente só escalam com honestidade operacional: currículo e score derivam de evidência verificável, e a automação para onde o humano é insubstituível.',
@@ -396,7 +396,7 @@ export const pt: SiteCopy = {
 				outcome:
 					'Publicado como v0.1.0 sob licença MIT com 12 skills portáteis, 7 ATS suportados e 27 testes; exemplos sintéticos com zero PII real.',
 				stack: ['Node.js', 'Playwright CDP', 'Agent Skills', 'Chromium', 'MIT'],
-				repo: `${CONTACT.github}/coach`,
+				repo: `${CONTACT.github}/cursus`,
 			},
 			{
 				id: 'mycelium',

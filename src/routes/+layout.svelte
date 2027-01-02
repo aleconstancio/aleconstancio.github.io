@@ -11,7 +11,7 @@
 	import Topbar from '$lib/components/Topbar.svelte'
 	import WikilinkPreview from '$lib/components/WikilinkPreview.svelte'
 	import { SITE_ORIGIN } from '$lib/content/profile'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 	import { installViewTransitions } from '$lib/transitions'
 	import { onMount, type Snippet } from 'svelte'
 
@@ -34,19 +34,19 @@
 	installViewTransitions()
 
 	onMount(() => {
-		forge.init()
-		document.documentElement.dataset.forgeReady = 'true'
+		portfolio.init()
+		document.documentElement.dataset.portfolioReady = 'true'
 	})
 
 	function onKeydown(event: KeyboardEvent): void {
 		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
 			event.preventDefault()
-			if (forge.paletteOpen) forge.closePalette()
-			else forge.openPalette()
+			if (portfolio.paletteOpen) portfolio.closePalette()
+			else portfolio.openPalette()
 		}
 	}
 
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 </script>
 
 <svelte:window onkeydown={onKeydown} />
@@ -63,11 +63,11 @@
 	{/if}
 </svelte:head>
 
-<a class="skip" href="#forge-stage">{forge.lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}</a>
+<a class="skip" href="#portfolio-stage">{portfolio.lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}</a>
 
 <Topbar />
 
-<main id="forge-stage" class="forge-stage" tabindex="-1">
+<main id="portfolio-stage" class="portfolio-stage" tabindex="-1">
 	{@render children()}
 </main>
 
@@ -76,7 +76,7 @@
 <WikilinkPreview essays={data.essays} />
 
 <style>
-	.forge-stage {
+	.portfolio-stage {
 		position: relative;
 		min-block-size: calc(100dvh - var(--shell-height));
 		background: var(--background);

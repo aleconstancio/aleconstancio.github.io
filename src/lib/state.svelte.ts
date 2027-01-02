@@ -2,8 +2,8 @@ import { site, type Lang, type SiteCopy } from './content/site'
 
 export type ThemeMode = 'light' | 'dark'
 
-const LANG_KEY = 'forge:lang'
-const THEME_KEY = 'forge:theme'
+const LANG_KEY = 'portfolio:lang'
+const THEME_KEY = 'portfolio:theme'
 
 function readStorage(key: string): string | null {
 	if (typeof localStorage === 'undefined') return null
@@ -23,7 +23,7 @@ function writeStorage(key: string, value: string): void {
 	}
 }
 
-class ForgeState {
+class PortfolioState {
 	lang = $state<Lang>('pt')
 	theme = $state<ThemeMode>('light')
 	paletteOpen = $state(false)
@@ -92,4 +92,4 @@ class ForgeState {
 	}
 }
 
-export const forge = new ForgeState()
+export const portfolio = new PortfolioState()

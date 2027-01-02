@@ -2,7 +2,7 @@
 	import { page } from '$app/state'
 	import type { EssayMeta } from '$lib/content/essays'
 	import type { Lang } from '$lib/content/site'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 	import { onMount } from 'svelte'
 
 	interface Props {
@@ -26,7 +26,7 @@
 	let hideTimer: ReturnType<typeof setTimeout> | null = null
 	let currentAnchor: HTMLAnchorElement | null = null
 
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 
 	function resolveTarget(href: string): PreviewCard | null {
 		if (!href.startsWith('/')) return null
@@ -47,7 +47,7 @@
 
 		if (path.startsWith('/ensaios/') && !rawHash) {
 			const slug = path.replace('/ensaios/', '')
-			const essay = essays[forge.lang].find((e) => e.slug === slug)
+			const essay = essays[portfolio.lang].find((e) => e.slug === slug)
 			if (!essay) return null
 			return {
 				kicker: `${copy.essays.axes[essay.axis]} · ${copy.essays.kinds[essay.kind]}`,

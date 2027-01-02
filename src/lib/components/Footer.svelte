@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { CONTACT } from '$lib/content/profile'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 </script>
 
 <footer class="footer unigrid">
 	<div class="footer__top">
 		<p class="footer__colophon mono">{copy.footer.colophon}</p>
-		<nav class="footer__links mono" aria-label={forge.lang === 'pt' ? 'Links externos' : 'External links'}>
+		<nav class="footer__links mono" aria-label={portfolio.lang === 'pt' ? 'Links externos' : 'External links'}>
 			<a class="footer__email" href={CONTACT.mailto}>{CONTACT.email}</a>
 			<span aria-hidden="true">·</span>
 			<a class="wikilink" href={CONTACT.github} target="_blank" rel="noreferrer">GitHub ↗</a>

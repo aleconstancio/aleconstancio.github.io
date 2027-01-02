@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation'
 	import type { EssayMeta } from '$lib/content/essays'
 	import type { Lang } from '$lib/content/site'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 	import { tick } from 'svelte'
 
 	interface Props {
@@ -22,7 +22,7 @@
 		run?: () => void
 	}
 
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 	let dialogEl = $state<HTMLDialogElement | null>(null)
 	let input = $state<HTMLInputElement | null>(null)
 	let listEl = $state<HTMLDivElement | null>(null)
@@ -31,7 +31,7 @@
 	let opener: HTMLElement | null = null
 
 	const items = $derived.by<Item[]>(() => {
-		const lang = forge.lang
+		const lang = portfolio.lang
 		const pages: Item[] = [
 			{ id: 'home', label: copy.nav.home, hint: '/', href: '/', group: 'pages' },
 			{ id: 'projects', label: copy.nav.projects, hint: '/projetos', href: '/projetos', group: 'pages' },
@@ -64,16 +64,16 @@
 			{
 				id: 'action-theme',
 				label: copy.palette.switchTheme,
-				hint: forge.theme === 'light' ? 'Light → Dark' : 'Dark → Light',
+				hint: portfolio.theme === 'light' ? 'Light → Dark' : 'Dark → Light',
 				group: 'actions',
-				run: () => forge.toggleTheme(),
+				run: () => portfolio.toggleTheme(),
 			},
 			{
 				id: 'action-lang',
 				label: copy.palette.switchLang,
 				hint: lang === 'pt' ? 'PT → EN' : 'EN → PT',
 				group: 'actions',
-				run: () => forge.toggleLang(),
+				run: () => portfolio.toggleLang(),
 			},
 		]
 		return [...pages, ...projectItems, ...essayItems, ...cvItems, ...actionItems]
@@ -103,7 +103,7 @@
 
 	$effect(() => {
 		if (!dialogEl) return
-		if (forge.paletteOpen) {
+		if (portfolio.paletteOpen) {
 			if (!dialogEl.open) {
 				opener = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null
 				query = ''
@@ -118,7 +118,7 @@
 
 	$effect(() => {
 		if (typeof document === 'undefined') return
-		if (!forge.paletteOpen) return
+		if (!portfolio.paletteOpen) return
 		const previous = document.body.style.overflow
 		document.body.style.overflow = 'hidden'
 		return () => {
@@ -128,13 +128,13 @@
 
 	$effect(() => {
 		active
-		if (!forge.paletteOpen || !listEl) return
+		if (!portfolio.paletteOpen || !listEl) return
 		const el = listEl.querySelector<HTMLElement>(`[data-palette-index="${active}"]`)
 		el?.scrollIntoView({ block: 'nearest' })
 	})
 
 	function close(): void {
-		forge.closePalette()
+		portfolio.closePalette()
 		void tick().then(() => opener?.focus?.())
 	}
 
@@ -149,7 +149,7 @@
 
 	function choose(item: Item | undefined): void {
 		if (!item) return
-		forge.closePalette()
+		portfolio.closePalette()
 		if (item.run) {
 			item.run()
 			return
@@ -213,7 +213,7 @@
 
 <svelte:window
 	onkeydown={(event) => {
-		if (forge.paletteOpen) onKeydown(event)
+		if (portfolio.paletteOpen) onKeydown(event)
 	}}
 />
 

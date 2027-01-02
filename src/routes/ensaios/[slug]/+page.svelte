@@ -2,20 +2,20 @@
 	import EssayCard from '$lib/components/EssayCard.svelte'
 	import Infobox from '$lib/components/Infobox.svelte'
 	import { SITE_ORIGIN } from '$lib/content/profile'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 
 	let { data } = $props()
 
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 	const writing = $derived(copy.essays)
-	const meta = $derived(data.essay.meta[forge.lang])
-	const html = $derived(data.essay.html[forge.lang])
-	const headings = $derived(data.essay.headings[forge.lang])
-	const related = $derived(data.related[forge.lang])
+	const meta = $derived(data.essay.meta[portfolio.lang])
+	const html = $derived(data.essay.html[portfolio.lang])
+	const headings = $derived(data.essay.headings[portfolio.lang])
+	const related = $derived(data.related[portfolio.lang])
 	const linkedProjects = $derived(
 		copy.projects.items.filter((p) => meta.projects.includes(p.id)),
 	)
-	const isPt = $derived(forge.lang === 'pt')
+	const isPt = $derived(portfolio.lang === 'pt')
 	const badgeLabel = $derived(
 		`${writing.kinds[meta.kind]} · ${writing.maturity[meta.maturity]}`.toUpperCase(),
 	)
@@ -74,7 +74,7 @@
 			<button
 				type="button"
 				class="tufte__lang mono"
-				onclick={() => forge.toggleLang()}
+				onclick={() => portfolio.toggleLang()}
 			>
 				{isPt ? 'Read in EN' : 'Ler em PT'}
 			</button>

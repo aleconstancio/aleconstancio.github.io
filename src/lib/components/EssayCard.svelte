@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { EssayMeta } from '$lib/content/essays'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 
 	interface Props {
 		essay: EssayMeta
 	}
 
 	let { essay }: Props = $props()
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 </script>
 
 <a class="entry-row" href={`/ensaios/${essay.slug}`}>

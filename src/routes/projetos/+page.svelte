@@ -7,13 +7,13 @@
 	import ProbatSandbox from '$lib/components/ProbatSandbox.svelte'
 	import { essaysFor } from '$lib/content/essays'
 	import type { ProjectLens, ProjectRecord } from '$lib/content/site'
-	import { forge } from '$lib/state.svelte'
+	import { portfolio } from '$lib/state.svelte'
 	import { runFilterTransition } from '$lib/transitions'
 
 	const lenses: ProjectLens[] = ['all', 'product', 'data', 'ai']
-	const copy = $derived(forge.copy)
+	const copy = $derived(portfolio.copy)
 	const proj = $derived(copy.projects)
-	const allEssays = $derived(essaysFor(forge.lang))
+	const allEssays = $derived(essaysFor(portfolio.lang))
 
 	let activeLens = $state<ProjectLens>('all')
 	let openIds = $state<Record<string, boolean>>({})
@@ -69,7 +69,7 @@
 				options={lenses}
 				labels={proj.filters}
 				value={activeLens}
-				ariaLabel={forge.lang === 'pt' ? 'Filtro por categoria' : 'Filter by category'}
+				ariaLabel={portfolio.lang === 'pt' ? 'Filtro por categoria' : 'Filter by category'}
 				onChange={setLens}
 			/>
 		</div>
